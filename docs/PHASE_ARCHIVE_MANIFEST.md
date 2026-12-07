@@ -71,4 +71,4 @@ Each nested archive contains exactly two entries: a phase README and `phase_conf
 | 61 | 61_AIVO_INDEPENDENT_VIDEO_EDITOR_PHOTO_EDIT.zip |
 | 62 | 62_AIVO_AGENTS_ROOM.zip |
 
-This manifest records intake validation only. It does not claim the archive's contents have been committed to GitHub or that any phase is implemented.
+The original archive was located in the Library and materialized for this audit. Verified outer size: 59,197 bytes. Outer SHA-256 matches the value above. Outer ZIP integrity passed; all 62 nested ZIPs passed integrity checks, and each contains exactly a phase README and phase_config.json. The binary ZIP files have not yet been committed to GitHub. This manifest records intake validation only and does not claim that any phase is implemented.
