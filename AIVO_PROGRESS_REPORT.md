@@ -8,7 +8,10 @@
 - Original bundle: `AIVO_Phases_1_to_62_All_Zips.zip`.
 - Previous archive integrity evidence: outer ZIP PASS; nested phase ZIPs 62/62 PASS.
 - Outer archive SHA-256: `a0146abc24d95a1c17fe52196ba20974ae8d9b8f99fdbd421922c12013009316`.
-- Original ZIP and 62 nested ZIP binaries are not present in the GitHub repository tree at this checkpoint. The archive could not be located among the files attached to this execution context, so no binary upload is claimed.
+- Original ZIP was located in the user's Library at `/AIVO_Phases_1_to_62_All_Zips.zip` and materialized for inspection.
+- Outer ZIP integrity: PASS; exactly 62 nested ZIP entries; all 62 nested ZIPs opened and passed integrity checks; every nested ZIP contains exactly a phase README and `phase_config.json`.
+- Verified outer archive size: 59,197 bytes; SHA-256: `a0146abc24d95a1c17fe52196ba20974ae8d9b8f99fdbd421922c12013009316`.
+- The original binary ZIP and nested ZIP binaries are not yet committed to GitHub; the manifest is not a substitute for the binary archive.
 - Do not treat the manifest as proof that archive binaries have been uploaded.
 
 ## Work committed
