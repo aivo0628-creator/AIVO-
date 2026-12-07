@@ -19,11 +19,13 @@
 - Shared Kotlin/JVM module is included as `:shared`.
 - `MicrophoneConsent` starts every new session in OFF state and requires an explicit user-action flag to transition to LISTENING.
 - Android main screen reads the shared consent state and visibly displays `MIC OFF`; it does not request or activate audio capture.
+- Android CI run `47881081477` passed with the microphone OFF UI integration and uploaded artifact `16086439783`.
 - Shared chat contracts define message roles, English/Urdu/Hindi locales, Urdu RTL metadata, attachment validation, message validation, and non-empty conversation requests.
 - `ApiEndpointPolicy` requires HTTPS for remote service endpoints and allows HTTP only for explicitly enabled loopback development; credentials, query strings, fragments, and unsupported schemes are rejected.
 - API endpoint policy JVM tests passed in Android CI run `47879859780`.
 - Android CI run `47879066541` succeeded using the committed Gradle wrapper; debug APK artifact ID `16087450038` was uploaded.
 - Repository CI run `47879380920` passed phase-manifest and architecture/privacy boundary validators.
+- Latest architecture/privacy validator run `47881121883` also passed.
 - Backend foundation provides GET health and status endpoints, rejects unsupported methods, and reports unconfigured assistant/auth capabilities honestly.
 - Protected service-status endpoint requires a server-side bearer token of at least 32 characters; token comparison is constant-time and missing/invalid credentials are rejected.
 - Backend tests cover health, status, method rejection, unknown routes, and protected-route authentication.
