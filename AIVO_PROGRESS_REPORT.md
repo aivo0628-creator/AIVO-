@@ -45,7 +45,7 @@
 - Repository metadata validation runs for the new commits have completed successfully.
 
 ## Phase status
-- Phase 01: PARTIALLY COMPLETED. The shared contracts module, explicit microphone-consent model, unit tests, Android module dependency, and CI test step have been committed. Phase 01 remains open pending Gradle wrapper verification, successful platform CI build evidence, architecture/security review, deeper integration tests, and production-ready platform integrations.
+- Phase 01: PARTIALLY COMPLETED. Shared chat and microphone contracts, JVM tests, Android integration, verified Gradle wrapper, backend/web/Windows foundation builds, architecture/privacy validator, security baseline, and dependency inventory are committed. Phase 01 remains open pending secure inter-module communication design/integration, expanded integration tests, and completion of every source acceptance criterion.
 - Phases 02–62: NOT STARTED in this repository. They must be implemented and verified in order.
 
 ## Next implementation checkpoint
