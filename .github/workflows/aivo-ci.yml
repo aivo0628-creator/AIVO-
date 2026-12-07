@@ -19,3 +19,5 @@ jobs:
           python-version: "3.12"
       - name: Validate 62-phase traceability metadata
         run: python scripts/validate_phase_manifest.py
+      - name: Validate architecture and privacy boundaries
+        run: python scripts/validate_architecture.py
