@@ -2,8 +2,8 @@ import test from "node:test";
 import assert from "node:assert/strict";
 import { createServer } from "../src/server.mjs";
 
-async function withServer(run) {
-  const server = createServer();
+async function withServer(run, options = {}) {
+  const server = createServer(options);
   await new Promise((resolve) => server.listen(0, "127.0.0.1", resolve));
   const address = server.address();
   try {
@@ -49,4 +49,34 @@ test("unknown routes return 404", async () => {
     const response = await fetch(`${baseUrl}/missing`);
     assert.equal(response.status, 404);
   });
+});
+
+const SERVICE_TOKEN = "aivo-test-service-token-0123456789abcdef";
+
+test("protected status rejects requests without a bearer token", async () => {
+  await withServer(async (baseUrl) => {
+    const response = await fetch(`${baseUrl}/api/v1/secure/status`);
+    assert.equal(response.status, 401);
+  }, { serviceToken: SERVICE_TOKEN });
+});
+
+test("protected status accepts the configured bearer token", async () => {
+  await withServer(async (baseUrl) => {
+    const response = await fetch(`${baseUrl}/api/v1/secure/status`, {
+      headers: { authorization: `Bearer ${SERVICE_TOKEN}` }
+    });
+    assert.equal(response.status, 200);
+    assert.deepEqual(await response.json(), {
+      authenticated: true,
+      scope: "service-status",
+      apiVersion: "v1"
+    });
+  }, { serviceToken: SERVICE_TOKEN });
+});
+
+test("protected status reports missing server credential as not configured", async () => {
+  await withServer(async (baseUrl) => {
+    const response = await fetch(`${baseUrl}/api/v1/secure/status`);
+    assert.equal(response.status, 503);
+  }, { serviceToken: undefined });
 });
