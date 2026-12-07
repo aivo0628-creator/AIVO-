@@ -31,8 +31,9 @@
 
 ## Remaining acceptance criteria
 
-- Add and verify Gradle wrapper files.
-- Verify backend, web, and Windows desktop CI build results and fix any failures.
+- Define and test a permission-aware inter-module API boundary for future authenticated integrations.
+- Expand backend/API integration tests and Android client integration tests.
+- Reconcile all Phase 01 source acceptance criteria with evidence.
 - Expand shared API/domain contracts and secure inter-module communication.
 - Complete architecture tests and security review.
 - Implement production application functionality and integrations for each platform.
