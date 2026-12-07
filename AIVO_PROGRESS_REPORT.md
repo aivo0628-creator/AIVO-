@@ -36,7 +36,8 @@
 - Existing JVM target mismatch repair remains in place (Java/Kotlin target 17).
 
 ## Platform foundation CI
-- Workflow run \`47877061711\` (AIVO Platform Foundation) was queued after the backend, web, and Windows desktop scaffolds were committed. Build results are pending; no platform build success is claimed yet.
+- Platform Foundation workflow run \`47877061711\`: SUCCESS. Backend tests, web tests, static web build/output verification, and Windows WPF desktop Release build all passed.
+- CI run URL: https://github.com/aivo0628-creator/AIVO-/actions/runs/47877061711.
 - Repository metadata validation runs for the new commits have completed successfully.
 
 ## Phase status
