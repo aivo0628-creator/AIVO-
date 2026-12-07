@@ -24,15 +24,18 @@
 - Android CI run `47879066541` succeeded using the committed Gradle wrapper; debug APK artifact ID `16087450038` was uploaded.
 - Repository CI run `47879380920` passed phase-manifest and architecture/privacy boundary validators.
 - Backend foundation provides GET health and status endpoints, rejects unsupported methods, and reports unconfigured assistant/auth capabilities honestly.
-- Backend endpoint tests cover health, status, method rejection, and unknown routes.
+- Protected service-status endpoint requires a server-side bearer token of at least 32 characters; token comparison is constant-time and missing/invalid credentials are rejected.
+- Backend tests cover health, status, method rejection, unknown routes, and protected-route authentication.
 - Web shell supports English, Urdu RTL, and Hindi; it displays microphone OFF and does not request browser audio access.
 - Web tests cover locale support and the no-audio-permission baseline; a static build script produces `web/dist`.
 - Windows WPF desktop shell and project file have been added; the shell visibly reports microphone OFF.
 - Platform Foundation workflow run `47877061711` passed backend tests, web tests/build, output verification, and Windows WPF Release compilation.
+- Latest Platform Foundation run `47880578098` passed 12 backend tests, 2 web tests, static web build, and Windows WPF Release compilation.
 
 ## Remaining acceptance criteria
 
-- Define and test the authenticated inter-module API boundary for future user-data and remote-task integrations.
+- Integrate the protected service boundary with a real client using HTTPS and server-side secret storage.
+- Design user identity, OAuth/OIDC, and per-user authorization before adding user-data endpoints.
 - Expand backend/API integration tests and Android client integration tests.
 - Complete architecture/security review with resolved dependency inventory and deeper automated security scanning.
 - Reconcile all Phase 01 source acceptance criteria with evidence.
