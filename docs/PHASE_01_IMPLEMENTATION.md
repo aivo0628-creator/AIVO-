@@ -30,7 +30,7 @@
 - Web tests cover locale support and the no-audio-permission baseline; a static build script produces `web/dist`.
 - Windows WPF desktop shell and project file have been added; the shell visibly reports microphone OFF.
 - Platform Foundation workflow run `47877061711` passed backend tests, web tests/build, output verification, and Windows WPF Release compilation.
-- Latest Platform Foundation run `47880578098` passed 12 backend tests, 2 web tests, static web build, and Windows WPF Release compilation.
+- Latest Platform Foundation run `47880578098` succeeded: 12 backend tests, 2 web tests, static web build, and Windows WPF Release compilation.
 
 ## Remaining acceptance criteria
 
