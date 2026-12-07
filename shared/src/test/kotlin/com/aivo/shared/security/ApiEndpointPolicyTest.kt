@@ -1,0 +1,47 @@
+package com.aivo.shared.security
+
+import org.junit.Assert.assertEquals
+import org.junit.Test
+
+class ApiEndpointPolicyTest {
+    @Test
+    fun acceptsHttpsRemoteEndpoint() {
+        val endpoint = ApiEndpointPolicy.validateBaseUrl("https://api.example.com/v1")
+        assertEquals("https", endpoint.scheme)
+        assertEquals("api.example.com", endpoint.host)
+    }
+
+    @Test(expected = IllegalArgumentException::class)
+    fun rejectsRemoteClearTextHttp() {
+        ApiEndpointPolicy.validateBaseUrl("http://api.example.com")
+    }
+
+    @Test
+    fun allowsLoopbackHttpOnlyWhenDevelopmentFlagIsExplicit() {
+        val endpoint = ApiEndpointPolicy.validateBaseUrl(
+            "http://127.0.0.1:8787",
+            allowLoopbackHttpForDevelopment = true
+        )
+        assertEquals("127.0.0.1", endpoint.host)
+    }
+
+    @Test(expected = IllegalArgumentException::class)
+    fun rejectsLoopbackHttpByDefault() {
+        ApiEndpointPolicy.validateBaseUrl("http://localhost:8787")
+    }
+
+    @Test(expected = IllegalArgumentException::class)
+    fun rejectsEmbeddedCredentials() {
+        ApiEndpointPolicy.validateBaseUrl("https://user:password@api.example.com")
+    }
+
+    @Test(expected = IllegalArgumentException::class)
+    fun rejectsUnsupportedSchemes() {
+        ApiEndpointPolicy.validateBaseUrl("ftp://api.example.com")
+    }
+
+    @Test(expected = IllegalArgumentException::class)
+    fun rejectsQueryAndFragmentInBaseUrl() {
+        ApiEndpointPolicy.validateBaseUrl("https://api.example.com/v1?token=secret")
+    }
+}
