@@ -1,4 +1,4 @@
-# AIVO Architecture — Initial Foundation
+# AIVO Architecture — Foundation
 
 ## Product boundaries
 AIVO is a first-party product ecosystem with independently buildable modules:
@@ -11,21 +11,14 @@ AIVO is a first-party product ecosystem with independently buildable modules:
 - Developer Studio
 - Agents Room
 
-## Initial repository layout
-```
-android/       Android client (to be implemented)
-desktop/       Windows desktop client/agent (to be implemented)
-web/           Web client (to be implemented)
-backend/       API, auth, orchestration, storage (to be implemented)
-studios/
-  video/
-  photo/
-  developer/
-agents/        Agents Room and orchestration
-docs/          Specifications, architecture, verification evidence
-.github/
-  workflows/   CI workflows
-```
+## Repository implementation
+- `app/`: Android Kotlin and Jetpack Compose client foundation.
+- `shared/`: platform-neutral Kotlin/JVM contracts and validation.
+- `backend/`: Node.js HTTP API foundation with health and honest capability-status endpoints.
+- `web/`: multilingual static web shell and reproducible build.
+- `desktop/`: Windows WPF desktop shell.
+- `specifications/phases/`: phase source metadata and implementation traceability.
+- `.github/workflows/`: repository, Android, and platform-foundation CI.
 
 ## Cross-cutting requirements
 - AIVO is independent; do not import or depend on JARVIS V3.
