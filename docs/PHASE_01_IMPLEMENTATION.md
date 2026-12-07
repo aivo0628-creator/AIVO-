@@ -16,13 +16,18 @@
 - Android application scaffold is present in `app/`.
 - Android Gradle configuration explicitly aligns Java and Kotlin bytecode targets to Java 17.
 - Platform boundary READMEs exist under `android/`, `desktop/`, `web/`, `backend/`, and `shared/`.
-- GitHub Actions workflow builds the Android debug APK.
+- Shared Kotlin/JVM module is included as `:shared`.
+- `MicrophoneConsent` starts every new session in OFF state and requires an explicit user-action flag to transition to LISTENING.
+- Shared-module unit tests cover default OFF, explicit activation, rejection of non-user-initiated activation, and turning the microphone off.
+- Android app depends on the shared module.
+- Android GitHub Actions workflow runs JVM unit tests before assembling the debug APK.
+- Earlier Android CI debug APK build succeeded; the new shared-module CI run is pending verification.
 
 ## Remaining acceptance criteria
 
 - Add and verify the Gradle wrapper files.
-- Execute a successful Android CI build and retain its APK artifact.
-- Define and test shared API/domain contracts and secure inter-module communication.
+- Verify the new shared contract tests and Android build in GitHub Actions.
+- Expand shared API/domain contracts and secure inter-module communication.
 - Implement actual desktop, web, and backend build scaffolds.
 - Complete architecture tests and security review.
 
