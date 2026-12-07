@@ -1,0 +1,99 @@
+#!/usr/bin/env python3
+"""Validate AIVO's initial platform boundaries and privacy defaults."""
+
+from pathlib import Path
+import re
+import sys
+
+ROOT = Path(__file__).resolve().parents[1]
+ERRORS: list[str] = []
+
+REQUIRED = [
+    "settings.gradle.kts",
+    "build.gradle.kts",
+    "gradlew",
+    "gradlew.bat",
+    "gradle/wrapper/gradle-wrapper.jar",
+    "gradle/wrapper/gradle-wrapper.properties",
+    "app/build.gradle.kts",
+    "app/src/main/AndroidManifest.xml",
+    "shared/build.gradle.kts",
+    "shared/src/main/kotlin/com/aivo/shared/security/MicrophoneConsent.kt",
+    "shared/src/main/kotlin/com/aivo/shared/chat/ChatContracts.kt",
+    "backend/src/server.mjs",
+    "web/index.html",
+    "web/src/app.js",
+    "desktop/Aivo.Desktop.csproj",
+]
+
+for relative in REQUIRED:
+    if not (ROOT / relative).is_file():
+        ERRORS.append(f"Missing required foundation file: {relative}")
+
+settings = (ROOT / "settings.gradle.kts").read_text(encoding="utf-8")
+if 'include(":app", ":shared")' not in settings:
+    ERRORS.append("Gradle settings must include both :app and :shared.")
+
+app_gradle = (ROOT / "app/build.gradle.kts").read_text(encoding="utf-8")
+if 'implementation(project(":shared"))' not in app_gradle:
+    ERRORS.append("Android app must depend on the shared contracts module.")
+
+wrapper = ROOT / "gradle/wrapper/gradle-wrapper.properties"
+if wrapper.exists():
+    wrapper_text = wrapper.read_text(encoding="utf-8")
+    if "gradle-8.11.1-bin.zip" not in wrapper_text:
+        ERRORS.append("Gradle wrapper distribution must be pinned to Gradle 8.11.1.")
+
+consent = ROOT / "shared/src/main/kotlin/com/aivo/shared/security/MicrophoneConsent.kt"
+if consent.exists():
+    consent_text = consent.read_text(encoding="utf-8")
+    if "fun newSession(): MicrophoneConsent = MicrophoneConsent(MicrophoneState.OFF)" not in consent_text:
+        ERRORS.append("Every new microphone-consent session must start OFF.")
+    if "require(userInitiated)" not in consent_text:
+        ERRORS.append("Microphone activation must require an explicit user action.")
+
+manifest = ROOT / "app/src/main/AndroidManifest.xml"
+if manifest.exists():
+    manifest_text = manifest.read_text(encoding="utf-8")
+    if "android.permission.RECORD_AUDIO" in manifest_text:
+        ERRORS.append("The foundation build must not request microphone permission before voice-phase implementation.")
+
+web_script = ROOT / "web/src/app.js"
+if web_script.exists():
+    web_text = web_script.read_text(encoding="utf-8")
+    if re.search(r"getUserMedia|MediaRecorder|webkitSpeechRecognition", web_text):
+        ERRORS.append("Web foundation must not capture audio before explicit voice controls are implemented.")
+
+shared_root = ROOT / "shared/src/main"
+for source in shared_root.rglob("*.kt") if shared_root.exists() else []:
+    source_text = source.read_text(encoding="utf-8")
+    if re.search(r"^import\s+(android\.|androidx\.|java\.awt\.|javax\.swing\.)", source_text, re.MULTILINE):
+        ERRORS.append(f"Platform-specific import leaked into shared contracts: {source.relative_to(ROOT)}")
+
+source_roots = [ROOT / "app", ROOT / "shared", ROOT / "backend", ROOT / "web", ROOT / "desktop"]
+secret_patterns = [
+    re.compile(r"-----BEGIN (?:RSA |EC |OPENSSH )?PRIVATE KEY-----"),
+    re.compile(r"AKIA[0-9A-Z]{16}"),
+]
+for source_root in source_roots:
+    if not source_root.exists():
+        continue
+    for source in source_root.rglob("*"):
+        if not source.is_file() or source.suffix.lower() not in {".kt", ".kts", ".java", ".js", ".mjs", ".json", ".cs", ".xaml", ".xml", ".html", ".css"}:
+            continue
+        try:
+            content = source.read_text(encoding="utf-8")
+        except UnicodeDecodeError:
+            continue
+        for pattern in secret_patterns:
+            if pattern.search(content):
+                ERRORS.append(f"Possible private credential material found in source file: {source.relative_to(ROOT)}")
+
+if ERRORS:
+    print("AIVO architecture validation FAILED:")
+    for error in ERRORS:
+        print(f"- {error}")
+    sys.exit(1)
+
+print("AIVO architecture validation PASSED.")
+print("Verified: platform boundaries, Gradle wrapper, shared module, microphone OFF default, no premature audio permission, and basic secret-material scan.")
