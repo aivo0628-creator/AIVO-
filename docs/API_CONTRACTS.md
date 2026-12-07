@@ -9,6 +9,8 @@
 
 - `GET /api/v1/secure/status`: requires `Authorization: Bearer <service-token>`.
 - Server token source: `AIVO_SERVICE_TOKEN`.
+- The backend refuses to activate the protected route if the configured token is absent or shorter than 32 characters.
+- Backend tests cover valid credentials, missing credentials, invalid credentials, weak configuration, and unsupported authorization schemes.
 - Tokens must be high entropy and at least 32 characters.
 - Comparison uses constant-time byte comparison after checking equal lengths.
 - Missing server token configuration returns 503.
