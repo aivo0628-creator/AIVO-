@@ -17,6 +17,7 @@ REQUIRED = [
     "gradle/wrapper/gradle-wrapper.properties",
     "app/build.gradle.kts",
     "app/src/main/AndroidManifest.xml",
+    "app/src/main/java/com/aivo/app/MainActivity.kt",
     "shared/build.gradle.kts",
     "shared/src/main/kotlin/com/aivo/shared/security/MicrophoneConsent.kt",
     "shared/src/main/kotlin/com/aivo/shared/chat/ChatContracts.kt",
@@ -51,6 +52,12 @@ if consent.exists():
         ERRORS.append("Every new microphone-consent session must start OFF.")
     if "require(userInitiated)" not in consent_text:
         ERRORS.append("Microphone activation must require an explicit user action.")
+
+activity = ROOT / "app/src/main/java/com/aivo/app/MainActivity.kt"
+if activity.exists():
+    activity_text = activity.read_text(encoding="utf-8")
+    if "MicrophoneConsent.newSession()" not in activity_text or "MIC OFF" not in activity_text:
+        ERRORS.append("Android app must visibly display the shared microphone OFF-by-default state.")
 
 manifest = ROOT / "app/src/main/AndroidManifest.xml"
 if manifest.exists():
