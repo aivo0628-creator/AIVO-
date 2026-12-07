@@ -21,7 +21,8 @@
 
 ## Latest verified evidence
 
-- Android CI: run 47877379597 SUCCESS.
+- Android CI: run 47881081477 SUCCESS; artifact ID 16086439783.
+- Android app displays MIC OFF from shared consent state.
 - Android artifact ID: 16085004796.
 - Platform CI: run 47877061711 SUCCESS.
 - Android wrapper-generation workflow run 47877938108 was IN PROGRESS at the time this record was written.
