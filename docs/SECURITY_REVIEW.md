@@ -25,4 +25,4 @@
 
 ## Verification
 
-The `scripts/validate_architecture.py` check is wired into repository CI. Record its workflow run result before treating this review as passing.
+The `scripts/validate_architecture.py` check is wired into repository CI and passed in run `47879380920`. This validates the stated foundation rules only; it does not certify production security.
