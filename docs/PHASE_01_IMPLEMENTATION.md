@@ -15,20 +15,25 @@
 
 - Android application scaffold is present in `app/`.
 - Android Gradle configuration explicitly aligns Java and Kotlin bytecode targets to Java 17.
-- Platform boundary READMEs exist under `android/`, `desktop/`, `web/`, `backend/`, and `shared/`.
 - Shared Kotlin/JVM module is included as `:shared`.
 - `MicrophoneConsent` starts every new session in OFF state and requires an explicit user-action flag to transition to LISTENING.
 - Shared-module unit tests cover default OFF, explicit activation, rejection of non-user-initiated activation, and turning the microphone off.
 - Android app depends on the shared module.
-- Android GitHub Actions workflow runs JVM unit tests before assembling the debug APK.
-- Earlier Android CI debug APK build succeeded; the new shared-module CI run is pending verification.
+- Android CI runs JVM unit tests before assembling the debug APK.
+- Android CI run `47876389952` succeeded, including tests, APK assembly, and artifact upload.
+- Backend foundation provides GET health and status endpoints, rejects unsupported methods, and reports unconfigured assistant/auth capabilities honestly.
+- Backend endpoint tests cover health, status, method rejection, and unknown routes.
+- Web shell supports English, Urdu RTL, and Hindi; it displays microphone OFF and does not request browser audio access.
+- Web tests cover locale support and the no-audio-permission baseline; a static build script produces `web/dist`.
+- Windows WPF desktop shell and project file have been added; the shell visibly reports microphone OFF.
+- Cross-platform CI workflow was added for backend tests, web tests/build, and Windows desktop compilation. Its first run is pending.
 
 ## Remaining acceptance criteria
 
-- Add and verify the Gradle wrapper files.
-- Verify the new shared contract tests and Android build in GitHub Actions.
+- Add and verify Gradle wrapper files.
+- Verify backend, web, and Windows desktop CI build results and fix any failures.
 - Expand shared API/domain contracts and secure inter-module communication.
-- Implement actual desktop, web, and backend build scaffolds.
 - Complete architecture tests and security review.
+- Implement production application functionality and integrations for each platform.
 
-Phase 01 remains PARTIALLY COMPLETED until the remaining criteria have verified evidence.
+Phase 01 remains PARTIALLY COMPLETED until all remaining criteria have verified evidence.
