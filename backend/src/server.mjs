@@ -1,6 +1,7 @@
 import { createServer as createHttpServer } from "node:http";
 import { pathToFileURL } from "node:url";
 import { resolve } from "node:path";
+import { hasValidBearerToken } from "./auth.mjs";
 
 const json = (response, statusCode, payload) => {
   response.writeHead(statusCode, {
@@ -10,7 +11,7 @@ const json = (response, statusCode, payload) => {
   response.end(JSON.stringify(payload));
 };
 
-export function createServer() {
+export function createServer({ serviceToken = process.env.AIVO_SERVICE_TOKEN } = {}) {
   return createHttpServer((request, response) => {
     if (request.method !== "GET") {
       response.setHeader("allow", "GET");
@@ -35,6 +36,20 @@ export function createServer() {
           authentication: "not_configured",
           microphone: "client_consent_required"
         }
+      });
+    }
+
+    if (request.url === "/api/v1/secure/status") {
+      if (typeof serviceToken !== "string" || serviceToken.length < 32) {
+        return json(response, 503, { error: "service_auth_not_configured" });
+      }
+      if (!hasValidBearerToken(request, serviceToken)) {
+        return json(response, 401, { error: "unauthorized" });
+      }
+      return json(response, 200, {
+        authenticated: true,
+        scope: "service-status",
+        apiVersion: "v1"
       });
     }
 
