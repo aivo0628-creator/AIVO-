@@ -13,7 +13,9 @@
 - Shared `ApiEndpointPolicy` requires HTTPS for remote endpoints and permits HTTP only for explicitly enabled loopback development.
 - API endpoint policy rejects embedded credentials, query strings, fragments, and unsupported schemes.
 - Repository ignores common local environment and signing-key file patterns.
-- Backend currently exposes only read-only health and capability-status endpoints; it does not accept user data or claim authentication is configured.
+- Backend exposes public read-only health/capability status and a separate protected service-status route.
+- Protected route requires a high-entropy server-side bearer token of at least 32 characters; comparison uses constant-time byte comparison and never echoes the token.
+- User accounts, OAuth/OIDC, per-user authorization, and user-data APIs remain unimplemented.
 - A basic source scan checks tracked implementation files for private-key blocks and common AWS access-key patterns.
 - Android CI uses the committed Gradle wrapper and read-only repository permissions.
 
