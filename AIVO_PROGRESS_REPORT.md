@@ -45,7 +45,7 @@
 - Repository metadata validation runs for the new commits have completed successfully.
 
 ## Phase status
-- Phase 01: PARTIALLY COMPLETED. Shared chat, microphone, and endpoint-security contracts; JVM tests; Android integration; verified Gradle wrapper; backend/web/Windows foundation builds; architecture/privacy validator; security baseline; and dependency inventory are committed. Phase 01 remains open pending an authenticated inter-module API boundary, expanded integration tests, and completion of every source acceptance criterion.
+- Phase 01: PARTIALLY COMPLETED. Shared chat, microphone, and endpoint-security contracts; JVM tests; Android integration; verified Gradle wrapper; backend/web/Windows foundation builds; architecture/privacy validator; security baseline; and dependency inventory are committed. Phase 01 remains open pending integration of the service-auth boundary with an actual client, user identity and per-user authorization design, expanded integration tests, and completion of every source acceptance criterion.
 - Phases 02–62: NOT STARTED in this repository. They must be implemented and verified in order.
 
 ## Next implementation checkpoint
