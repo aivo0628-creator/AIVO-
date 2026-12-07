@@ -16,6 +16,7 @@
 - Backend exposes public read-only health/capability status and a separate protected service-status route.
 - Protected route requires a high-entropy server-side bearer token of at least 32 characters; comparison uses constant-time byte comparison and never echoes the token.
 - User accounts, OAuth/OIDC, per-user authorization, and user-data APIs remain unimplemented.
+- Platform Foundation run `47880578098` passed 12 backend tests, including protected service-route behavior, plus web tests/build and Windows WPF compilation.
 - A basic source scan checks tracked implementation files for private-key blocks and common AWS access-key patterns.
 - Android CI uses the committed Gradle wrapper and read-only repository permissions.
 
