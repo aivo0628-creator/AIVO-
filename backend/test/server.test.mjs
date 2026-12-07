@@ -78,5 +78,5 @@ test("protected status reports missing server credential as not configured", asy
   await withServer(async (baseUrl) => {
     const response = await fetch(`${baseUrl}/api/v1/secure/status`);
     assert.equal(response.status, 503);
-  }, { serviceToken: undefined });
+  }, { serviceToken: null });
 });
