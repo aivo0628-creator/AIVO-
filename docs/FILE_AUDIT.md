@@ -8,7 +8,7 @@
 
 | Area | Files / implementation | Verification |
 |---|---|---|
-| Android | Kotlin/Compose app scaffold, Gradle config, manifest | Android debug build passed in run 47877379597 |
+| Android | Kotlin/Compose app, visible MIC OFF state, Gradle wrapper/config, manifest | Android debug build passed in run 47881081477; artifact 16086439783 |
 | Shared | Microphone consent and chat/locale contracts, JVM tests | Android CI unit-test step passed in run 47877379597 |
 | Backend | Node HTTP server, health/status endpoints, Node tests | Backend tests passed in run 47877061711 |
 | Web | HTML/CSS/JS shell, language switching, build script, tests | Web tests and static build passed in run 47877061711 |
