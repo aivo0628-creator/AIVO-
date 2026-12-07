@@ -19,7 +19,8 @@ The original source bundle is named `AIVO_Phases_1_to_62_All_Zips.zip`. Its oute
 
 ## Current implementation
 - Android: Kotlin/Jetpack Compose foundation; shared contracts integrated.
-- Shared: platform-neutral microphone-consent and chat/locale contracts with JVM tests.
+- Shared: platform-neutral microphone-consent, chat/locale, and HTTPS endpoint-policy contracts with JVM tests.
+- Backend: protected service-status endpoint with bearer-token authentication.
 - Backend: dependency-free Node.js health and capability-status API foundation.
 - Web: static multilingual shell (English, Urdu RTL, Hindi) and build validation.
 - Windows: WPF desktop shell with microphone visibly OFF.
