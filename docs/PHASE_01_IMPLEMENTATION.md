@@ -20,6 +20,7 @@
 - `MicrophoneConsent` starts every new session in OFF state and requires an explicit user-action flag to transition to LISTENING.
 - Shared chat contracts define message roles, English/Urdu/Hindi locales, Urdu RTL metadata, attachment validation, message validation, and non-empty conversation requests.
 - `ApiEndpointPolicy` requires HTTPS for remote service endpoints and allows HTTP only for explicitly enabled loopback development; credentials, query strings, fragments, and unsupported schemes are rejected.
+- API endpoint policy JVM tests passed in Android CI run `47879859780`.
 - Android CI run `47879066541` succeeded using the committed Gradle wrapper; debug APK artifact ID `16087450038` was uploaded.
 - Repository CI run `47879380920` passed phase-manifest and architecture/privacy boundary validators.
 - Backend foundation provides GET health and status endpoints, rejects unsupported methods, and reports unconfigured assistant/auth capabilities honestly.
@@ -31,7 +32,6 @@
 
 ## Remaining acceptance criteria
 
-- Run and verify the new API endpoint policy tests in Android CI.
 - Define and test the authenticated inter-module API boundary for future user-data and remote-task integrations.
 - Expand backend/API integration tests and Android client integration tests.
 - Complete architecture/security review with resolved dependency inventory and deeper automated security scanning.
