@@ -1,0 +1,51 @@
+name: AIVO Platform Foundation
+
+on:
+  push:
+    branches: [main, "aivo/**"]
+    paths:
+      - "backend/**"
+      - "web/**"
+      - "desktop/**"
+      - ".github/workflows/platform-foundation.yml"
+  pull_request:
+    paths:
+      - "backend/**"
+      - "web/**"
+      - "desktop/**"
+      - ".github/workflows/platform-foundation.yml"
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  backend-and-web:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: "22"
+      - name: Test backend
+        working-directory: backend
+        run: |
+          npm run check
+          npm test
+      - name: Test and build web
+        working-directory: web
+        run: |
+          npm test
+          npm run build
+      - name: Verify web build output
+        run: test -f web/dist/index.html
+
+  windows-desktop:
+    runs-on: windows-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-dotnet@v4
+        with:
+          dotnet-version: "8.0.x"
+      - name: Build AIVO Windows desktop
+        run: dotnet build desktop/Aivo.Desktop.csproj --configuration Release
