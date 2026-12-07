@@ -18,6 +18,7 @@
 - Shared Kotlin/JVM module is included as `:shared`.
 - `MicrophoneConsent` starts every new session in OFF state and requires an explicit user-action flag to transition to LISTENING.
 - Shared-module unit tests cover default OFF, explicit activation, rejection of non-user-initiated activation, and turning the microphone off.
+- Shared chat contracts define message roles, English/Urdu/Hindi locales, Urdu RTL metadata, attachment validation, message validation, and non-empty conversation requests; six JVM tests cover these rules.
 - Android app depends on the shared module.
 - Android CI runs JVM unit tests before assembling the debug APK.
 - Android CI run `47876389952` succeeded, including tests, APK assembly, and artifact upload.
