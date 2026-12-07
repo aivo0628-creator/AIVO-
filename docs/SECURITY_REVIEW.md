@@ -6,6 +6,7 @@
 ## Verified controls
 
 - Android manifest does not request `RECORD_AUDIO` in the foundation build.
+- Android app displays `MIC OFF` from the shared consent state; no audio capture API is enabled.
 - Shared `MicrophoneConsent` creates every new session in OFF state.
 - Shared microphone activation requires an explicit user-action signal.
 - Web foundation does not call `getUserMedia`, `MediaRecorder`, or browser speech-recognition APIs.
@@ -30,5 +31,6 @@
 
 ## Verification
 
-- Architecture/privacy validator passed in run `47879380920`.
+- Architecture/privacy validator passed in runs `47879380920` and `47881121883`.
+- Android MIC OFF UI and shared contract passed Android CI run `47881081477`.
 - API endpoint policy tests are part of the Android shared-module JVM test suite; await the latest Android CI result before recording their pass.
