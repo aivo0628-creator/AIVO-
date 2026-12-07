@@ -20,7 +20,8 @@
 - Android Java/Kotlin JVM target compatibility fix.
 - Added a Kotlin/JVM shared contracts module at `shared/`.
 - Added `MicrophoneConsent` contract: new sessions default to OFF; activation requires an explicit user-action flag; OFF transition is always available.
-- Added four unit tests covering default-OFF, explicit activation, rejection without explicit action, and turn-off behavior.
+- Added four microphone-consent unit tests covering default-OFF, explicit activation, rejection without explicit action, and turn-off behavior.
+- Added shared chat contracts for message roles, English/Urdu/Hindi locale metadata, Urdu RTL, attachment validation, message validation, and conversation-request validation, with six JVM tests.
 - Connected Android app to the shared module.
 - Updated Android CI to run JVM unit tests before assembling the debug APK.
 - Added a dependency-free Node.js backend with health and honest capability-status endpoints plus endpoint tests.
