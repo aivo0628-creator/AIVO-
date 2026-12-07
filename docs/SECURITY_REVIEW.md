@@ -10,10 +10,12 @@
 - Shared microphone activation requires an explicit user-action signal.
 - Web foundation does not call `getUserMedia`, `MediaRecorder`, or browser speech-recognition APIs.
 - Shared Kotlin/JVM module has no Android, AndroidX, AWT, or Swing imports.
+- Shared `ApiEndpointPolicy` requires HTTPS for remote endpoints and permits HTTP only for explicitly enabled loopback development.
+- API endpoint policy rejects embedded credentials, query strings, fragments, and unsupported schemes.
 - Repository ignores common local environment and signing-key file patterns.
 - Backend currently exposes only read-only health and capability-status endpoints; it does not accept user data or claim authentication is configured.
 - A basic source scan checks tracked implementation files for private-key blocks and common AWS access-key patterns.
-- GitHub Actions workflows use read-only contents permissions except the temporary wrapper-bootstrap workflow, which has been replaced by wrapper-only read CI.
+- Android CI uses the committed Gradle wrapper and read-only repository permissions.
 
 ## Limitations
 
@@ -25,4 +27,5 @@
 
 ## Verification
 
-The `scripts/validate_architecture.py` check is wired into repository CI and passed in run `47879380920`. This validates the stated foundation rules only; it does not certify production security.
+- Architecture/privacy validator passed in run `47879380920`.
+- API endpoint policy tests are part of the Android shared-module JVM test suite; await the latest Android CI result before recording their pass.
