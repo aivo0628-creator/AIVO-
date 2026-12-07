@@ -59,5 +59,7 @@ jobs:
             echo "Gradle wrapper is already up to date."
           else
             git commit -m "Add verified Gradle wrapper"
+            git fetch origin main
+            git rebase origin/main
             git push origin HEAD:main
           fi
