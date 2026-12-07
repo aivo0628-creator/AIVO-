@@ -18,6 +18,7 @@
 - Gradle wrapper scripts, JAR, and properties are committed; Android CI uses the wrapper.
 - Shared Kotlin/JVM module is included as `:shared`.
 - `MicrophoneConsent` starts every new session in OFF state and requires an explicit user-action flag to transition to LISTENING.
+- Android main screen reads the shared consent state and visibly displays `MIC OFF`; it does not request or activate audio capture.
 - Shared chat contracts define message roles, English/Urdu/Hindi locales, Urdu RTL metadata, attachment validation, message validation, and non-empty conversation requests.
 - `ApiEndpointPolicy` requires HTTPS for remote service endpoints and allows HTTP only for explicitly enabled loopback development; credentials, query strings, fragments, and unsupported schemes are rejected.
 - API endpoint policy JVM tests passed in Android CI run `47879859780`.
