@@ -26,7 +26,7 @@
 - Web shell supports English, Urdu RTL, and Hindi; it displays microphone OFF and does not request browser audio access.
 - Web tests cover locale support and the no-audio-permission baseline; a static build script produces `web/dist`.
 - Windows WPF desktop shell and project file have been added; the shell visibly reports microphone OFF.
-- Cross-platform CI workflow was added for backend tests, web tests/build, and Windows desktop compilation. Its first run is pending.
+- Cross-platform CI workflow run \`47877061711\` passed backend tests, web tests/build, output verification, and Windows WPF Release compilation.
 
 ## Remaining acceptance criteria
 
