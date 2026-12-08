@@ -5,6 +5,7 @@ import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
+import androidx.compose.material3.AlertDialog
 import androidx.compose.material3.Button
 import androidx.compose.material3.Card
 import androidx.compose.material3.MaterialTheme
@@ -53,7 +54,7 @@ fun EncryptedLocalChatCard(language: String) {
     var draft by remember { mutableStateOf("") }
     var conversationId by remember { mutableStateOf(UUID.randomUUID().toString()) }
     var createdAt by remember { mutableStateOf(System.currentTimeMillis()) }
-    var historyStatus by remember { mutableStateOf("Loading encrypted local history…") }
+    var historyStatus by remember { mutableStateOf("Loading encrypted local history…") }\n    var showDeleteConfirmation by remember { mutableStateOf(false) }
 
     val locale = when (language) {
         "ur" -> AivoLocale.URDU
@@ -61,9 +62,9 @@ fun EncryptedLocalChatCard(language: String) {
         else -> AivoLocale.ENGLISH
     }
     val labels = when (language) {
-        "ur" -> listOf("مقامی محفوظ چیٹ", "یہ گفتگو اس ڈیوائس پر AES-GCM کے ذریعے محفوظ ہے۔ AI جواب سروس ابھی منسلک نہیں۔", "پیغام لکھیں", "پیغام شامل کریں", "نئی گفتگو", "محفوظ گفتگوئیں", "محفوظ چیٹ محفوظ کریں", "آخری محفوظ گفتگو کھولیں")
-        "hi" -> listOf("एन्क्रिप्टेड स्थानीय चैट", "यह बातचीत इस डिवाइस पर AES-GCM से सुरक्षित है। AI उत्तर सेवा अभी जुड़ी नहीं है।", "संदेश लिखें", "संदेश जोड़ें", "नई बातचीत", "सहेजी गई बातचीत", "एन्क्रिप्टेड चैट सहेजें", "नवीनतम सहेजी गई बातचीत खोलें")
-        else -> listOf("Encrypted local chat", "This conversation is encrypted on this device with AES-GCM. The AI response service is not connected yet.", "Write a message", "Add message", "New conversation", "Saved conversations", "Save encrypted chat", "Load latest saved conversation")
+        "ur" -> listOf("مقامی محفوظ چیٹ", "یہ گفتگو اس ڈیوائس پر AES-GCM کے ذریعے محفوظ ہے۔ AI جواب سروس ابھی منسلک نہیں۔", "پیغام لکھیں", "پیغام شامل کریں", "نئی گفتگو", "محفوظ گفتگوئیں", "محفوظ چیٹ محفوظ کریں", "آخری محفوظ گفتگو کھولیں", "محفوظ گفتگو حذف کریں")
+        "hi" -> listOf("एन्क्रिप्टेड स्थानीय चैट", "यह बातचीत इस डिवाइस पर AES-GCM से सुरक्षित है। AI उत्तर सेवा अभी जुड़ी नहीं है।", "संदेश लिखें", "संदेश जोड़ें", "नई बातचीत", "सहेजी गई बातचीत", "एन्क्रिप्टेड चैट सहेजें", "नवीनतम सहेजी गई बातचीत खोलें", "सहेजी गई बातचीत हटाएँ")
+        else -> listOf("Encrypted local chat", "This conversation is encrypted on this device with AES-GCM. The AI response service is not connected yet.", "Write a message", "Add message", "New conversation", "Saved conversations", "Save encrypted chat", "Load latest saved conversation", "Delete saved conversation")
     }
 
     LaunchedEffect(store) {
@@ -177,8 +178,46 @@ fun EncryptedLocalChatCard(language: String) {
                     }
                 }
             }) { Text(labels[7]) }
+            OutlinedButton(
+                onClick = { showDeleteConfirmation = true },
+                enabled = messages.isNotEmpty()
+            ) { Text(labels[8]) }
             Text(historyStatus, style = MaterialTheme.typography.bodySmall)
         }
+    }
+
+    if (showDeleteConfirmation) {
+        AlertDialog(
+            onDismissRequest = { showDeleteConfirmation = false },
+            title = { Text("Delete saved conversation?") },
+            text = { Text("This action cannot be undone.") },
+            confirmButton = {
+                TextButton(onClick = {
+                    showDeleteConfirmation = false
+                    scope.launch {
+                        try {
+                            val exists = withContext(Dispatchers.IO) {
+                                store.list(localAccountId, 200).any { it.id == conversationId }
+                            }
+                            if (!exists) {
+                                historyStatus = "This conversation has not been saved."
+                            } else {
+                                withContext(Dispatchers.IO) { store.delete(localAccountId, conversationId) }
+                                conversationId = UUID.randomUUID().toString()
+                                createdAt = System.currentTimeMillis()
+                                messages.clear()
+                                historyStatus = "Saved conversation deleted."
+                            }
+                        } catch (error: Exception) {
+                            historyStatus = "Could not delete encrypted history: ${error.message ?: "unknown error"}"
+                        }
+                    }
+                }) { Text("Delete") }
+            },
+            dismissButton = {
+                TextButton(onClick = { showDeleteConfirmation = false }) { Text("Cancel") }
+            }
+        )
     }
 }
 
