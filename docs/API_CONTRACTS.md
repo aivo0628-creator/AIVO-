@@ -33,3 +33,15 @@
 - Canonical `AIVO_PROXY_URL` provider routing.
 
 Do not describe these future capabilities as active until implemented and verified.
+
+
+## Android public status client
+
+- Android reads the optional base URL from Gradle property `AIVO_API_BASE_URL` or the build environment variable of the same name.
+- The app validates the base URL through the shared `ApiEndpointPolicy` before opening a connection.
+- Remote endpoints require HTTPS; loopback HTTP is allowed only in debug builds.
+- The app makes a read-only GET to `/api/v1/status`, uses 5-second connect/read timeouts, disables redirects, and does not send service or user credentials.
+- If no endpoint is configured, the UI explicitly reports that the backend is not configured.
+- Android unit tests cover missing configuration and rejection of insecure URL forms.
+
+This is a public capability-status integration, not authenticated user-data access or a production AI-provider connection.
