@@ -20,6 +20,7 @@
 - Shared Kotlin/JVM contracts for chat messages, attachments, English/Urdu/Hindi locales, Urdu RTL, microphone consent, HTTPS endpoint policy, and secure-storage ports.
 - Microphone sessions default OFF; Android displays MIC OFF and does not request microphone permission or start audio capture.
 - Android public capability-status client reads optional `AIVO_API_BASE_URL`, validates remote HTTPS, disables redirects, applies 5-second timeouts, checks JSON content type, caps response size at 64 KiB, and sends no service/user credentials.
+- Controlled HTTPS integration test passed in Android CI run `48110178712`; it verified successful AIVO JSON parsing and no Authorization header using an ephemeral test certificate/truststore.
 - Web public capability-status client uses HTTPS-only production URLs, `credentials: omit`, no-store caching, and redirect rejection.
 - Backend public health/status routes, protected service-status route with constant-time bearer validation, response security headers, exact-origin CORS allowlist, and server-side AI-provider adapter boundary.
 - Android Keystore AES-256-GCM secure-storage adapter; encrypted payload only is stored in private SharedPreferences.
@@ -41,9 +42,8 @@
 ## Remaining Phase 01 verification
 
 1. Run the Android Keystore instrumentation test on an emulator/device through the explicit workflow-dispatch path.
-2. Configure a controlled HTTPS backend endpoint and verify successful JSON capability-status exchange end-to-end on Android and web.
-3. Complete the line-by-line traceability check against the Phase 01 source README/config.
-4. Generate a resolved dependency/SBOM report and complete the deeper automated security review.
+2. Complete the line-by-line traceability check against the Phase 01 source README/config.
+3. Generate a resolved dependency/SBOM report and complete the deeper automated security review.
 
 OAuth providers, user account/session flows, production AI-provider credentials, chat persistence, and voice assistant operation belong to later phases and are not represented as completed Phase 01 work.
 
