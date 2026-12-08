@@ -70,7 +70,7 @@
 - Phase 02: PARTIALLY COMPLETED. Multilingual onboarding, persona/theme preferences, microphone privacy copy, branding, and platform foundations are present; realistic character artwork/lip-sync and full acceptance remain.
 - Phase 03: PARTIALLY COMPLETED. Shared account/chat contracts; Android Keystore, Windows DPAPI, and browser WebCrypto encrypted-history stores; Android, WPF, and web local-chat journal UIs; save/load/delete; CI evidence. OAuth/OIDC, AI inference, authenticated multi-session chat, cloud sync, richer history controls, and Android device runtime verification remain.
 - Phase 04: PARTIALLY COMPLETED. Android explicit tap-to-speak, permission-on-tap, MIC OFF/LISTENING states, Urdu/Hindi/English recognition, and stop-on-background lifecycle guard are implemented; lock-screen status, opt-in wake word, TTS, command execution, and device verification remain.
-- Phases 05–62: NOT STARTED. Their original README/config contents are preserved in the extracted Phase 04–62 source package and indexed by the committed manifest; individual phase implementation remains pending.
+- Phase 05: PARTIALLY COMPLETED. Android device card displays model, Android/API version, battery and storage; opens Wi-Fi, Bluetooth and display settings; and lists launcher-visible apps for explicit launch. It avoids QUERY_ALL_PACKAGES and privileged direct toggles. Android CI verification is pending.\n- Phases 06–62: NOT STARTED. Their original README/config contents are preserved in the extracted Phase 04–62 source package and indexed by the committed manifest; individual phase implementation remains pending.
 
 ## Blockers
 1. Original ZIP is available in the user's Library and integrity-verified, but its binary has not yet been committed to GitHub.
