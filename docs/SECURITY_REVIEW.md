@@ -31,6 +31,8 @@
 - Server-side AI provider adapter contract is present; no real provider credentials or inference integration is configured.
 - Web client sends no credentials and uses an exact-origin CORS allowlist; internal service-status route is excluded.
 - Android and web status clients call only public capability metadata and never include the internal service token.
+- Controlled HTTPS integration test passed in Android CI run `48110178712`, with an ephemeral test CA and no Authorization header.
+- Android response parser uses Gson, enforces JSON content type, and limits the response body to 64 KiB.
 - No physical-device microphone or lock-screen tests have been performed.
 
 ## Verification
