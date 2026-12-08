@@ -43,10 +43,16 @@ jobs:
           -validity 2 -dname "CN=localhost" -ext "SAN=dns:localhost,ip:127.0.0.1"
           -storetype PKCS12 -keystore "$RUNNER_TEMP/aivo-test.p12"
           -storepass aivo-test-only -keypass aivo-test-only
+      - name: Export and trust ephemeral localhost certificate
+        run: |
+          keytool -exportcert -rfc -alias aivo-test -keystore "$RUNNER_TEMP/aivo-test.p12" -storepass aivo-test-only -file "$RUNNER_TEMP/aivo-test.cer"
+          keytool -importcert -noprompt -alias aivo-test -file "$RUNNER_TEMP/aivo-test.cer" -storetype PKCS12 -keystore "$RUNNER_TEMP/aivo-test-trust.p12" -storepass aivo-test-only
       - name: Validate Gradle wrapper, run JVM unit tests, and assemble Android debug APK
         env:
           AIVO_TEST_KEYSTORE_PATH: ${{ runner.temp }}/aivo-test.p12
           AIVO_TEST_KEYSTORE_PASSWORD: aivo-test-only
+          AIVO_TEST_TRUSTSTORE_PATH: ${{ runner.temp }}/aivo-test-trust.p12
+          AIVO_TEST_TRUSTSTORE_PASSWORD: aivo-test-only
         run: ./gradlew --no-daemon test :app:assembleDebug :app:compileDebugAndroidTestKotlin
       - name: Run Android Keystore instrumentation tests
         if: github.event_name == 'workflow_dispatch'
