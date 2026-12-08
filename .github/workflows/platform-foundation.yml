@@ -49,3 +49,5 @@ jobs:
           dotnet-version: "8.0.x"
       - name: Build AIVO Windows desktop
         run: dotnet build desktop/Aivo.Desktop.csproj --configuration Release
+      - name: Test Windows DPAPI secure storage
+        run: dotnet test desktop.Tests/Aivo.Desktop.Tests.csproj --configuration Release
