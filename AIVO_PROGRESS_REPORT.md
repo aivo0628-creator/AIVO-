@@ -159,3 +159,16 @@
 - Repository validation passed after the backend changes (run `48113012605`); platform tests for the changes were triggered and are pending final results at this report update.
 - Android Keystore emulator instrumentation run `48110716474` remains in progress; no runtime pass is claimed.
 - Original outer ZIP integrity and SHA-256 remain verified, but original ZIP and nested ZIP binary files are not yet uploaded to GitHub.
+
+
+## Phase archive intake and backend security follow-up — 2026-12-08
+
+- Imported and committed authoritative README/config pairs for Phases 04–60 (57 phase packages, 114 files). Together with Phase 01–03, source specifications for Phases 01–60 are now present in the repository. Phase 61–62 source files and all ZIP binary payloads are not yet uploaded.
+- Updated `docs/PHASE_STATUS.md`: Phases 04–60 remain NOT STARTED; source import is not implementation evidence.
+- Hardened backend CORS preflight handling: exact configured origin, public status/health path, GET method, and Accept-only request headers are required. Invalid preflight requests receive 403 without an Access-Control-Allow-Origin response header.
+- Added tests for accepted GET/Accept preflight and rejected POST/Authorization preflight.
+- First test attempt exposed that CORS headers were being attached before preflight validation. Corrected the header ordering and re-ran the full platform workflow.
+- Platform CI run `48114755067`: SUCCESS; backend tests, web tests/build and endpoint verification, Windows WPF Release build, and Windows DPAPI runtime tests passed.
+- Repository validation run `48114987809`: SUCCESS.
+- Android Keystore emulator test run `48114678663` is using forced software emulation after the first attempt `48110716474` failed because the hosted runner had no hardware CPU accelerator. The rerun is still in progress; no Keystore runtime pass is claimed yet.
+- Workflow was returned to manual-dispatch-only for emulator tests after starting the controlled rerun, so routine Android pushes do not incur emulator startup.
