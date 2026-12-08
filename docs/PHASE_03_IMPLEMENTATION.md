@@ -9,7 +9,7 @@
 - Added unit tests for provider linking rules, offline-profile constraints, authentication result invariants, conversation metadata, bounded search limits, and status states.
 - Added an Android conversation-history adapter that encrypts the complete per-account history payload with AES-256-GCM using Android Keystore-backed keys. Titles, message text, attachments, and timestamps remain inside ciphertext; preference keys use a truncated SHA-256 account digest.
 - Added Android instrumentation coverage for persistence, account isolation, search/export/delete behavior, and absence of plaintext chat content in the preferences payload.
-- Added an Android Compose local-chat journal UI wired to the encrypted store: users can compose messages, save a conversation, and restore the latest saved conversation. It clearly states that AI inference is not connected and does not fabricate assistant replies.
+- Added an Android Compose local-chat journal UI wired to the encrypted store: users can compose messages, save a conversation, and restore the latest saved conversation. A random local-offline profile ID is generated and persisted per app installation to avoid putting all local history under a hard-coded shared account. It clearly states that AI inference is not connected and does not fabricate assistant replies.
 
 ## Security and implementation boundary
 
