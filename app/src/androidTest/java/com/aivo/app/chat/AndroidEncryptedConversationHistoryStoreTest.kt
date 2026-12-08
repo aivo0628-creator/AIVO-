@@ -12,7 +12,7 @@ import com.aivo.shared.chat.ConversationSummary
 import com.aivo.shared.chat.MessageRole
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertFalse
-import org.junit.Assert.assertTrue
+import org.junit.Assert.assertTrue\nimport org.junit.Assert.assertThrows
 import org.junit.Test
 import org.junit.runner.RunWith
 import java.util.UUID
@@ -46,7 +46,7 @@ class AndroidEncryptedConversationHistoryStoreTest {
             locale = AivoLocale.ENGLISH
         )
 
-        store.save(accountA, summary, listOf(message))
+        assertThrows(IllegalArgumentException::class.java) {\n            store.save(accountA, summary.copy(messageCount = 2), listOf(message))\n        }\n        assertTrue(store.list(accountA).isEmpty())\n\n        store.save(accountA, summary, listOf(message))
 
         assertEquals(listOf(summary), store.list(accountA))
         assertEquals(listOf(message), store.find(accountA, conversationId))
