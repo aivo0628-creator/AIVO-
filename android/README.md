@@ -10,7 +10,7 @@ The Android home screen performs a read-only request to `GET /api/v1/status` whe
 Configure the URL without committing credentials:
 
 ```sh
-./gradlew -PAIVO_API_BASE_URL=https://your-api.example ./gradlew
+./gradlew -PAIVO_API_BASE_URL=https://your-api.example :app:assembleDebug
 ```
 
 Alternatively set the `AIVO_API_BASE_URL` environment variable in the build environment. The configured value must be an HTTPS base URL. Clear-text HTTP is accepted only for loopback development builds. Do not put the internal `AIVO_SERVICE_TOKEN`, OAuth secrets, or user tokens into the Android build configuration. The mobile client calls only the public capability-status endpoint.
