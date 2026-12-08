@@ -15,7 +15,7 @@
 
 ## Security and implementation boundary
 
-Android, Windows, and browser encrypted-history adapters are committed. Windows and browser CI verification is in progress; Android CI must pass before build verification is claimed, and real device/emulator execution remains required. Browser encryption protects data at rest within the origin profile but does not defend against same-origin script compromise. This is not a completed OAuth integration or a cloud-synced chat-history system. No provider login is claimed as operational. The backend must validate provider tokens and bind provider subjects to accounts.
+Android, Windows, and browser encrypted-history adapters are committed. Android debug build, JVM tests, and instrumentation-test source compilation passed in GitHub Actions run 48140674932; emulator/device instrumentation execution was skipped. Windows DPAPI and browser WebCrypto CI verification is in progress. Real device/emulator execution remains required. Browser encryption protects data at rest within the origin profile but does not defend against same-origin script compromise. This is not a completed OAuth integration or a cloud-synced chat-history system. No provider login is claimed as operational. The backend must validate provider tokens and bind provider subjects to accounts.
 
 ## Remaining
 
