@@ -29,8 +29,11 @@ class AivoNotificationRepositoryTest {
         instrumentation.runOnMainSync {
             assertEquals(30, AivoNotificationRepository.entries.size)
             assertEquals("notification-5", AivoNotificationRepository.entries.first().key)
-            AivoNotificationRepository.updateListenerConnection(false)
+            AivoNotificationRepository.markRead("notification-10")
+            assertTrue(AivoNotificationRepository.entries.first { it.key == "notification-10" }.isRead)
+            AivoNotificationRepository.clearAll()
             assertTrue(AivoNotificationRepository.entries.isEmpty())
+            AivoNotificationRepository.updateListenerConnection(false)
         }
     }
 }
