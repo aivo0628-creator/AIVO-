@@ -72,3 +72,12 @@ Each nested archive contains exactly two entries: a phase README and `phase_conf
 | 62 | 62_AIVO_AGENTS_ROOM.zip |
 
 The original archive was located in the Library and materialized for this audit. Verified outer size: 59,197 bytes. Outer SHA-256 matches the value above. Outer ZIP integrity passed; all 62 nested ZIPs passed integrity checks, and each contains exactly a phase README and phase_config.json. The binary ZIP files have not yet been committed to GitHub. This manifest records intake validation only and does not claim that any phase is implemented.
+
+
+## Source extraction into the repository
+
+- Phase 01: README and config present.
+- Phase 02: README and config extracted and committed under `specifications/phases/Phase_02/`.
+- Phase 03: README and config extracted and committed under `specifications/phases/Phase_03/`.
+- Phase 04–62: source remains in the verified nested ZIP packages and has not yet been extracted into the repository.
+- The original outer ZIP and nested ZIP binaries remain in the user's Library; they are not yet committed as binary files in this repository.
