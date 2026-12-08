@@ -11,7 +11,7 @@ class AivoNotificationRepositoryTest {
         val instrumentation = InstrumentationRegistry.getInstrumentation()
 
         instrumentation.runOnMainSync {
-            AivoNotificationRepository.setListenerConnected(true)
+            AivoNotificationRepository.updateListenerConnection(true)
             repeat(35) { index ->
                 AivoNotificationRepository.upsert(
                     AivoNotificationEntry(
@@ -29,7 +29,7 @@ class AivoNotificationRepositoryTest {
         instrumentation.runOnMainSync {
             assertEquals(30, AivoNotificationRepository.entries.size)
             assertEquals("notification-5", AivoNotificationRepository.entries.first().key)
-            AivoNotificationRepository.setListenerConnected(false)
+            AivoNotificationRepository.updateListenerConnection(false)
             assertTrue(AivoNotificationRepository.entries.isEmpty())
         }
     }
