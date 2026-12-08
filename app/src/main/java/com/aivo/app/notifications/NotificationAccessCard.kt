@@ -34,7 +34,11 @@ import java.util.Date
 fun NotificationAccessCard(language: String) {
     val context = LocalContext.current
     val lifecycleOwner = LocalLifecycleOwner.current
-    var accessGranted by remember(context) { mutableStateOf(hasNotificationAccess(context)) }\n    var announcementStatus by remember { mutableStateOf("Announcements are OFF until you tap Announce.") }\n    val speechOutput = remember(context, language) {\n        AivoSpeechOutput(context, language) { announcementStatus = it }\n    }
+    var accessGranted by remember(context) { mutableStateOf(hasNotificationAccess(context)) }
+    var announcementStatus by remember { mutableStateOf("Announcements are OFF until you tap Announce.") }
+    val speechOutput = remember(context, language) {
+        AivoSpeechOutput(context, language) { announcementStatus = it }
+    }
     val entries = AivoNotificationRepository.entries
     val listenerConnected = AivoNotificationRepository.listenerConnected
 
@@ -47,7 +51,10 @@ fun NotificationAccessCard(language: String) {
             }
         }
         lifecycleOwner.lifecycle.addObserver(observer)
-        onDispose {\n            lifecycleOwner.lifecycle.removeObserver(observer)\n            speechOutput.close()\n        }
+        onDispose {
+            lifecycleOwner.lifecycle.removeObserver(observer)
+            speechOutput.close()
+        }
     }
 
     fun openNotificationAccessSettings() {
