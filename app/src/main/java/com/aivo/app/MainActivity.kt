@@ -34,6 +34,7 @@ import androidx.compose.ui.platform.LocalLayoutDirection
 import androidx.compose.ui.unit.LayoutDirection
 import androidx.compose.ui.unit.dp
 import com.aivo.app.chat.EncryptedLocalChatCard
+import com.aivo.app.device.AndroidDeviceControlsCard
 import com.aivo.shared.security.MicrophoneConsent
 import com.aivo.shared.security.MicrophoneState
 import kotlinx.coroutines.Dispatchers
