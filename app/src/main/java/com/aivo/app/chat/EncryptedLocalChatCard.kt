@@ -1,0 +1,176 @@
+package com.aivo.app.chat
+
+import androidx.compose.foundation.layout.Arrangement
+import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.Row
+import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.layout.padding
+import androidx.compose.material3.Button
+import androidx.compose.material3.Card
+import androidx.compose.material3.MaterialTheme
+import androidx.compose.material3.OutlinedButton
+import androidx.compose.material3.OutlinedTextField
+import androidx.compose.material3.Text
+import androidx.compose.runtime.Composable
+import androidx.compose.runtime.LaunchedEffect
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableStateListOf
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.remember
+import androidx.compose.runtime.rememberCoroutineScope
+import androidx.compose.runtime.setValue
+import androidx.compose.ui.Modifier
+import androidx.compose.ui.platform.LocalContext
+import androidx.compose.ui.unit.dp
+import com.aivo.shared.chat.AivoLocale
+import com.aivo.shared.chat.ChatMessage
+import com.aivo.shared.chat.ConversationStatus
+import com.aivo.shared.chat.ConversationSummary
+import com.aivo.shared.chat.MessageRole
+import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.launch
+import kotlinx.coroutines.withContext
+import java.util.UUID
+
+/**
+ * A real, device-local conversation journal. It deliberately does not pretend
+ * that an AI response exists while no chat inference provider is configured.
+ */
+@Composable
+fun EncryptedLocalChatCard(language: String) {
+    val context = LocalContext.current
+    val store = remember(context) { AndroidEncryptedConversationHistoryStore(context) }
+    val scope = rememberCoroutineScope()
+    val messages = remember { mutableStateListOf<ChatMessage>() }
+    var draft by remember { mutableStateOf("") }
+    var conversationId by remember { mutableStateOf(UUID.randomUUID().toString()) }
+    var createdAt by remember { mutableStateOf(System.currentTimeMillis()) }
+    var historyStatus by remember { mutableStateOf("Loading encrypted local history…") }
+
+    val locale = when (language) {
+        "ur" -> AivoLocale.URDU
+        "hi" -> AivoLocale.HINDI
+        else -> AivoLocale.ENGLISH
+    }
+    val labels = when (language) {
+        "ur" -> listOf("مقامی محفوظ چیٹ", "یہ گفتگو اس ڈیوائس پر AES-GCM کے ذریعے محفوظ ہے۔ AI جواب سروس ابھی منسلک نہیں۔", "پیغام لکھیں", "محفوظ کریں", "نئی گفتگو", "محفوظ گفتگوئیں")
+        "hi" -> listOf("एन्क्रिप्टेड स्थानीय चैट", "यह बातचीत इस डिवाइस पर AES-GCM से सुरक्षित है। AI उत्तर सेवा अभी जुड़ी नहीं है।", "संदेश लिखें", "सहेजें", "नई बातचीत", "सहेजी गई बातचीत")
+        else -> listOf("Encrypted local chat", "This conversation is encrypted on this device with AES-GCM. The AI response service is not connected yet.", "Write a message", "Save", "New conversation", "Saved conversations")
+    }
+
+    LaunchedEffect(store) {
+        historyStatus = try {
+            val count = withContext(Dispatchers.IO) {
+                store.list(LOCAL_ACCOUNT_ID, limit = 20).size
+            }
+            "$count saved conversation(s) on this device."
+        } catch (_: Exception) {
+            "Encrypted history is unavailable. Check device lock-screen security and try again."
+        }
+    }
+
+    Card(modifier = Modifier.fillMaxWidth()) {
+        Column(
+            modifier = Modifier.fillMaxWidth().padding(16.dp),
+            verticalArrangement = Arrangement.spacedBy(10.dp)
+        ) {
+            Text(labels[0], style = MaterialTheme.typography.titleMedium)
+            Text(labels[1], style = MaterialTheme.typography.bodySmall)
+            messages.forEach { message ->
+                Text(
+                    text = (if (message.role == MessageRole.USER) "You: " else "AIVO: ") + message.content,
+                    style = MaterialTheme.typography.bodyMedium
+                )
+            }
+            OutlinedTextField(
+                value = draft,
+                onValueChange = { draft = it },
+                modifier = Modifier.fillMaxWidth(),
+                label = { Text(labels[2]) },
+                minLines = 2
+            )
+            Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+                Button(
+                    onClick = {
+                        val text = draft.trim()
+                        if (text.isNotEmpty()) {
+                            val now = System.currentTimeMillis()
+                            messages.add(
+                                ChatMessage(
+                                    id = UUID.randomUUID().toString(),
+                                    role = MessageRole.USER,
+                                    content = text,
+                                    createdAtEpochMillis = now,
+                                    locale = locale
+                                )
+                            )
+                            draft = ""
+                            historyStatus = "Message added. Tap Save to encrypt it on this device."
+                        }
+                    },
+                    enabled = draft.isNotBlank()
+                ) { Text(labels[3]) }
+                OutlinedButton(onClick = {
+                    conversationId = UUID.randomUUID().toString()
+                    createdAt = System.currentTimeMillis()
+                    messages.clear()
+                    historyStatus = "New local conversation ready."
+                }) { Text(labels[4]) }
+            }
+            OutlinedButton(
+                onClick = {
+                    if (messages.isNotEmpty()) {
+                        val now = System.currentTimeMillis()
+                        val firstUserText = messages.firstOrNull { it.role == MessageRole.USER }?.content
+                        val summary = ConversationSummary(
+                            id = conversationId,
+                            title = firstUserText?.take(60) ?: "AIVO conversation",
+                            createdAtEpochMillis = createdAt,
+                            updatedAtEpochMillis = now,
+                            status = ConversationStatus.ACTIVE,
+                            messageCount = messages.size
+                        )
+                        historyStatus = "Saving encrypted conversation…"
+                        scope.launch {
+                            historyStatus = try {
+                                withContext(Dispatchers.IO) {
+                                    store.save(LOCAL_ACCOUNT_ID, summary, messages.toList())
+                                }
+                                "Conversation encrypted and saved on this device."
+                            } catch (error: Exception) {
+                                "Could not save encrypted history: ${error.message ?: "unknown error"}"
+                            }
+                        }
+                    }
+                },
+                enabled = messages.isNotEmpty()
+            ) { Text("Save encrypted history") }
+            Text(labels[5], style = MaterialTheme.typography.titleSmall)
+            OutlinedButton(onClick = {
+                scope.launch {
+                    historyStatus = try {
+                        val summaries = withContext(Dispatchers.IO) { store.list(LOCAL_ACCOUNT_ID, 20) }
+                        if (summaries.isEmpty()) {
+                            "No saved conversations yet."
+                        } else {
+                            val latest = summaries.first()
+                            val restored = withContext(Dispatchers.IO) {
+                                store.find(LOCAL_ACCOUNT_ID, latest.id)
+                            }
+                            conversationId = latest.id
+                            createdAt = latest.createdAtEpochMillis
+                            messages.clear()
+                            messages.addAll(restored)
+                            "Loaded: ${latest.title}"
+                        }
+                    } catch (error: Exception) {
+                        "Could not load encrypted history: ${error.message ?: "unknown error"}"
+                    }
+                }
+            }) { Text("Load latest saved conversation") }
+            Text(historyStatus, style = MaterialTheme.typography.bodySmall)
+        }
+    }
+}
+
+private const val LOCAL_ACCOUNT_ID = "aivo-local-offline-device"
