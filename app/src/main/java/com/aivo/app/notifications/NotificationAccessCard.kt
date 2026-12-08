@@ -42,7 +42,7 @@ fun NotificationAccessCard(language: String) {
     val entries = AivoNotificationRepository.entries
     val listenerConnected = AivoNotificationRepository.listenerConnected
 
-    DisposableEffect(lifecycleOwner) {
+    DisposableEffect(lifecycleOwner, speechOutput) {
         val observer = LifecycleEventObserver { _, event ->
             if (event == Lifecycle.Event.ON_RESUME) {
                 accessGranted = hasNotificationAccess(context)
