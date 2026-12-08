@@ -65,7 +65,8 @@ let encryptedChatStore=null;
 let localChatAccountId="";
 let activeConversationId="";
 let conversationCreatedAt=Date.now();
-let chatMessages=[];\nlet localChatProfileIsPersistent=true;
+let chatMessages=[];
+let localChatProfileIsPersistent=true;
 
 function newLocalId(){
   if(typeof globalThis.crypto?.randomUUID==="function")return globalThis.crypto.randomUUID();
@@ -104,7 +105,8 @@ function renderChatMessages(){
 async function initializeEncryptedChat(){
   const addButton=document.querySelector("#chat-add");
   const saveButton=document.querySelector("#chat-save");
-  const loadButton=document.querySelector("#chat-load");\n  const deleteButton=document.querySelector("#chat-delete");
+  const loadButton=document.querySelector("#chat-load");
+  const deleteButton=document.querySelector("#chat-delete");
   try{
     if(!globalThis.indexedDB||!globalThis.crypto?.subtle||!globalThis.crypto?.getRandomValues){
       throw new Error("This browser does not provide IndexedDB and WebCrypto.");
