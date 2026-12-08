@@ -1,51 +1,50 @@
 # Phase 01 — Foundation and Architecture
 
-## Source acceptance criteria
+## Authoritative acceptance criteria
 
 - Modular, maintainable AIVO architecture.
 - Android Kotlin and Jetpack Compose setup.
 - Gradle, SDK, dependencies, and Java 17 compatibility.
 - Explicit Android, desktop, web, backend, and shared boundaries.
 - Separation of application logic, platform integrations, storage, and AI services.
-- Secure communication between modules.
+- Secure communication contracts between modules.
 - Version control and project documentation.
-- CI build support and Gradle wrapper validation.
+- Supported builds run in Android Studio and the selected CI environment.
+- Missing Gradle wrapper files/build configuration are detected and repaired.
 
-## Current evidence
+## Implemented
 
-- Android application scaffold is present in `app/`.
-- Android Gradle configuration explicitly aligns Java and Kotlin bytecode targets to Java 17.
-- Gradle wrapper scripts, JAR, and properties are committed; Android CI uses the wrapper.
-- Shared Kotlin/JVM module is included as `:shared`.
-- `MicrophoneConsent` starts every new session in OFF state and requires an explicit user-action flag to transition to LISTENING.
-- Android main screen reads the shared consent state and visibly displays `MIC OFF`; it does not request or activate audio capture.
-- Android CI run `47881081477` passed with the microphone OFF UI integration and uploaded artifact `16086439783`.
-- Shared chat contracts define message roles, English/Urdu/Hindi locales, Urdu RTL metadata, attachment validation, message validation, and non-empty conversation requests.
-- `ApiEndpointPolicy` requires HTTPS for remote service endpoints and allows HTTP only for explicitly enabled loopback development; credentials, query strings, fragments, and unsupported schemes are rejected.
-- Added platform-neutral `SecureStorage` interface and validated secret aliases, with JVM tests.
-- Implemented Android secure storage using Android Keystore AES-256-GCM; encrypted values only are persisted in private SharedPreferences.
-- Added Android instrumentation test for encrypted write/read/delete and ciphertext-at-rest verification; emulator CI is being enabled.
-- Implemented Windows current-user DPAPI secret storage with validated aliases, ciphertext-only files, atomic writes, and temporary-buffer clearing; Windows CI compile verification is being run.
-- Added server-side AI-provider adapter contract that requires server-side credentials and rejects missing credentials or invalid requests; no provider is marked configured.
-- API endpoint policy JVM tests passed in Android CI run `47879859780`.
-- Android CI run `47879066541` succeeded using the committed Gradle wrapper; debug APK artifact ID `16087450038` was uploaded.
-- Repository CI run `47879380920` passed phase-manifest and architecture/privacy boundary validators.
-- Latest architecture/privacy validator run `47881121883` also passed.
-- Backend foundation provides GET health and status endpoints, rejects unsupported methods, and reports unconfigured assistant/auth capabilities honestly.
-- Protected service-status endpoint requires a server-side bearer token of at least 32 characters; token comparison is constant-time and missing/invalid credentials are rejected.
-- Backend tests cover health, status, method rejection, unknown routes, and protected-route authentication.
-- Web shell supports English, Urdu RTL, and Hindi; it displays microphone OFF and does not request browser audio access.
-- Web tests cover locale support and the no-audio-permission baseline; a static build script produces `web/dist`.
-- Windows WPF desktop shell and project file have been added; the shell visibly reports microphone OFF.
-- Platform Foundation workflow run `47877061711` passed backend tests, web tests/build, output verification, and Windows WPF Release compilation.
-- Latest Platform Foundation run `47880578098` succeeded: 12 backend tests, 2 web tests, static web build, and Windows WPF Release compilation.
+- Independent Android Kotlin/Jetpack Compose application with Java/Kotlin JVM 17 alignment.
+- Gradle wrapper scripts, wrapper JAR, and wrapper properties committed; Android CI runs the wrapper.
+- Explicit `app/`, `shared/`, `backend/`, `web/`, and `desktop/` boundaries.
+- Shared Kotlin/JVM contracts for chat messages, attachments, English/Urdu/Hindi locales, Urdu RTL, microphone consent, HTTPS endpoint policy, and secure-storage ports.
+- Microphone sessions default OFF; Android displays MIC OFF and does not request microphone permission or start audio capture.
+- Android public capability-status client reads optional `AIVO_API_BASE_URL`, validates remote HTTPS, disables redirects, applies 5-second timeouts, checks JSON content type, caps response size at 64 KiB, and sends no service/user credentials.
+- Web public capability-status client uses HTTPS-only production URLs, `credentials: omit`, no-store caching, and redirect rejection.
+- Backend public health/status routes, protected service-status route with constant-time bearer validation, response security headers, exact-origin CORS allowlist, and server-side AI-provider adapter boundary.
+- Android Keystore AES-256-GCM secure-storage adapter; encrypted payload only is stored in private SharedPreferences.
+- Windows current-user DPAPI secure-storage adapter; ciphertext-only files, atomic writes, alias validation, and temporary-buffer clearing.
+- Windows DPAPI round-trip/delete and alias-validation tests.
+- Android status-client JVM tests cover configuration, URL policy, no Authorization header, response content type, and response-size limits.
+- Android Keystore instrumentation test source covers encrypted write/read/delete and ciphertext-at-rest; standard Android CI compiles the instrumentation test source. Emulator execution is reserved for explicit workflow dispatch.
+- Backend, web, Android, and Windows CI workflows; repository architecture/privacy validator; dependency inventory; security review; and phase tracker.
+- Authoritative Phase 02 and Phase 03 README/config files extracted from the verified source archive and committed. Those phases remain NOT STARTED.
 
-## Remaining acceptance criteria
+## Verified evidence
 
-- Integrate the protected service boundary with a real client using HTTPS and server-side secret storage.
-- Design user identity, OAuth/OIDC, and per-user authorization before adding user-data endpoints.
-- Expand backend/API integration tests and Android client integration tests.
-- Complete architecture/security review with resolved dependency inventory and deeper automated security scanning.
-- Reconcile all Phase 01 source acceptance criteria with evidence.
+- Android CI run `48108085939`: SUCCESS; debug APK artifact ID `16190420586`, 9,063,014 bytes.
+- Android CI run `48108300438`: SUCCESS; `./gradlew --no-daemon test :app:assembleDebug :app:compileDebugAndroidTestKotlin` passed, including instrumentation-test source compilation.
+- Platform CI run `48107239619`: SUCCESS; backend tests, web tests/build/configured endpoint verification, Windows WPF Release build, and Windows DPAPI runtime tests passed.
+- Repository metadata/architecture validation run `48108118546`: SUCCESS.
+- Earlier Android loopback status-client integration run `48105296424`: SUCCESS.
 
-Phase 01 remains PARTIALLY COMPLETED until all remaining criteria have verified evidence.
+## Remaining Phase 01 verification
+
+1. Run the Android Keystore instrumentation test on an emulator/device through the explicit workflow-dispatch path.
+2. Configure a controlled HTTPS backend endpoint and verify successful JSON capability-status exchange end-to-end on Android and web.
+3. Complete the line-by-line traceability check against the Phase 01 source README/config.
+4. Generate a resolved dependency/SBOM report and complete the deeper automated security review.
+
+OAuth providers, user account/session flows, production AI-provider credentials, chat persistence, and voice assistant operation belong to later phases and are not represented as completed Phase 01 work.
+
+**Status: PARTIALLY COMPLETED.** Do not mark Phase 01 complete until the remaining verification above has evidence.
