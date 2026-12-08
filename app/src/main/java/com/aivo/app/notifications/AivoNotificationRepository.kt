@@ -40,6 +40,6 @@ object AivoNotificationRepository {
 
     private fun onMain(action: () -> Unit) {
         if (Looper.myLooper() == Looper.getMainLooper()) action()
-        else mainHandler.post(action)
+        else mainHandler.post { action() }
     }
 }
