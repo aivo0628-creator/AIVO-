@@ -1,7 +1,13 @@
 package com.aivo.app
 
 import org.junit.Assert.assertEquals
+import org.junit.Assert.assertFalse
+import org.junit.Assert.assertTrue
 import org.junit.Test
+import java.net.InetAddress
+import java.net.ServerSocket
+import java.util.concurrent.atomic.AtomicReference
+import kotlin.concurrent.thread
 
 class AivoStatusClientTest {
     @Test
@@ -36,3 +42,36 @@ class AivoStatusClientTest {
         )
     }
 }
+
+    @Test
+    fun loopbackDevelopmentRequestUsesExpectedReadOnlyPathWithoutCredentials() {
+        ServerSocket(0, 1, InetAddress.getByName("127.0.0.1")).use { server ->
+            val capturedRequest = AtomicReference<List<String>>(emptyList())
+            val worker = thread(start = true) {
+                server.accept().use { socket ->
+                    val reader = socket.getInputStream().bufferedReader()
+                    val lines = mutableListOf<String>()
+                    while (true) {
+                        val line = reader.readLine() ?: break
+                        if (line.isEmpty()) break
+                        lines += line
+                    }
+                    capturedRequest.set(lines)
+                    socket.getOutputStream().write(
+                        "HTTP/1.1 503 Service Unavailable\\r\\nContent-Length: 0\\r\\nConnection: close\\r\\n\\r\\n"
+                            .toByteArray()
+                    )
+                }
+            }
+
+            val result = AivoStatusClient.fetch(
+                "http://127.0.0.1:${server.localPort}",
+                allowLoopbackHttpForDevelopment = true
+            )
+            worker.join(3_000)
+
+            assertEquals("Backend unavailable (HTTP 503).", result)
+            assertTrue(capturedRequest.get().first().startsWith("GET /api/v1/status HTTP/1.1"))
+            assertFalse(capturedRequest.get().any { it.startsWith("Authorization:", ignoreCase = true) })
+        }
+    }
