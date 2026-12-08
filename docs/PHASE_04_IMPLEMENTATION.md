@@ -8,7 +8,8 @@
 - The UI visibly changes to LISTENING while speech capture is active. The user can tap again to stop capture; the UI then reports MIC OFF while speech results are processed.
 - Speech recognition is cancelled and the recognizer destroyed when the Android lifecycle enters ON_STOP or the composable is disposed. No background microphone service, wake-word listener, or passive listening loop is installed.
 - Recognized text is inserted into the message draft for user review. It is not automatically sent, and no sensitive operation is triggered by recognition.
-- Added a device TextToSpeech controller for explicit notification announcements in Urdu, Hindi, or English; speech starts only when the user taps Announce and stops on app ON_STOP/disposal.\n- The manifest declares the system speech-recognition service visibility query. It does not declare a microphone foreground service.
+- Added a device TextToSpeech controller for explicit notification announcements in Urdu, Hindi, or English; speech starts only when the user taps Announce and stops on app ON_STOP/disposal.
+- The manifest declares the system speech-recognition service visibility query. It does not declare a microphone foreground service.
 
 ## Important boundaries
 
