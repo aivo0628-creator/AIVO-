@@ -11,6 +11,7 @@
 - Added Android instrumentation coverage for persistence, account isolation, search/export/delete behavior, and absence of plaintext chat content in the preferences payload.
 - Added an Android Compose local-chat journal UI wired to the encrypted store: users can compose messages, save a conversation, and restore the latest saved conversation. A random local-offline profile ID is generated and persisted per app installation to avoid putting all local history under a hard-coded shared account. The UI renders only the latest 50 messages at once to bound layout work. It clearly states that AI inference is not connected and does not fabricate assistant replies.
 - Added a Windows DPAPI-backed conversation-history store with per-account hashed aliases, encrypted serialized payloads, account isolation, bounded storage, validation, search, export, and deletion; Windows tests cover ciphertext-at-rest, account isolation, and summary consistency.
+- Integrated the Windows DPAPI store into the WPF shell with a local-chat journal for composing messages, encrypted saving, and restoring the latest conversation. It clearly discloses that AI inference is not connected.
 - Added a browser WebCrypto AES-256-GCM history adapter with non-extractable keys in IndexedDB, separate ciphertext records, hashed account keys, validation, bounded payloads, search/export/delete, and Node tests for encryption-at-rest, account isolation, and tamper detection.
 - Integrated the browser encrypted-history adapter into the multilingual web shell with a local-chat panel for composing messages, encrypted save, and restoring the latest saved conversation. The UI clearly discloses that AI inference is not connected.
 
@@ -23,7 +24,7 @@ Android, Windows, and browser encrypted-history adapters are committed. Android 
 - Implement official Google Credential Manager, Apple, Email verification/reset, GitHub, and Microsoft authentication flows.
 - Implement backend OIDC token validation, account linking/unlinking, sign-out, and deletion.
 - Verify the integrated Android chat journal and Keystore-backed persistence on a real device/emulator; add message editing, per-conversation history selection, and deletion controls.
-- Integrate the Windows DPAPI store into a complete desktop chat UI; add conversation selection, deletion controls, and richer message-status controls across platforms. Add authenticated multi-session AI chat and cross-device sync after identity and backend services are implemented.
+- Add conversation selection and deletion controls to the Windows chat UI; add richer message-status controls across platforms. Add authenticated multi-session AI chat and cross-device sync after identity and backend services are implemented.
 - Add integration tests for backend identity verification and account isolation.
 
 **Status: PARTIALLY COMPLETED — contracts, Android Keystore-backed encrypted persistence adapter, Android local-chat UI integration, and Windows DPAPI encrypted-history adapter with tests; provider flows, web/Windows chat UI integration, and device runtime verification remain.**
