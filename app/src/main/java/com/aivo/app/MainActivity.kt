@@ -11,12 +11,18 @@ import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.LaunchedEffect
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
+import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.unit.dp
 import com.aivo.shared.security.MicrophoneConsent
 import com.aivo.shared.security.MicrophoneState
+import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.withContext
 
 class MainActivity : ComponentActivity() {
     override fun onCreate(savedInstanceState: Bundle?) {
@@ -28,6 +34,16 @@ class MainActivity : ComponentActivity() {
 @Composable
 private fun AivoApp() {
     val microphoneConsent = remember { MicrophoneConsent.newSession() }
+    var backendStatus by remember { mutableStateOf("Checking configured AIVO backend…") }
+
+    LaunchedEffect(BuildConfig.AIVO_API_BASE_URL) {
+        backendStatus = withContext(Dispatchers.IO) {
+            AivoStatusClient.fetch(
+                configuredBaseUrl = BuildConfig.AIVO_API_BASE_URL,
+                allowLoopbackHttpForDevelopment = BuildConfig.DEBUG
+            )
+        }
+    }
 
     MaterialTheme {
         Surface(modifier = Modifier.fillMaxSize(), color = MaterialTheme.colorScheme.background) {
@@ -50,7 +66,12 @@ private fun AivoApp() {
                     modifier = Modifier.padding(top = 8.dp)
                 )
                 Text(
-                    text = "Project foundation initialized. Voice features are not connected yet.",
+                    text = backendStatus,
+                    style = MaterialTheme.typography.bodyMedium,
+                    modifier = Modifier.padding(top = 20.dp)
+                )
+                Text(
+                    text = "Chat, voice, and AI provider features are not connected yet.",
                     style = MaterialTheme.typography.bodySmall,
                     modifier = Modifier.padding(top = 16.dp)
                 )
