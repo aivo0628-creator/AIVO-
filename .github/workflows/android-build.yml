@@ -37,7 +37,16 @@ jobs:
           distribution: temurin
           java-version: "17"
       - uses: gradle/actions/setup-gradle@v4
+      - name: Generate ephemeral localhost TLS test certificate
+        run: >-
+          keytool -genkeypair -noprompt -alias aivo-test -keyalg RSA -keysize 2048
+          -validity 2 -dname "CN=localhost" -ext "SAN=dns:localhost,ip:127.0.0.1"
+          -storetype PKCS12 -keystore "$RUNNER_TEMP/aivo-test.p12"
+          -storepass aivo-test-only -keypass aivo-test-only
       - name: Validate Gradle wrapper, run JVM unit tests, and assemble Android debug APK
+        env:
+          AIVO_TEST_KEYSTORE_PATH: ${{ runner.temp }}/aivo-test.p12
+          AIVO_TEST_KEYSTORE_PASSWORD: aivo-test-only
         run: ./gradlew --no-daemon test :app:assembleDebug :app:compileDebugAndroidTestKotlin
       - name: Run Android Keystore instrumentation tests
         if: github.event_name == 'workflow_dispatch'
