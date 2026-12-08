@@ -121,3 +121,11 @@
 - Recursive tree: 136 entries, 76 files and 60 directories, not truncated.
 - Phase 02 and Phase 03 authoritative README/config pairs have been imported from the verified nested archives and committed.
 - Phases 02 and 03 remain NOT STARTED; Phase 01 remains the active implementation phase.
+
+
+## Android secure-storage adapter build evidence
+
+- Android run `48108085939`: SUCCESS.
+- Android Keystore AES-256-GCM storage adapter and all main-source code compiled; JVM tests passed and debug APK was uploaded.
+- Artifact ID `16190420586`, size `9,063,014` bytes, GitHub artifact archive digest `sha256:2471142f0c29a11cf2efb3f8307e2f9a2d261ddf8caf263d1d5ddb82c15f0b67`.
+- Android instrumentation test source is present. The emulator test is manual-dispatch only; standard CI now also compiles the instrumentation-test Kotlin source, with that latest run still being verified.
