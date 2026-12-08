@@ -10,17 +10,19 @@
 - Added an Android conversation-history adapter that encrypts the complete per-account history payload with AES-256-GCM using Android Keystore-backed keys. Titles, message text, attachments, and timestamps remain inside ciphertext; preference keys use a truncated SHA-256 account digest. The adapter rejects mismatched summary/message counts, avoids silent conversation eviction, and caps each account's serialized encrypted payload at 10 MiB.
 - Added Android instrumentation coverage for persistence, account isolation, search/export/delete behavior, and absence of plaintext chat content in the preferences payload.
 - Added an Android Compose local-chat journal UI wired to the encrypted store: users can compose messages, save a conversation, and restore the latest saved conversation. A random local-offline profile ID is generated and persisted per app installation to avoid putting all local history under a hard-coded shared account. The UI renders only the latest 50 messages at once to bound layout work. It clearly states that AI inference is not connected and does not fabricate assistant replies.
+- Added a Windows DPAPI-backed conversation-history store with per-account hashed aliases, encrypted serialized payloads, account isolation, bounded storage, validation, search, export, and deletion; Windows tests cover ciphertext-at-rest, account isolation, and summary consistency.
+- Added a browser WebCrypto AES-256-GCM history adapter with non-extractable keys in IndexedDB, separate ciphertext records, hashed account keys, validation, bounded payloads, search/export/delete, and Node tests for encryption-at-rest, account isolation, and tamper detection.
 
 ## Security and implementation boundary
 
-The Android adapter is committed and CI-checked, but device/emulator execution is still required before claiming runtime verification. This is not a completed OAuth integration or a complete cross-platform chat-history database. No provider login is claimed as operational. The backend must validate provider tokens and bind provider subjects to accounts; Windows and web persistence adapters remain outstanding.
+Android, Windows, and browser encrypted-history adapters are committed. Windows and browser CI verification is in progress; Android CI must pass before build verification is claimed, and real device/emulator execution remains required. Browser encryption protects data at rest within the origin profile but does not defend against same-origin script compromise. This is not a completed OAuth integration or a cloud-synced chat-history system. No provider login is claimed as operational. The backend must validate provider tokens and bind provider subjects to accounts.
 
 ## Remaining
 
 - Implement official Google Credential Manager, Apple, Email verification/reset, GitHub, and Microsoft authentication flows.
 - Implement backend OIDC token validation, account linking/unlinking, sign-out, and deletion.
 - Verify the integrated Android chat journal and Keystore-backed persistence on a real device/emulator; add message editing, per-conversation history selection, and deletion controls.
-- Integrate the Windows DPAPI store into a complete desktop chat UI; implement web encrypted conversation storage and multi-session chat UI, message status, search, deletion, and export.
+- Integrate the Windows DPAPI store into a complete desktop chat UI and the browser encrypted-history adapter into a web chat UI; add multi-session chat, message status, conversation selection, deletion controls, and export.
 - Add integration tests for backend identity verification and account isolation.
 
-**Status: PARTIALLY COMPLETED — contracts, Android Keystore-backed encrypted persistence adapter, Android local-chat UI integration, and Windows DPAPI encrypted-history adapter with tests; provider flows, web/Windows chat UI integration, provider flows, and device runtime verification remain.**
+**Status: PARTIALLY COMPLETED — contracts, Android Keystore-backed encrypted persistence adapter, Android local-chat UI integration, and Windows DPAPI encrypted-history adapter with tests; provider flows, web/Windows chat UI integration, and device runtime verification remain.**
