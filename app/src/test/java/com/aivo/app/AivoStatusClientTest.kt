@@ -79,12 +79,13 @@ class AivoStatusClientTest {
     @Test
     fun rejectsUnexpectedBackendContentType() {
         ServerSocket(0, 1, InetAddress.getByName("127.0.0.1")).use { server ->
+            server.soTimeout = 3_000
             val worker = thread(start = true, isDaemon = true) {
                 server.accept().use { socket ->
                     val reader = socket.getInputStream().bufferedReader()
                     while (reader.readLine()?.isNotEmpty() == true) { }
                     socket.getOutputStream().write(
-                        "HTTP/1.1 200 OK\\r\\nContent-Type: text/plain\\r\\nContent-Length: 2\\r\\nConnection: close\\r\\n\\r\\nOK"
+                        "HTTP/1.1 200 OK\r\nContent-Type: text/plain\r\nContent-Length: 2\r\nConnection: close\r\n\r\nOK"
                             .toByteArray()
                     )
                 }
@@ -108,7 +109,7 @@ class AivoStatusClientTest {
                 server.accept().use { socket ->
                     val reader = socket.getInputStream().bufferedReader()
                     while (reader.readLine()?.isNotEmpty() == true) { }
-                    val response = "HTTP/1.1 200 OK\\r\\nContent-Type: application/json\\r\\nContent-Length: ${body.length}\\r\\nConnection: close\\r\\n\\r\\n$body"
+                    val response = "HTTP/1.1 200 OK\r\nContent-Type: application/json\r\nContent-Length: ${body.length}\r\nConnection: close\r\n\r\n$body"
                     socket.getOutputStream().write(response.toByteArray())
                 }
             }
