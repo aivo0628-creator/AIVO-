@@ -56,6 +56,7 @@ class AivoSpeechOutput(
     }
 
     fun stop() {
+        pendingText = null
         engine?.stop()
         if (!closed) onStatus("Announcement stopped.")
     }
