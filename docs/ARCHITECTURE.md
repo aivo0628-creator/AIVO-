@@ -15,7 +15,7 @@ AIVO is a first-party product ecosystem with independently buildable modules:
 - `app/`: Android Kotlin and Jetpack Compose client foundation.
 - `shared/`: platform-neutral Kotlin/JVM contracts, secure-storage ports, chat/locale models, microphone-consent policy, and endpoint validation.
 - `backend/`: Node.js HTTP API foundation, protected service-status endpoint, and server-side AI-provider adapter boundary.
-- `web/`: multilingual static web shell and reproducible build.
+- `web/`: multilingual static web shell, HTTPS-only public status client, and reproducible configured build.
 - `desktop/`: Windows WPF desktop shell.
 - `specifications/phases/`: phase source metadata and implementation traceability.
 - `.github/workflows/`: repository, Android, and platform-foundation CI.
@@ -32,6 +32,7 @@ AIVO is a first-party product ecosystem with independently buildable modules:
 - Domain/chat/locale and security-policy contracts live in `shared/` without Android or server framework dependencies.
 - OS-specific secure-storage implementations must implement the shared secure-storage port; Android now uses Android Keystore-backed AES-GCM encryption and Windows uses current-user DPAPI. No plaintext secret files are permitted.
 - Android networking validates endpoints with the shared HTTPS policy before creating an HTTP client.
+- Web networking validates HTTPS production origins and uses credential-free, redirect-rejecting requests; backend CORS is exact-origin allowlisted.
 - AI-provider adapters run only in the backend and receive provider credentials from server-side secret configuration; browser and Android clients never receive provider credentials.
 - The backend reports AI provider capability as not configured until a real provider is configured and exercised.
 
