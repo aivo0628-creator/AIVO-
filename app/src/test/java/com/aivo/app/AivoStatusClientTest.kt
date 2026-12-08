@@ -41,7 +41,6 @@ class AivoStatusClientTest {
             AivoStatusClient.fetch("https://api.example.com?token=secret", allowLoopbackHttpForDevelopment = false)
         )
     }
-}
 
     @Test
     fun loopbackDevelopmentRequestUsesExpectedReadOnlyPathWithoutCredentials() {
@@ -58,7 +57,7 @@ class AivoStatusClientTest {
                     }
                     capturedRequest.set(lines)
                     socket.getOutputStream().write(
-                        "HTTP/1.1 503 Service Unavailable\\r\\nContent-Length: 0\\r\\nConnection: close\\r\\n\\r\\n"
+                        "HTTP/1.1 503 Service Unavailable\r\nContent-Length: 0\r\nConnection: close\r\n\r\n"
                             .toByteArray()
                     )
                 }
@@ -75,3 +74,4 @@ class AivoStatusClientTest {
             assertFalse(capturedRequest.get().any { it.startsWith("Authorization:", ignoreCase = true) })
         }
     }
+}
