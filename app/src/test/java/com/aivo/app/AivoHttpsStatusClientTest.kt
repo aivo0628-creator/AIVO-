@@ -102,6 +102,7 @@ class AivoHttpsStatusClientTest {
 
             assertFalse(worker.isAlive)
             assertEquals(
+                "TLS diagnostic: result=${result}; workerError=${workerError.get()}; request=${capturedRequest.get()}",
                 "Backend connected. Assistant: not_configured. Authentication: not_configured.",
                 result
             )
