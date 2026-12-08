@@ -38,4 +38,4 @@
 
 ## Android backend status request
 
-The Android app sends only a public, read-only GET request to the configured capability-status endpoint. The URL is validated by the shared HTTPS policy; redirects are disabled; connect/read timeouts are bounded; no bearer token, provider credential, or user token is embedded or transmitted. This endpoint does not return user data.
+The Android app sends only a public, read-only GET request to the configured capability-status endpoint. Android JVM tests verify the loopback development request path and confirm no Authorization header is sent. The URL is validated by the shared HTTPS policy; redirects are disabled; connect/read timeouts are bounded; no bearer token, provider credential, or user token is embedded or transmitted. This endpoint does not return user data.
