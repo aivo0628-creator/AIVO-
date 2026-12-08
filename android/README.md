@@ -14,3 +14,8 @@ Configure the URL without committing credentials:
 ```
 
 Alternatively set the `AIVO_API_BASE_URL` environment variable in the build environment. The configured value must be an HTTPS base URL. Clear-text HTTP is accepted only for loopback development builds. Do not put the internal `AIVO_SERVICE_TOKEN`, OAuth secrets, or user tokens into the Android build configuration. The mobile client calls only the public capability-status endpoint.
+
+
+## Android secure-storage verification
+
+The Android Keystore AES-GCM adapter is covered by an instrumentation round-trip test in `app/src/androidTest/`. The standard push CI always runs JVM tests and assembles the debug APK; the emulator instrumentation test is available through an explicit `workflow_dispatch` run to avoid delaying every normal push build.
