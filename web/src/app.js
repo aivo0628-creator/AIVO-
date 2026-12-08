@@ -68,8 +68,9 @@ let conversationCreatedAt=Date.now();
 let chatMessages=[];\nlet localChatProfileIsPersistent=true;
 
 function newLocalId(){
-  if(typeof crypto.randomUUID==="function")return crypto.randomUUID();
-  return [...crypto.getRandomValues(new Uint8Array(16))].map(value=>value.toString(16).padStart(2,"0")).join("");
+  if(typeof globalThis.crypto?.randomUUID==="function")return globalThis.crypto.randomUUID();
+  if(!globalThis.crypto?.getRandomValues)return "local-"+Date.now()+"-"+Math.random().toString(16).slice(2);
+  return [...globalThis.crypto.getRandomValues(new Uint8Array(16))].map(value=>value.toString(16).padStart(2,"0")).join("");
 }
 function getLocalChatAccountId(){
   const key="aivo.local-chat-profile.v1";
