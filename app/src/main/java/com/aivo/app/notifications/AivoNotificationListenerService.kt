@@ -7,11 +7,11 @@ import android.service.notification.StatusBarNotification
 class AivoNotificationListenerService : NotificationListenerService() {
     override fun onListenerConnected() {
         super.onListenerConnected()
-        AivoNotificationRepository.setListenerConnected(true)
+        AivoNotificationRepository.updateListenerConnection(true)
     }
 
     override fun onListenerDisconnected() {
-        AivoNotificationRepository.setListenerConnected(false)
+        AivoNotificationRepository.updateListenerConnection(false)
         super.onListenerDisconnected()
     }
 
@@ -44,7 +44,7 @@ class AivoNotificationListenerService : NotificationListenerService() {
     }
 
     override fun onDestroy() {
-        AivoNotificationRepository.setListenerConnected(false)
+        AivoNotificationRepository.updateListenerConnection(false)
         super.onDestroy()
     }
 
