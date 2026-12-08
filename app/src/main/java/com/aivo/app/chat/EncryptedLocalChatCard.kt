@@ -11,6 +11,9 @@ import androidx.activity.compose.rememberLauncherForActivityResult
 import androidx.activity.result.contract.ActivityResultContracts
 import androidx.compose.runtime.DisposableEffect
 import androidx.core.content.ContextCompat
+import androidx.lifecycle.Lifecycle
+import androidx.lifecycle.LifecycleEventObserver
+import androidx.lifecycle.compose.LocalLifecycleOwner
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
@@ -51,7 +54,7 @@ import java.util.UUID
  */
 @Composable
 fun EncryptedLocalChatCard(language: String) {
-    val context = LocalContext.current
+    val context = LocalContext.current\n    val lifecycleOwner = LocalLifecycleOwner.current
     val store = remember(context) { AndroidEncryptedConversationHistoryStore(context) }
     val localAccountId = remember(context) {
         val preferences = context.getSharedPreferences("aivo_preferences", android.content.Context.MODE_PRIVATE)
@@ -159,8 +162,20 @@ fun EncryptedLocalChatCard(language: String) {
         else micStatus = "MIC OFF — microphone permission denied"
     }
 
-    DisposableEffect(Unit) {
-        onDispose { speechRecognizer.value?.destroy(); speechRecognizer.value = null }
+    DisposableEffect(lifecycleOwner) {
+        val observer = LifecycleEventObserver { _, event ->
+            if (event == Lifecycle.Event.ON_STOP) {
+                speechRecognizer.value?.cancel()
+                stopAndReleaseSpeechRecognizer()
+            }
+        }
+        lifecycleOwner.lifecycle.addObserver(observer)
+        onDispose {
+            lifecycleOwner.lifecycle.removeObserver(observer)
+            speechRecognizer.value?.cancel()
+            speechRecognizer.value?.destroy()
+            speechRecognizer.value = null
+        }
     }
 
     LaunchedEffect(store) {
