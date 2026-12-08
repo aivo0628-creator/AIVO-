@@ -121,4 +121,3 @@ class AivoStatusClientTest {
         assertEquals(expected, actual)
     }
 }
-}
