@@ -56,6 +56,23 @@
         <p id="persona-status" class="small-status" role="status" aria-live="polite">Preference: Male</p>
       </div>
     </section>
+    <section class="chat-panel" aria-labelledby="chat-title">
+      <div class="section-heading">
+        <p class="eyebrow" data-copy="chatEyebrow">LOCAL CHAT</p>
+        <h2 id="chat-title" data-copy="chatTitle">Encrypted local chat</h2>
+        <p data-copy="chatNotice">Messages can be saved in this browser with AES-GCM encryption. AI replies are not connected yet.</p>
+      </div>
+      <div id="chat-messages" class="chat-messages" role="log" aria-live="polite" aria-relevant="additions text"></div>
+      <label for="chat-input" data-copy="chatPlaceholder">Write a message</label>
+      <textarea id="chat-input" rows="3" maxlength="20000" placeholder="Write a message"></textarea>
+      <div class="chat-actions">
+        <button type="button" id="chat-add" data-copy="chatAdd">Add message</button>
+        <button type="button" id="chat-new" data-copy="chatNew">New conversation</button>
+        <button type="button" id="chat-save" data-copy="chatSave">Save encrypted history</button>
+        <button type="button" id="chat-load" data-copy="chatLoad">Load latest saved</button>
+      </div>
+      <p id="chat-status" class="backend-status" role="status" aria-live="polite">Checking encrypted browser storage…</p>
+    </section>
     <footer>AIVO · One AI. Every Task.</footer>
   </main>
 </body>
