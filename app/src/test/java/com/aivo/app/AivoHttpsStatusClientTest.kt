@@ -22,9 +22,17 @@ class AivoHttpsStatusClientTest {
     fun readsPublicStatusOverTlsWithoutSendingCredentials() {
         val keyStorePath = System.getenv("AIVO_TEST_KEYSTORE_PATH")
         val keyStorePassword = System.getenv("AIVO_TEST_KEYSTORE_PASSWORD")
-        assumeTrue(!keyStorePath.isNullOrBlank() && !keyStorePassword.isNullOrBlank())
+        val trustStorePath = System.getenv("AIVO_TEST_TRUSTSTORE_PATH")
+        val trustStorePassword = System.getenv("AIVO_TEST_TRUSTSTORE_PASSWORD")
+        assumeTrue(
+            !keyStorePath.isNullOrBlank()
+                && !keyStorePassword.isNullOrBlank()
+                && !trustStorePath.isNullOrBlank()
+                && !trustStorePassword.isNullOrBlank()
+        )
 
         val password = keyStorePassword!!.toCharArray()
+        val trustPassword = trustStorePassword!!.toCharArray()
         val keyStore = KeyStore.getInstance("PKCS12").apply {
             java.io.FileInputStream(keyStorePath).use { load(it, password) }
         }
@@ -32,8 +40,11 @@ class AivoHttpsStatusClientTest {
         val keyManagers = KeyManagerFactory.getInstance(KeyManagerFactory.getDefaultAlgorithm()).apply {
             init(keyStore, password)
         }
+        val trustStore = KeyStore.getInstance("PKCS12").apply {
+            java.io.FileInputStream(trustStorePath).use { load(it, trustPassword) }
+        }
         val trustManagers = TrustManagerFactory.getInstance(TrustManagerFactory.getDefaultAlgorithm()).apply {
-            init(keyStore)
+            init(trustStore)
         }
 
         val serverContext = SSLContext.getInstance("TLS").apply {
