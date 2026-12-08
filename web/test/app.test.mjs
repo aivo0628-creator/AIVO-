@@ -13,7 +13,7 @@ test("web shell supports Urdu RTL and Hindi", async () => {
   const script = await readFile(new URL("../src/app.js", import.meta.url), "utf8");
   assert.match(script, /ur:/);
   assert.match(script, /hi:/);
-  assert.match(script, /selected === "ur" \? "rtl" : "ltr"/);
+  assert.match(script, /selectedLanguage === "ur" \? "rtl" : "ltr"/);
 });
 
 
