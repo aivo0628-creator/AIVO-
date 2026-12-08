@@ -34,3 +34,8 @@
 - Architecture/privacy validator passed in runs `47879380920` and `47881121883`.
 - Android MIC OFF UI and shared contract passed Android CI run `47881081477`.
 - API endpoint policy tests are part of the Android shared-module JVM test suite; await the latest Android CI result before recording their pass.
+
+
+## Android backend status request
+
+The Android app sends only a public, read-only GET request to the configured capability-status endpoint. The URL is validated by the shared HTTPS policy; redirects are disabled; connect/read timeouts are bounded; no bearer token, provider credential, or user token is embedded or transmitted. This endpoint does not return user data.
