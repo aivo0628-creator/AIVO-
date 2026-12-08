@@ -34,11 +34,16 @@ jobs:
           npm test
       - name: Test and build web
         working-directory: web
+        env:
+          AIVO_API_BASE_URL: https://api.aivo.example
         run: |
           npm test
           npm run build
-      - name: Verify web build output
-        run: test -f web/dist/index.html
+      - name: Verify web build output and configured endpoint
+        run: |
+          test -f web/dist/index.html
+          test -f web/dist/src/api-client.js
+          grep -F 'content="https://api.aivo.example"' web/dist/index.html
 
   windows-desktop:
     runs-on: windows-latest
