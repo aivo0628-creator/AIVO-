@@ -45,3 +45,12 @@ Do not describe these future capabilities as active until implemented and verifi
 - Android unit tests cover missing configuration and rejection of insecure URL forms.
 
 This is a public capability-status integration, not authenticated user-data access or a production AI-provider connection.
+
+
+## Web browser CORS
+
+- Configure exact allowed origins with `AIVO_WEB_ORIGINS` as a comma-separated server environment value.
+- CORS is emitted only for configured origins on public health and capability-status routes.
+- The internal service-status route is never exposed through CORS.
+- Credentials are not allowed cross-origin; web requests use `credentials: omit`.
+- Production web builds accept only an HTTPS `AIVO_API_BASE_URL`.
