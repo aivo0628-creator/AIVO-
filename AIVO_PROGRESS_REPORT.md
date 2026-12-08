@@ -139,3 +139,11 @@
 - Android client now parses JSON with Gson (not the Android platform `org.json` stub), validates `product=AIVO`, requires JSON content type, disables redirects, uses 5-second timeouts, and caps the response at 64 KiB.
 - Android debug APK artifact ID `16190587542`, size `9,169,368` bytes, GitHub artifact archive digest `sha256:2e0bf61b815f2e523382c9ad130113ca666e0400e9e375db300f9e62f455e14b`.
 - Android instrumentation test source compilation passed in the same run; emulator execution remains manual-dispatch only.
+
+
+## Android Keystore emulator verification attempt
+
+- Workflow run `48110716474` was started specifically to execute the Android Keystore instrumentation test on an API 35 Google APIs emulator.
+- The Gradle wrapper, JVM tests, Android debug APK assembly, Android instrumentation-test source compilation, and controlled HTTPS integration test completed successfully before the emulator step.
+- The emulator instrumentation step was still `in_progress` at the last status check; no emulator pass is claimed yet.
+- Normal push CI has been returned to manual-dispatch-only emulator execution so ordinary commits are not delayed by emulator startup.
