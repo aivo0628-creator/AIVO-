@@ -26,7 +26,8 @@
 - OAuth/OIDC, account sessions, token validation, authorization, secure vault, database, remote execution, and audit logging are not implemented.
 - Backend health/status endpoints are not an authenticated production API.
 - The source scan is a baseline guard, not a substitute for a dedicated secret scanner, SAST, dependency review, or penetration test.
-- Android/Windows secure-storage adapters are not yet implemented.
+- Android/Windows secure-storage adapters are not yet implemented; the platform-neutral `SecureStorage` contract and alias validation are in place.
+- Server-side AI provider adapter contract is present; no real provider credentials or inference integration is configured.
 - No physical-device microphone or lock-screen tests have been performed.
 
 ## Verification
