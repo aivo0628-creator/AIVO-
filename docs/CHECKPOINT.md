@@ -19,7 +19,9 @@
 - Repository metadata/architecture validation run `48105296370` passed.
 - Backend provides public health/capability status and a protected service-status route using a server-side bearer token with constant-time comparison.
 - Web shell supports English, Urdu RTL, and Hindi; no browser audio capture is enabled.
-- Windows WPF desktop shell builds in Release configuration.
+- Windows WPF desktop shell builds in Release configuration; Windows DPAPI storage round-trip/delete tests passed in platform CI run `48107239619`.
+- Web shell calls public status endpoint with HTTPS-only production URL validation, no credentials, no redirects, and exact-origin CORS allowlist.
+- Android Keystore AES-256-GCM adapter is committed; emulator instrumentation verification is running.
 - Repository architecture/privacy validator, security review, dependency inventory, file audit, remediation roadmap, and phase checkpoint are committed.
 - Original source ZIP was located in Library and integrity-verified: 59,197 bytes, outer ZIP PASS, 62/62 nested ZIPs PASS, exactly README plus phase_config.json in each nested archive. SHA-256: `a0146abc24d95a1c17fe52196ba20974ae8d9b8f99fdbd421922c12013009316`.
 
@@ -40,10 +42,10 @@
 
 ## Exact next task
 
-1. Extend the public-status integration test to a controlled HTTPS test environment and verify successful JSON capability parsing.
-2. Define user identity, OAuth/OIDC, session handling, and per-user authorization before exposing user data.
+1. Finish Android Keystore emulator test verification and fix any test/build errors.
+2. Add a controlled HTTPS integration test and verify successful JSON capability parsing across Android and web clients.
 3. Reconcile all Phase 01 criteria with the authoritative source README/config and record evidence.
-4. Preserve the verified source ZIP and extracted phase specs; upload original ZIP binary only through a verified binary-safe Git path.
+4. Extract Phase 02–62 source README/config files from the verified Library archive without overwriting existing files.
 5. Complete Phase 01 acceptance criteria before declaring Phase 02 implementation complete.
 
 ## Safety rules
