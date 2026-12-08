@@ -72,3 +72,14 @@
 - GitHub artifact archive digest: `sha256:cddae62228ec02abd3ec40fa29629069daadbcd92aedf2dcacd60678eaa1bc27`.
 - Build included the optional `AIVO_API_BASE_URL` BuildConfig field, HTTPS policy validation, public status request, redirect disabling, bounded timeouts, and Android home-screen backend status.
 - This artifact predates the new loopback HTTP integration test; the newer test run is being verified separately.
+
+
+## Verified Android status-client integration test
+
+- Android CI run `48105296424`: SUCCESS.
+- Gradle command `./gradlew --no-daemon test :app:assembleDebug` completed successfully, including shared and Android JVM unit tests and debug APK assembly.
+- Artifact: `aivo-android-debug`, ID `16186249068`, size `9,056,997` bytes.
+- GitHub artifact archive digest: `sha256:316c64b2a15ab4a321c82df9cbe1fcab4b446a21e98fee825e726436ebaa8487`.
+- Added a loopback-only HTTP integration test proving the client requests `GET /api/v1/status` and sends no Authorization header; test server has bounded timeout and daemon thread.
+- The test also verifies missing URL, remote HTTP rejection, embedded-credential rejection, and query-string rejection.
+- Repository metadata/architecture validation run `48105296370`: SUCCESS.
