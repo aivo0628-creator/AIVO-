@@ -47,6 +47,8 @@ function setLanguage(language){
   document.documentElement.dir=selectedLanguage==="ur"?"rtl":"ltr";
   document.querySelectorAll("[data-copy]").forEach(element=>{const key=element.dataset.copy;if(copy[selectedLanguage][key])element.textContent=copy[selectedLanguage][key];});
   document.querySelectorAll("[data-language]").forEach(button=>button.setAttribute("aria-pressed",String(button.dataset.language===selectedLanguage)));
+  const chatInput=document.querySelector("#chat-input");
+  if(chatInput)chatInput.placeholder=copy[selectedLanguage].chatPlaceholder;
   renderBackendStatus();renderPreferences();
 }
 async function refreshBackendStatus(){
