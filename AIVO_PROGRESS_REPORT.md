@@ -15,9 +15,9 @@
 - The manifest and prior integrity record are not substitutes for the original ZIP binaries.
 
 ## Current repository checkpoint
-- Latest verified `main` HEAD at report refresh: `b3c328fb2ddf64b8cc9f7a7402388504449cfacc`.
+- Latest verified `main` HEAD at report refresh: `5eb6b11a05af7507ea07e40ff78de9b1f8c101c1`.
 - Repository is public and default branch is `main`.
-- Recursive Git tree contained 130 entries (72 files, 58 directories) and was not truncated.
+- Recursive Git tree contained 136 entries (76 files, 60 directories) and was not truncated.
 - Gradle wrapper scripts, wrapper JAR, and wrapper properties are present.
 - No destructive changes, resets, force pushes, or unrelated file overwrites were performed.
 
@@ -55,13 +55,13 @@
 ## Blockers
 1. Original ZIP is available in the user's Library and integrity-verified, but its binary has not yet been committed to GitHub.
 2. The GitHub connector exposes text/base64 Git operations but no direct binary-file upload action; a verified binary-safe archive commit path remains to be completed.
-3. Phase 02–62 README/config files are available in the verified ZIP but are not yet extracted into the repository.
+3. Phase 02 and Phase 03 README/config files have been extracted into the repository; Phase 04–62 README/config files remain inside the verified ZIP.
 4. No deployed production backend URL, OAuth provider credentials, external AI provider credentials, code-signing key, or store publishing credentials are configured.
 
 ## Next task
 - Finish Android Keystore emulator verification and record its CI evidence.
 - Continue Phase 01 with a controlled HTTPS integration test and acceptance-criteria reconciliation.
-- Extract the authoritative Phase 02–62 README/config files from the verified Library archive into the repository without overwriting existing files.
+- Extract the authoritative Phase 04–62 README/config files from the verified Library archive into the repository without overwriting existing files.
 
 
 ## Android backend status client update — 2026-12-08
@@ -113,3 +113,11 @@
 - Phase 03 `README.md` and `phase_config.json` imported from the verified nested ZIP into `specifications/phases/Phase_03/`.
 - Both phases remain `NOT STARTED`; source import is not implementation evidence.
 - Phase 01 remains the active implementation phase.
+
+
+## Latest repository source intake checkpoint
+
+- Current HEAD before this report update: `5eb6b11a05af7507ea07e40ff78de9b1f8c101c1`.
+- Recursive tree: 136 entries, 76 files and 60 directories, not truncated.
+- Phase 02 and Phase 03 authoritative README/config pairs have been imported from the verified nested archives and committed.
+- Phases 02 and 03 remain NOT STARTED; Phase 01 remains the active implementation phase.
