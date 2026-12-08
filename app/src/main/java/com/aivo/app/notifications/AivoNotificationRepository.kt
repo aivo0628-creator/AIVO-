@@ -13,7 +13,8 @@ data class AivoNotificationEntry(
     val title: String,
     val text: String,
     val postedAtEpochMillis: Long,
-    val contentIntent: PendingIntent?
+    val contentIntent: PendingIntent?,
+    val isRead: Boolean = false
 )
 
 object AivoNotificationRepository {
@@ -36,6 +37,14 @@ object AivoNotificationRepository {
 
     fun remove(key: String) = onMain {
         entries = entries.filterNot { it.key == key }
+    }
+
+    fun markRead(key: String) = onMain {
+        entries = entries.map { entry -> if (entry.key == key) entry.copy(isRead = true) else entry }
+    }
+
+    fun clearAll() = onMain {
+        entries = emptyList()
     }
 
     private fun onMain(action: () -> Unit) {
