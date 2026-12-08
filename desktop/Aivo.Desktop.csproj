@@ -7,6 +7,7 @@
     <Nullable>enable</Nullable>
     <ImplicitUsings>enable</ImplicitUsings>
     <AssemblyName>AIVO.Desktop</AssemblyName>
+    <ApplicationIcon>Assets/AIVO.ico</ApplicationIcon>
     <RootNamespace>AIVO.Desktop</RootNamespace>
   </PropertyGroup>
   <ItemGroup>
