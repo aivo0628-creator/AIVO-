@@ -25,7 +25,7 @@ object AivoNotificationRepository {
     var entries by mutableStateOf<List<AivoNotificationEntry>>(emptyList())
         private set
 
-    fun setListenerConnected(connected: Boolean) = onMain {
+    fun updateListenerConnection(connected: Boolean) = onMain {
         listenerConnected = connected
         if (!connected) entries = emptyList()
     }
