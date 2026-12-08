@@ -8,20 +8,26 @@
 - Expected original bundle: `AIVO_Phases_1_to_62_All_Zips.zip`.
 - Expected outer SHA-256: `a0146abc24d95a1c17fe52196ba20974ae8d9b8f99fdbd421922c12013009316`.
 - Earlier repository documentation records a prior integrity check of the outer archive and all 62 nested ZIPs (62/62 PASS; outer size 59,197 bytes).
-- The original archive bytes are **not present in this execution environment**; therefore this run could not recompute the SHA-256, reopen the ZIPs, or upload the original/nested ZIP binaries.
+- The original archive was materialized from the user's Library during the 2026-12-08 execution session and re-verified: 59,197 bytes, outer ZIP integrity PASS, SHA-256 matches the expected value, and all 62 nested ZIPs pass integrity checks.
+- Each nested ZIP contains a phase README and `phase_config.json`.
+- The original binary archive and nested ZIP binaries are still not committed to GitHub; the Library copy is not a GitHub upload.
 - GitHub currently contains only Phase 01 README/config under `specifications/phases/`; no Phase 02–62 extracted source specifications are present.
 - The manifest and prior integrity record are not substitutes for the original ZIP binaries.
 
 ## Current repository checkpoint
-- Inspected the current `main` HEAD before changes: `1bafb34ed2ec2e550eede5fc0841993c37859036`.
+- Latest verified `main` HEAD at report refresh: `b3c328fb2ddf64b8cc9f7a7402388504449cfacc`.
 - Repository is public and default branch is `main`.
-- Recursive Git tree contained 101 paths and was not truncated.
+- Recursive Git tree contained 130 entries (72 files, 58 directories) and was not truncated.
 - Gradle wrapper scripts, wrapper JAR, and wrapper properties are present.
 - No destructive changes, resets, force pushes, or unrelated file overwrites were performed.
 
 ## Verified implementation in repository
 - Independent Android/Kotlin/Jetpack Compose scaffold with Java/Kotlin JVM target 17 alignment.
-- Shared Kotlin/JVM contracts for microphone consent (OFF by default), chat/locales/Urdu RTL, and API endpoint validation.
+- Shared Kotlin/JVM contracts for microphone consent (OFF by default), chat/locales/Urdu RTL, HTTPS endpoint validation, and platform secure-storage port.
+- Android public status API client and Android Keystore AES-256-GCM storage adapter.
+- Windows current-user DPAPI storage adapter with runtime round-trip tests.
+- Backend server-side AI provider adapter contract and protected service-status route.
+- Web public-status client with HTTPS-only production endpoint validation and strict backend CORS allowlist.
 - Node.js backend health/status endpoints and protected service-status endpoint using a server-side bearer token with constant-time comparison.
 - Responsive web shell with English, Urdu RTL, and Hindi switching; no audio capture.
 - Windows WPF desktop shell.
@@ -31,27 +37,31 @@
 ## Work completed in this run
 - Added baseline HTTP security headers to every JSON backend response: `X-Content-Type-Options: nosniff`, `X-Frame-Options: DENY`, `Referrer-Policy: no-referrer`, a restrictive `Content-Security-Policy`, and existing `Cache-Control: no-store`.
 - Added a backend regression test asserting these headers.
-- This is a Phase 01 security-foundation improvement; it does not complete Phase 01.
+- Added backend regression tests for security headers, CORS allowlisting, protected-route isolation, and server-side provider adapter validation.
+- Added Android loopback integration test proving the status client sends no Authorization header.
+- Added Windows DPAPI runtime tests and wired them into Windows CI.
 
 ## CI and artifacts
 - Historical Android run `47702315433` for commit `58bf2c4994a6865ac2b8d1214cc26a6623727936`: SUCCESS; debug APK artifact `aivo-android-debug`, ID `16008449887`, size 9,042,526 bytes, GitHub artifact digest `sha256:875af05919781b426b9e691801f15264b1b9fd8827ca13ddd54eef07ebf96908`.
 - This artifact digest is GitHub's artifact archive digest, not a separately downloaded APK SHA-256.
-- Later repository history includes additional Android and platform CI artifacts; no artifact binary was downloaded in this run.
-- New commit's CI result must be checked after push; no success is claimed before completion.
+- Android run `48105296424`: SUCCESS; JVM tests and debug APK build passed; artifact ID `16186249068`, size 9,056,997 bytes, GitHub artifact archive digest `sha256:316c64b2a15ab4a321c82df9cbe1fcab4b446a21e98fee825e726436ebaa8487`.
+- Platform run `48107239619`: SUCCESS; backend tests, web tests/static build and configured endpoint verification, Windows WPF Release build, and Windows DPAPI runtime tests passed.
+- Android Keystore instrumentation workflow is running separately; no emulator test pass is claimed until its run completes.
 
 ## Phase status
-- Phase 01: PARTIALLY COMPLETED. Backend JSON response security headers and regression coverage were added in this run. Remaining criteria include real authenticated client integration over HTTPS, identity/OAuth and per-user authorization design, expanded integration tests, and complete acceptance-criteria reconciliation.
+- Phase 01: PARTIALLY COMPLETED. Android and web public status clients, secure-storage adapters, backend service boundary, CORS/security controls, and Windows DPAPI tests are implemented. Remaining criteria include successful HTTPS integration against a deployed backend, Android Keystore emulator verification, full acceptance-criteria reconciliation, and any required deployment-level checks.
 - Phases 02–62: NOT STARTED in this repository. Their authoritative README/config files are unavailable here, so no implementation claims are made for them.
 
 ## Blockers
-1. Original ZIP attachment bytes are unavailable in this run environment.
-2. GitHub connector can create UTF-8/base64 Git blobs but cannot download binary artifacts through its fetch endpoint; no verified binary upload path for the 62 ZIP packages was available in this run.
-3. Source specifications for phases 02–62 are absent from the current repository tree.
-4. Production OAuth credentials, service hosting, external AI providers, code signing, and release publishing remain unconfigured/not performed.
+1. Original ZIP is available in the user's Library and integrity-verified, but its binary has not yet been committed to GitHub.
+2. The GitHub connector exposes text/base64 Git operations but no direct binary-file upload action; a verified binary-safe archive commit path remains to be completed.
+3. Phase 02–62 README/config files are available in the verified ZIP but are not yet extracted into the repository.
+4. No deployed production backend URL, OAuth provider credentials, external AI provider credentials, code-signing key, or store publishing credentials are configured.
 
 ## Next task
-- Obtain the original source archive in an execution context that exposes its bytes, verify its expected SHA-256 and nested ZIP integrity, then commit all source packages and extracted phase README/config files without overwriting existing work.
-- Continue Phase 01 acceptance criteria and proceed to Phase 02 only after its authoritative source specification is available.
+- Finish Android Keystore emulator verification and record its CI evidence.
+- Continue Phase 01 with a controlled HTTPS integration test and acceptance-criteria reconciliation.
+- Extract the authoritative Phase 02–62 README/config files from the verified Library archive into the repository without overwriting existing files.
 
 
 ## Android backend status client update — 2026-12-08
@@ -83,3 +93,15 @@
 - Added a loopback-only HTTP integration test proving the client requests `GET /api/v1/status` and sends no Authorization header; test server has bounded timeout and daemon thread.
 - The test also verifies missing URL, remote HTTP rejection, embedded-credential rejection, and query-string rejection.
 - Repository metadata/architecture validation run `48105296370`: SUCCESS.
+
+
+## 2026-12-08 cross-platform API and secure-storage implementation
+
+- Android home screen calls the public `GET /api/v1/status` endpoint when `AIVO_API_BASE_URL` is configured; remote HTTPS is required, redirects are disabled, timeouts are bounded, and no service token is sent.
+- Web shell calls the same public status endpoint with `credentials: omit`, `redirect: error`, and `cache: no-store`; production static builds inject only an HTTPS API origin.
+- Backend CORS uses exact `AIVO_WEB_ORIGINS` allowlisting for public health/status routes; internal service-status route is excluded.
+- Added platform-neutral `SecureStorage` contract and alias validation.
+- Android Keystore adapter uses AES-256-GCM with private SharedPreferences ciphertext; emulator instrumentation test is configured in Android CI.
+- Windows DPAPI adapter uses current-user DPAPI and ciphertext-only files; Windows CI build and round-trip/delete tests passed in platform run `48107239619`.
+- Added server-side AI-provider adapter boundary; provider credentials are required server-side and are not exposed to clients.
+- Latest platform run `48107239619`: SUCCESS. Latest repository metadata validator run `48107239307` is queued/in progress at report refresh.
