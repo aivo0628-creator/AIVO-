@@ -8,7 +8,7 @@
 - The repository retains at most 30 recent entries and clears all entries when notification access disconnects or the service is destroyed.
 - An Android instrumentation test covers the 30-entry retention limit, mark-as-read, clear, and disconnect clearing.
 - Each notification has an explicit Announce button using the device TextToSpeech engine in the selected Urdu/Hindi/English locale. There is no automatic spoken announcement; users can stop playback, and playback stops when the app leaves the foreground.
-- Notification content remains in memory only; no cloud upload or persistent history is enabled.
+- Notification content remains in memory only; no cloud upload or persistent history is enabled. Android debug build, JVM tests, and notification repository instrumentation-test source compilation passed in GitHub Actions run 48146739620; emulator/device execution was skipped.
 
 ## Remaining work
 
