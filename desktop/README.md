@@ -5,6 +5,8 @@
 - AIVO-branded desktop shell with visible microphone OFF state.
 - Windows CI compiles the project in Release configuration.
 - `DpapiSecretStore` protects secret bytes using Windows current-user DPAPI and stores only ciphertext under the user's LocalApplicationData AIVO directory.
+- `DpapiConversationHistoryStore` stores per-account conversation summaries and messages as DPAPI-protected payloads, with account-derived aliases, account isolation, bounded payloads, validation, search, export, and deletion.
+- Windows tests cover encrypted-at-rest persistence, account isolation, search/export/delete, and rejection of inconsistent summary/message counts.
 - Secret aliases are validated and temporary ciphertext files are atomically moved into place; temporary buffers are cleared.
 
 ## Verification
@@ -13,4 +15,5 @@ The project build is checked by the `AIVO Platform Foundation` GitHub Actions wo
 ## Next integration rules
 - Use Windows Credential Manager/DPAPI for secrets.
 - Keep microphone OFF until explicit user action.
+- Integrate the DPAPI conversation store into a complete desktop chat experience and verify on a real Windows user session.
 - Implement and test OS integrations behind explicit permission and consent boundaries.
