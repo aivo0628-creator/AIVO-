@@ -1,3 +1,7 @@
+val aivoApiBaseUrl = providers.gradleProperty("AIVO_API_BASE_URL")
+    .orElse(providers.environmentVariable("AIVO_API_BASE_URL"))
+    .getOrElse("")
+
 plugins {
     id("com.android.application")
     id("org.jetbrains.kotlin.android")
@@ -28,6 +32,11 @@ android {
 
     buildFeatures {
         compose = true
+        buildConfig = true
+    }
+
+    defaultConfig {
+        buildConfigField("String", "AIVO_API_BASE_URL", "\"${aivoApiBaseUrl.replace("\\\\", "\\\\\\\\").replace("\"", "\\\\"")}\"")
     }
 }
 
@@ -38,6 +47,7 @@ dependencies {
     implementation("androidx.compose.material3:material3")
     implementation("androidx.compose.ui:ui")
     implementation("androidx.compose.ui:ui-tooling-preview")
+    implementation("org.jetbrains.kotlinx:kotlinx-coroutines-android:1.10.1")
     debugImplementation("androidx.compose.ui:ui-tooling")
 
     testImplementation("junit:junit:4.13.2")
