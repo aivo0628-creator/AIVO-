@@ -166,7 +166,8 @@ document.querySelector("#chat-delete").addEventListener("click",async()=>{
       setChatStatus("The current conversation has not been saved.");
       return;
     }
-    const confirmationMessage=selectedLanguage==="ur"?"کیا آپ یہ محفوظ گفتگو حذف کرنا چاہتے ہیں؟ یہ عمل واپس نہیں ہو سکتا۔":selectedLanguage==="hi"?"क्या आप यह सहेजी गई बातचीत हटाना चाहते हैं? यह वापस नहीं किया जा सकता।":"Delete this saved conversation? This cannot be undone.";\n    if(!globalThis.confirm(confirmationMessage))return;
+    const confirmationMessage=selectedLanguage==="ur"?"کیا آپ یہ محفوظ گفتگو حذف کرنا چاہتے ہیں؟ یہ عمل واپس نہیں ہو سکتا۔":selectedLanguage==="hi"?"क्या आप यह सहेजी गई बातचीत हटाना चाहते हैं? यह वापस नहीं किया जा सकता।":"Delete this saved conversation? This cannot be undone.";
+    if(!globalThis.confirm(confirmationMessage))return;
     await encryptedChatStore.delete(localChatAccountId,activeConversationId);
     activeConversationId=newLocalId();
     conversationCreatedAt=Date.now();
