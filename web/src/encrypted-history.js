@@ -140,13 +140,17 @@ export class WebEncryptedConversationHistoryStore {
   async #write(accountId, history) {
     const recordKey = await this.#recordKey(accountId);
     const plaintext = encoder.encode(JSON.stringify(history));
-    if (plaintext.byteLength > MAX_ACCOUNT_PAYLOAD_BYTES) {
-      throw new RangeError("Account history exceeds the encrypted local storage size limit.");
+    try {
+      if (plaintext.byteLength > MAX_ACCOUNT_PAYLOAD_BYTES) {
+        throw new RangeError("Account history exceeds the encrypted local storage size limit.");
+      }
+      const iv = this.crypto.getRandomValues(new Uint8Array(12));
+      const key = await this.#getOrCreateKey(recordKey);
+      const ciphertext = await this.crypto.subtle.encrypt({ name: "AES-GCM", iv }, key, plaintext);
+      await this.vault.putRecord(recordKey, { iv, ciphertext });
+    } finally {
+      plaintext.fill(0);
     }
-    const iv = this.crypto.getRandomValues(new Uint8Array(12));
-    const key = await this.#getOrCreateKey(recordKey);
-    const ciphertext = await this.crypto.subtle.encrypt({ name: "AES-GCM", iv }, key, plaintext);
-    await this.vault.putRecord(recordKey, { iv, ciphertext });
     plaintext.fill(0);
   }
 }
