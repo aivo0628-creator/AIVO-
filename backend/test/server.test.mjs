@@ -91,3 +91,52 @@ test("protected status reports missing server credential as not configured", asy
     assert.equal(response.status, 503);
   }, { serviceToken: null });
 });
+
+const WEB_ORIGIN = "https://app.aivo.example";
+
+test("public status route returns CORS headers only for configured web origins", async () => {
+  await withServer(async (baseUrl) => {
+    const allowed = await fetch(`${baseUrl}/api/v1/status`, {
+      headers: { origin: WEB_ORIGIN }
+    });
+    assert.equal(allowed.status, 200);
+    assert.equal(allowed.headers.get("access-control-allow-origin"), WEB_ORIGIN);
+    assert.equal(allowed.headers.get("vary"), "Origin");
+
+    const denied = await fetch(`${baseUrl}/api/v1/status`, {
+      headers: { origin: "https://attacker.example" }
+    });
+    assert.equal(denied.status, 200);
+    assert.equal(denied.headers.get("access-control-allow-origin"), null);
+  }, { webOrigins: WEB_ORIGIN });
+});
+
+test("CORS preflight allows only configured public GET routes", async () => {
+  await withServer(async (baseUrl) => {
+    const response = await fetch(`${baseUrl}/api/v1/status`, {
+      method: "OPTIONS",
+      headers: {
+        origin: WEB_ORIGIN,
+        "access-control-request-method": "GET"
+      }
+    });
+    assert.equal(response.status, 204);
+    assert.equal(response.headers.get("access-control-allow-origin"), WEB_ORIGIN);
+    assert.equal(response.headers.get("access-control-allow-methods"), "GET, OPTIONS");
+    assert.equal(response.headers.get("access-control-allow-credentials"), null);
+  }, { webOrigins: WEB_ORIGIN });
+});
+
+test("CORS never exposes the internal service-status route", async () => {
+  await withServer(async (baseUrl) => {
+    const response = await fetch(`${baseUrl}/api/v1/secure/status`, {
+      method: "OPTIONS",
+      headers: {
+        origin: WEB_ORIGIN,
+        "access-control-request-method": "GET"
+      }
+    });
+    assert.equal(response.status, 403);
+    assert.equal(response.headers.get("access-control-allow-origin"), null);
+  }, { webOrigins: WEB_ORIGIN, serviceToken: SERVICE_TOKEN });
+});
