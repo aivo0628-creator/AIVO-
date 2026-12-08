@@ -23,4 +23,4 @@ The Android adapter is committed and CI-checked, but device/emulator execution i
 - Integrate the Windows DPAPI store into a complete desktop chat UI; implement web encrypted conversation storage and multi-session chat UI, message status, search, deletion, and export.
 - Add integration tests for backend identity verification and account isolation.
 
-**Status: PARTIALLY COMPLETED — contracts, Android Keystore-backed encrypted persistence adapter, Android local-chat UI integration, and Windows DPAPI encrypted-history adapter with tests; provider flows, web storage, complete Windows chat UI, and device runtime verification remain.**
+**Status: PARTIALLY COMPLETED — contracts, Android Keystore-backed encrypted persistence adapter, Android local-chat UI integration, and Windows DPAPI encrypted-history adapter with tests; provider flows, web/Windows chat UI integration, provider flows, and device runtime verification remain.**
