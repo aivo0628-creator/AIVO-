@@ -56,4 +56,5 @@ internal object AivoStatusClient {
         }
     }
 
+    private const val MAX_RESPONSE_BYTES = 64 * 1024
 }
