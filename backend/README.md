@@ -28,3 +28,10 @@ The canonical `AIVO_PROXY_URL` contract is reserved for future proxy integration
 - Validate request schemas and enforce rate limits.
 - Keep provider credentials server-side.
 - Never report AI, auth, storage, or orchestration features as available until real providers and tests exist.
+
+
+## Web browser access
+
+Set `AIVO_WEB_ORIGINS` to a comma-separated allowlist of exact HTTPS origins, with no wildcard. The server adds CORS headers only for those origins and only on public health/capability-status routes. The internal `/api/v1/secure/status` route is excluded from CORS. Credentialed cross-origin requests are not enabled.
+
+The public status endpoint can be read by Android and the web shell. Do not put `AIVO_SERVICE_TOKEN` in browser or mobile builds.
