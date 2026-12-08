@@ -2,7 +2,7 @@
 
 | Phase | Status | Evidence |
 |---:|---|---|
-| 01 | PARTIALLY COMPLETED | Android/Gradle foundation, shared Kotlin contracts, microphone OFF-by-default, endpoint policy, Android public backend-status client and loopback integration test, platform-neutral secure-storage port, server-side AI provider adapter contract, backend/web/desktop scaffolds, CI evidence, and backend JSON security-header regression test. Remaining Phase 01 acceptance criteria are listed in docs/PHASE_01_IMPLEMENTATION.md. |
+| 01 | PARTIALLY COMPLETED | Android/Gradle foundation, shared Kotlin contracts, microphone OFF-by-default, endpoint policy, Android public backend-status client and loopback integration test, platform-neutral secure-storage port, Android Keystore and Windows DPAPI adapters, server-side AI provider adapter contract, backend/web/desktop scaffolds, CI evidence, and backend JSON security-header regression test. Remaining Phase 01 acceptance criteria are listed in docs/PHASE_01_IMPLEMENTATION.md. |
 | 2 | NOT STARTED | Authoritative source README/config is not yet present in this repository; implementation and verification pending. |
 | 3 | NOT STARTED | Authoritative source README/config is not yet present in this repository; implementation and verification pending. |
 | 4 | NOT STARTED | Authoritative source README/config is not yet present in this repository; implementation and verification pending. |
