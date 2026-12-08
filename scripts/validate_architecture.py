@@ -107,6 +107,18 @@ if manifest.exists():
     if "android.permission.WRITE_SETTINGS" in manifest_text:
         ERRORS.append("Android display/system settings must remain under explicit OS settings UI.")
 
+speech_output = ROOT / "app/src/main/java/com/aivo/app/voice/AivoSpeechOutput.kt"
+notification_ui = ROOT / "app/src/main/java/com/aivo/app/notifications/NotificationAccessCard.kt"
+if speech_output.is_file() and notification_ui.is_file():
+    speech_text = speech_output.read_text(encoding="utf-8")
+    notification_ui_text = notification_ui.read_text(encoding="utf-8")
+    for guard in ["TextToSpeech(context.applicationContext)", "fun stop()", "fun close()", "pendingText = null"]:
+        if guard not in speech_text:
+            ERRORS.append(f"Speech output is missing explicit lifecycle/privacy guard: {guard}")
+    for guard in ["speechOutput.speak(", "speechOutput.stop()", "Lifecycle.Event.ON_STOP"]:
+        if guard not in notification_ui_text:
+            ERRORS.append(f"Notification TTS must remain user-triggered and foreground-bound: {guard}")
+
 notification_service = ROOT / "app/src/main/java/com/aivo/app/notifications/AivoNotificationListenerService.kt"
 notification_repository = ROOT / "app/src/main/java/com/aivo/app/notifications/AivoNotificationRepository.kt"
 if notification_service.is_file() and notification_repository.is_file():
@@ -174,4 +186,4 @@ if ERRORS:
     sys.exit(1)
 
 print("AIVO architecture validation PASSED.")
-print("Verified: platform boundaries, Gradle wrapper, shared module, microphone OFF default, explicit permission-gated tap-to-speak, stop-on-background lifecycle guard, user-controlled device settings, least-privilege app discovery, optional notification access, in-memory notification retention, and basic secret-material scan.")
+print("Verified: platform boundaries, Gradle wrapper, shared module, microphone OFF default, explicit permission-gated tap-to-speak, stop-on-background lifecycle guard, user-controlled device settings, least-privilege app discovery, optional notification access, in-memory notification retention, explicit foreground-bound TTS, and basic secret-material scan.")
