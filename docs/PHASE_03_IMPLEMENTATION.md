@@ -20,7 +20,7 @@ The Android adapter is committed and CI-checked, but device/emulator execution i
 - Implement official Google Credential Manager, Apple, Email verification/reset, GitHub, and Microsoft authentication flows.
 - Implement backend OIDC token validation, account linking/unlinking, sign-out, and deletion.
 - Verify the integrated Android chat journal and Keystore-backed persistence on a real device/emulator; add message editing, per-conversation history selection, and deletion controls.
-- Implement Windows/web encrypted conversation storage and multi-session chat UI, message status, search, deletion, and export.
+- Integrate the Windows DPAPI store into a complete desktop chat UI; implement web encrypted conversation storage and multi-session chat UI, message status, search, deletion, and export.
 - Add integration tests for backend identity verification and account isolation.
 
-**Status: PARTIALLY COMPLETED — contracts, Android Keystore-backed encrypted persistence adapter, initial local-chat UI integration, and automated tests; provider flows and device runtime verification remain.**
+**Status: PARTIALLY COMPLETED — contracts, Android Keystore-backed encrypted persistence adapter, Android local-chat UI integration, and Windows DPAPI encrypted-history adapter with tests; provider flows, web storage, complete Windows chat UI, and device runtime verification remain.**
