@@ -76,6 +76,11 @@ fun NotificationAccessCard() {
                 } else {
                     entries.takeLast(10).asReversed().forEach { entry ->
                         Column(verticalArrangement = Arrangement.spacedBy(4.dp)) {
+                            Text(
+                                if (entry.packageName == "com.whatsapp" || entry.packageName == "com.whatsapp.w4b") "WhatsApp"
+                                else "SMS",
+                                style = MaterialTheme.typography.labelSmall
+                            )
                             Text(entry.title.ifBlank { entry.packageName }, style = MaterialTheme.typography.titleSmall)
                             Text(if (entry.isRead) "Read" else "Unread", style = MaterialTheme.typography.labelSmall)
                             if (entry.text.isNotBlank()) Text(entry.text, style = MaterialTheme.typography.bodyMedium)
