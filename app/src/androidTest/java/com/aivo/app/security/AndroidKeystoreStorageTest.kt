@@ -7,6 +7,7 @@ import androidx.test.ext.junit.runners.AndroidJUnit4
 import com.aivo.shared.storage.SecretAlias
 import org.junit.Assert.assertArrayEquals
 import org.junit.Assert.assertNotEquals
+import org.junit.Assert.assertNotNull
 import org.junit.Assert.assertNull
 import org.junit.Test
 import org.junit.runner.RunWith
@@ -28,9 +29,9 @@ class AndroidKeystoreStorageTest {
             "aivo_encrypted_secrets",
             Context.MODE_PRIVATE
         ).getString(alias.value, null)
+        assertNotNull(storedValue)
         assertNotEquals(Base64.encodeToString(secret, Base64.NO_WRAP), storedValue)
-        assertNull(storedValue?.let { String(Base64.decode(it, Base64.NO_WRAP)) }
-            ?.takeIf { it == secret.decodeToString() })
+        assertNotEquals(secret.decodeToString(), String(Base64.decode(storedValue!!, Base64.NO_WRAP)))
 
         storage.delete(alias)
         assertNull(storage.read(alias))
