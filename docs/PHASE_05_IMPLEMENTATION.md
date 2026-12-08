@@ -6,7 +6,7 @@
 - Added explicit shortcuts to Android's Wi-Fi, Bluetooth, and Display/Brightness settings screens. AIVO does not silently change protected radio or display settings; the user completes changes in Android's own UI.
 - Added a short list of launchable apps discovered through the Android launcher intent query. Each app opens only after the user taps its button.
 - Added the required launcher-intent package visibility query rather than requesting the broad QUERY_ALL_PACKAGES permission.
-- No dangerous permission or special device-admin privilege is requested for these read-only information and settings-shortcut workflows.
+- No dangerous permission or special device-admin privilege is requested for these read-only information and settings-shortcut workflows. Android debug build, JVM tests, and instrumentation-test source compilation passed in GitHub Actions run 48144765495; emulator/device runtime execution was skipped.
 
 ## Remaining work
 
