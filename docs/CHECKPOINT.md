@@ -14,7 +14,9 @@
 - Every new microphone session defaults OFF; explicit user action is required to enter LISTENING.
 - Android main screen reads the shared consent model and visibly displays MIC OFF; the foundation build requests no microphone permission and performs no audio capture.
 - Android public status client calls `GET /api/v1/status` only when `AIVO_API_BASE_URL` is configured; URL validation enforces HTTPS remotely, disables redirects, uses bounded timeouts, and sends no service token.
-- Android unit tests cover missing configuration and rejection of insecure URL forms.
+- Android unit tests cover missing configuration, insecure URL rejection, and loopback request behavior without Authorization credentials.
+- Android CI run `48105296424` passed tests and debug APK assembly; artifact ID `16186249068`, size 9,056,997 bytes, GitHub artifact digest `sha256:316c64b2a15ab4a321c82df9cbe1fcab4b446a21e98fee825e726436ebaa8487`.
+- Repository metadata/architecture validation run `48105296370` passed.
 - Backend provides public health/capability status and a protected service-status route using a server-side bearer token with constant-time comparison.
 - Web shell supports English, Urdu RTL, and Hindi; no browser audio capture is enabled.
 - Windows WPF desktop shell builds in Release configuration.
@@ -38,7 +40,7 @@
 
 ## Exact next task
 
-1. Add a reproducible Android/backend integration test against a controlled HTTPS test service; do not embed the internal service token in the mobile app.
+1. Extend the public-status integration test to a controlled HTTPS test environment and verify successful JSON capability parsing.
 2. Define user identity, OAuth/OIDC, session handling, and per-user authorization before exposing user data.
 3. Reconcile all Phase 01 criteria with the authoritative source README/config and record evidence.
 4. Preserve the verified source ZIP and extracted phase specs; upload original ZIP binary only through a verified binary-safe Git path.
