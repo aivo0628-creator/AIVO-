@@ -98,7 +98,6 @@ class AivoHttpsStatusClientTest {
                 allowLoopbackHttpForDevelopment = false
             )
             worker.join(5_000)
-            println("AIVO_HTTPS_TEST result=$result workerError=${workerError.get()} request=${capturedRequest.get()}")
 
             assertFalse(worker.isAlive)
             assertEquals(
