@@ -15,8 +15,40 @@ const json = (response, statusCode, payload) => {
   response.end(JSON.stringify(payload));
 };
 
-export function createServer({ serviceToken = process.env.AIVO_SERVICE_TOKEN } = {}) {
+export function createServer({
+  serviceToken = process.env.AIVO_SERVICE_TOKEN,
+  webOrigins = process.env.AIVO_WEB_ORIGINS ?? ""
+} = {}) {
+  const allowedOrigins = new Set(
+    String(webOrigins).split(",").map((origin) => origin.trim()).filter(Boolean)
+  );
+
   return createHttpServer((request, response) => {
+    const origin = request.headers.origin;
+    const isPublicApiRoute = request.url === "/health"
+      || request.url === "/api/health"
+      || request.url === "/api/v1/status";
+
+    if (origin && allowedOrigins.has(origin) && isPublicApiRoute) {
+      response.setHeader("access-control-allow-origin", origin);
+      response.setHeader("vary", "Origin");
+    }
+
+    if (request.method === "OPTIONS") {
+      if (!origin || !allowedOrigins.has(origin) || !isPublicApiRoute) {
+        return json(response, 403, { error: "cors_origin_not_allowed" });
+      }
+      response.writeHead(204, {
+        "access-control-allow-origin": origin,
+        "access-control-allow-methods": "GET, OPTIONS",
+        "access-control-allow-headers": "Accept",
+        "access-control-max-age": "600",
+        "vary": "Origin",
+        "cache-control": "no-store"
+      });
+      return response.end();
+    }
+
     if (request.method !== "GET") {
       response.setHeader("allow", "GET");
       return json(response, 405, { error: "method_not_allowed" });
