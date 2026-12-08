@@ -82,6 +82,7 @@ class AivoSpeechOutput(
             onStatus("The selected language voice is not installed or supported.")
             return
         }
-        current.speak(text, TextToSpeech.QUEUE_FLUSH, null, "aivo-${System.nanoTime()}")
+        val result = current.speak(text, TextToSpeech.QUEUE_FLUSH, null, "aivo-${System.nanoTime()}")
+        if (result == TextToSpeech.ERROR) onStatus("The device speech engine could not start playback.")
     }
 }
