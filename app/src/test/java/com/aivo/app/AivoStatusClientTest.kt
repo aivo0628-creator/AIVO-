@@ -45,8 +45,9 @@ class AivoStatusClientTest {
     @Test
     fun loopbackDevelopmentRequestUsesExpectedReadOnlyPathWithoutCredentials() {
         ServerSocket(0, 1, InetAddress.getByName("127.0.0.1")).use { server ->
+            server.soTimeout = 3_000
             val capturedRequest = AtomicReference<List<String>>(emptyList())
-            val worker = thread(start = true) {
+            val worker = thread(start = true, isDaemon = true) {
                 server.accept().use { socket ->
                     val reader = socket.getInputStream().bufferedReader()
                     val lines = mutableListOf<String>()
@@ -69,6 +70,7 @@ class AivoStatusClientTest {
             )
             worker.join(3_000)
 
+            assertFalse(worker.isAlive)
             assertEquals("Backend unavailable (HTTP 503).", result)
             assertTrue(capturedRequest.get().first().startsWith("GET /api/v1/status HTTP/1.1"))
             assertFalse(capturedRequest.get().any { it.startsWith("Authorization:", ignoreCase = true) })
