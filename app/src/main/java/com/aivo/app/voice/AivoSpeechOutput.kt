@@ -8,7 +8,7 @@ import android.speech.tts.UtteranceProgressListener
 import java.util.Locale
 
 class AivoSpeechOutput(
-    context: Context,
+    private val context: Context,
     private val languageTag: String,
     private val onStatus: (String) -> Unit
 ) {
