@@ -21,7 +21,7 @@ public sealed class DpapiConversationHistoryStoreTests
             DesktopConversationStatus.Active, 1);
         var messages = new[]
         {
-            new DesktopChatMessage("message-" + suffix, "user", privateText, 150, "en")
+            new DesktopChatMessage("message-" + suffix, "USER", privateText, 150, "en")
         };
 
         try
@@ -55,7 +55,7 @@ public sealed class DpapiConversationHistoryStoreTests
         var store = new DpapiConversationHistoryStore(directory);
         var summary = new DesktopConversationSummary("conversation", "Title", 1, 2,
             DesktopConversationStatus.Active, 2);
-        var messages = new[] { new DesktopChatMessage("message", "user", "hello", 1, "en") };
+        var messages = new[] { new DesktopChatMessage("message", "USER", "hello", 1, "en") };
 
         try
         {
@@ -75,7 +75,7 @@ public sealed class DpapiConversationHistoryStoreTests
         var store = new DpapiConversationHistoryStore(directory);
         var summary = new DesktopConversationSummary("conversation", "Title", 1, 2,
             DesktopConversationStatus.Active, 1);
-        var messages = new[] { new DesktopChatMessage("message", "user", "hello", 1, "en") };
+        var messages = new[] { new DesktopChatMessage("message", "USER", "hello", 1, "en") };
 
         try
         {
