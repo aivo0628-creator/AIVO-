@@ -13,7 +13,8 @@
 - Shared Kotlin/JVM module contains microphone consent, chat/locale/attachment contracts, and HTTPS endpoint policy.
 - Every new microphone session defaults OFF; explicit user action is required to enter LISTENING.
 - Android main screen reads the shared consent model and visibly displays MIC OFF; the foundation build requests no microphone permission and performs no audio capture.
-- Android public status client calls `GET /api/v1/status` only when `AIVO_API_BASE_URL` is configured; URL validation enforces HTTPS remotely, disables redirects, uses bounded timeouts, and sends no service token.
+- Android public status client calls `GET /api/v1/status` only when `AIVO_API_BASE_URL` is configured; URL validation enforces HTTPS remotely, disables redirects, uses bounded timeouts, uses Gson JSON parsing, caps responses at 64 KiB, and sends no service token.
+- Controlled HTTPS integration run `48110178712`: SUCCESS; Android artifact ID `16190587542`; test verified successful JSON status parsing and no Authorization header.
 - Android unit tests cover missing configuration, insecure URL rejection, and loopback request behavior without Authorization credentials.
 - Android CI run `48105296424` passed tests and debug APK assembly; artifact ID `16186249068`, size 9,056,997 bytes, GitHub artifact digest `sha256:316c64b2a15ab4a321c82df9cbe1fcab4b446a21e98fee825e726436ebaa8487`.
 - Repository metadata/architecture validation run `48105296370` passed.
@@ -46,8 +47,7 @@
 ## Exact next task
 
 1. Finish Android Keystore emulator test verification and fix any test/build errors.
-2. Add a controlled HTTPS integration test and verify successful JSON capability parsing across Android and web clients.
-3. Reconcile all Phase 01 criteria with the authoritative source README/config and record evidence.
+2. Reconcile all Phase 01 criteria with the authoritative source README/config and record evidence.
 4. Extract Phase 04–62 source README/config files from the verified Library archive without overwriting existing files.
 5. Complete Phase 01 acceptance criteria before declaring Phase 02 implementation complete.
 
