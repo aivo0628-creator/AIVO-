@@ -18,7 +18,7 @@ export class IndexedDbHistoryVault {
   }
 
   async putKey(id, key) {
-    return this.#request("keys", "readwrite", store => store.put(key, id));
+    return this.#request("keys", "readwrite", store => store.add(key, id));
   }
 
   async getRecord(id) {
