@@ -23,7 +23,7 @@ Android, Windows, and browser encrypted-history adapters are committed. Android 
 
 - Implement official Google Credential Manager, Apple, Email verification/reset, GitHub, and Microsoft authentication flows.
 - Implement backend OIDC token validation, account linking/unlinking, sign-out, and deletion.
-- Verify the integrated Android chat journal and Keystore-backed persistence on a real device/emulator; add message editing, per-conversation history selection, and deletion controls.
+- Verify the integrated Android chat journal and Keystore-backed persistence on a real device/emulator; add message editing and per-conversation history selection. Confirmed deletion controls are now wired to the Android, Windows, and browser encrypted stores.
 - Add conversation selection to the Windows chat UI and add richer message-status controls across platforms. Add authenticated multi-session AI chat and cross-device sync after identity and backend services are implemented.
 - Add integration tests for backend identity verification and account isolation.
 
