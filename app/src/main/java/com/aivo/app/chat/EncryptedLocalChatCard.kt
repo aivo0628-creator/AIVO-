@@ -87,6 +87,7 @@ fun EncryptedLocalChatCard(language: String) {
 
     fun stopAndReleaseSpeechRecognizer() {
         isListening = false
+        isProcessingSpeech = false
         speechRecognizer.value?.destroy()
         speechRecognizer.value = null
         micStatus = "MIC OFF"
@@ -103,16 +104,19 @@ fun EncryptedLocalChatCard(language: String) {
             recognizer.setRecognitionListener(object : RecognitionListener {
                 override fun onReadyForSpeech(params: Bundle?) {
                     isListening = true
+                    isProcessingSpeech = false
                     micStatus = "LISTENING"
                 }
                 override fun onBeginningOfSpeech() {
                     isListening = true
+                    isProcessingSpeech = false
                     micStatus = "LISTENING"
                 }
                 override fun onRmsChanged(rmsdB: Float) = Unit
                 override fun onBufferReceived(buffer: ByteArray?) = Unit
                 override fun onEndOfSpeech() {
                     isListening = false
+                    isProcessingSpeech = true
                     micStatus = "MIC OFF — processing speech"
                 }
                 override fun onError(error: Int) {
@@ -139,6 +143,7 @@ fun EncryptedLocalChatCard(language: String) {
                 putExtra(RecognizerIntent.EXTRA_PARTIAL_RESULTS, false)
             }
             isListening = true
+            isProcessingSpeech = false
             micStatus = "LISTENING"
             recognizer.startListening(intent)
         } catch (error: Exception) {
@@ -182,6 +187,22 @@ fun EncryptedLocalChatCard(language: String) {
                     style = MaterialTheme.typography.bodyMedium
                 )
             }
+            OutlinedButton(
+                onClick = {
+                    if (isListening) {
+                        speechRecognizer.value?.stopListening()
+                        isListening = false
+                        isProcessingSpeech = true
+                        micStatus = "MIC OFF — processing speech"
+                    } else if (ContextCompat.checkSelfPermission(context, Manifest.permission.RECORD_AUDIO) == PackageManager.PERMISSION_GRANTED) {
+                        startSpeechRecognition()
+                    } else {
+                        microphonePermissionLauncher.launch(Manifest.permission.RECORD_AUDIO)
+                    }
+                },
+                enabled = !isProcessingSpeech
+            ) { Text(if (isListening) labels[14] else labels[13]) }
+            Text(micStatus, style = MaterialTheme.typography.bodySmall)
             OutlinedTextField(
                 value = draft,
                 onValueChange = { draft = it },
