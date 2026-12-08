@@ -54,7 +54,8 @@ fun EncryptedLocalChatCard(language: String) {
     var draft by remember { mutableStateOf("") }
     var conversationId by remember { mutableStateOf(UUID.randomUUID().toString()) }
     var createdAt by remember { mutableStateOf(System.currentTimeMillis()) }
-    var historyStatus by remember { mutableStateOf("Loading encrypted local history…") }\n    var showDeleteConfirmation by remember { mutableStateOf(false) }
+    var historyStatus by remember { mutableStateOf("Loading encrypted local history…") }
+    var showDeleteConfirmation by remember { mutableStateOf(false) }
 
     val locale = when (language) {
         "ur" -> AivoLocale.URDU
