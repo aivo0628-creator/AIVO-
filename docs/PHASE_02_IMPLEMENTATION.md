@@ -26,13 +26,14 @@
 
 - Web tests and production static build passed in GitHub Actions platform run 48136350873 / 48136328778 for the earlier web implementation.
 - Repository validation passed for the latest changes before this phase record.
-- Android debug build and JVM/instrumentation-source compilation are being verified by the Android CI workflow triggered by the Android onboarding and launcher changes. Do not treat this phase as complete until the latest Android run succeeds.
+- Android CI run 48136986936: SUCCESS; JVM unit tests, debug APK assembly, and instrumentation-test source compilation passed. Emulator execution of the Android Keystore instrumentation test was skipped because this was a push-triggered run.
+- Platform CI run 48137065187: SUCCESS; backend tests, web tests and production static build (including favicon copy), configured endpoint verification, Windows WPF Release build, and Windows DPAPI runtime tests passed.
+- Repository validation run 48137109127: SUCCESS.
 
 ## Remaining
 
 - Produce and integrate the approved realistic male/female half-body character artwork and natural lip-sync implementation.
 - Add and verify a Windows application icon and complete cross-platform branding acceptance.
 - Complete Android/Windows visual and accessibility checks on real supported devices.
-- Re-run the full web, Android, and Windows platform workflows after the final Phase 02 changes.
 
 **Status: PARTIALLY COMPLETED.** Do not mark Phase 02 complete until every remaining criterion has working implementation and committed verification evidence.
