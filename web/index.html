@@ -1,5 +1,5 @@
 <!doctype html>
-<html lang="en" dir="ltr">
+<html lang="en" dir="ltr" data-theme="dark">
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
@@ -12,12 +12,15 @@
 <body>
   <main class="shell">
     <header class="topbar">
-      <div class="brand"><span class="core" aria-hidden="true"></span><span>AIVO</span></div>
-      <nav aria-label="Language">
-        <button type="button" data-language="en" aria-pressed="true">English</button>
-        <button type="button" data-language="ur" aria-pressed="false">اردو</button>
-        <button type="button" data-language="hi" aria-pressed="false">हिन्दी</button>
-      </nav>
+      <a class="brand" href="/" aria-label="AIVO home"><span class="core" aria-hidden="true"></span><span>AIVO</span></a>
+      <div class="header-actions">
+        <nav aria-label="Language">
+          <button type="button" data-language="en" aria-pressed="true">English</button>
+          <button type="button" data-language="ur" aria-pressed="false">اردو</button>
+          <button type="button" data-language="hi" aria-pressed="false">हिन्दी</button>
+        </nav>
+        <button type="button" id="theme-toggle" aria-pressed="false">Light theme</button>
+      </div>
     </header>
     <section class="hero" aria-labelledby="title">
       <p class="eyebrow" data-copy="eyebrow">YOUR AI WORKSPACE</p>
@@ -31,7 +34,28 @@
       <p class="notice" data-copy="notice">Assistant services are not connected yet. No audio is being captured.</p>
       <p id="backend-status" class="backend-status" role="status" aria-live="polite">Backend not configured.</p>
     </section>
-    <footer> AIVO · Independent platform foundation </footer>
+    <section class="onboarding" aria-labelledby="onboarding-title">
+      <div class="section-heading">
+        <p class="eyebrow" data-copy="setupEyebrow">GETTING STARTED</p>
+        <h2 id="onboarding-title" data-copy="setupTitle">Before you begin</h2>
+        <p data-copy="setupIntro">A short guide to AIVO permissions, privacy and device pairing.</p>
+      </div>
+      <div class="onboarding-grid">
+        <article class="guide-card"><span class="step">01</span><h3 data-copy="permissionTitle">Permissions</h3><p data-copy="permissionBody">AIVO asks for access only when a feature needs it. Microphone access stays OFF until you explicitly start it.</p></article>
+        <article class="guide-card"><span class="step">02</span><h3 data-copy="accountTitle">Accounts</h3><p data-copy="accountBody">Sign-in providers will appear when account services are implemented. No account is connected in this build.</p></article>
+        <article class="guide-card"><span class="step">03</span><h3 data-copy="privacyTitle">AI processing & privacy</h3><p data-copy="privacyBody">AI requests require a configured service. Do not enter secrets here; provider credentials belong on the secured backend.</p></article>
+        <article class="guide-card"><span class="step">04</span><h3 data-copy="pairTitle">Phone-to-PC pairing</h3><p data-copy="pairBody">Device pairing is not available yet. Pairing will require an explicit, authenticated approval on both devices.</p></article>
+      </div>
+      <div class="persona-panel">
+        <div><p class="eyebrow" data-copy="personaEyebrow">ASSISTANT APPEARANCE</p><h3 data-copy="personaTitle">Choose a persona preference</h3><p data-copy="personaBody">This saves a local display preference only. Realistic animated character artwork and lip-sync are not available yet.</p></div>
+        <div class="persona-options" role="group" aria-label="Persona preference">
+          <button type="button" data-persona="male" aria-pressed="true" data-copy="malePersona">Male</button>
+          <button type="button" data-persona="female" aria-pressed="false" data-copy="femalePersona">Female</button>
+        </div>
+        <p id="persona-status" class="small-status" role="status" aria-live="polite">Preference: Male</p>
+      </div>
+    </section>
+    <footer>AIVO · One AI. Every Task.</footer>
   </main>
 </body>
 </html>
