@@ -76,7 +76,7 @@ test("onboarding preferences fail closed when storage is unavailable", () => {
 test("web shell exposes a truthful encrypted local chat without fake AI replies", async () => {
   const html = await readFile(new URL("../index.html", import.meta.url), "utf8");
   const script = await readFile(new URL("../src/app.js", import.meta.url), "utf8");
-  for (const id of ["chat-messages", "chat-input", "chat-add", "chat-save", "chat-load", "chat-new"]) {
+  for (const id of ["chat-messages", "chat-input", "chat-add", "chat-save", "chat-load", "chat-new", "chat-delete"]) {
     assert.match(html, new RegExp('id="' + id + '"'));
   }
   assert.match(script, /WebEncryptedConversationHistoryStore/);
