@@ -71,20 +71,22 @@
 - Phase 03: PARTIALLY COMPLETED. Shared account/chat contracts; Android Keystore, Windows DPAPI, and browser WebCrypto encrypted-history stores; Android, WPF, and web local-chat journal UIs; save/load/delete; CI evidence. OAuth/OIDC, AI inference, authenticated multi-session chat, cloud sync, richer history controls, and Android device runtime verification remain.
 - Phase 04: PARTIALLY COMPLETED. Android explicit tap-to-speak, permission-on-tap, MIC OFF/LISTENING states, Urdu/Hindi/English recognition, and stop-on-background lifecycle guard are implemented. Manual notification TTS uses the selected device language only after an explicit Announce tap and stops on app background. Lock-screen status, opt-in wake word, full assistant-response TTS, command execution, and physical-device verification remain.
 - Phase 05: PARTIALLY COMPLETED. Android device card displays model, Android/API version, battery and storage; opens Wi-Fi, Bluetooth and display settings; and lists launcher-visible apps for explicit launch. It avoids QUERY_ALL_PACKAGES and privileged direct toggles. Android debug build/JVM tests/instrumentation-source compile passed in CI run 48144765495 (emulator runtime skipped).
-- Phase 06: PARTIALLY COMPLETED. Android notification access is separately granted in Settings; a protected NotificationListenerService filters supported WhatsApp/SMS apps, retains up to 30 recent notification entries in memory only, and opens the original notification only after an explicit tap. No auto-send, SMS permissions, persistent notification storage, or cloud upload. Android build/JVM tests/instrumentation-source compilation passed in CI run 48146739620 (emulator runtime skipped); message drafts/share workflows remain.
+- Phase 06: PARTIALLY COMPLETED. Android notification access is separately granted in Settings; a protected NotificationListenerService filters supported WhatsApp/SMS apps, retains up to 30 recent notification entries in memory only, and opens the original notification only after an explicit tap. No auto-send, SMS permissions, persistent notification storage, or cloud upload. Android build/JVM tests/instrumentation-source compilation passed in CI run 48146798770 (emulator runtime skipped); message drafts/share workflows remain.
 - Phase 07: PARTIALLY COMPLETED. The Android notification center categorizes WhatsApp/SMS entries, shows read state, supports mark-read/clear/open, and provides manual Urdu/Hindi/English TTS announcements only after a user tap. Notification content is memory-only and announcements stop when the app backgrounds. Android build/JVM tests/instrumentation-source compilation passed in CI run 48146798770 (emulator runtime skipped); persistent history, preferences, system reminders/AI alerts, and physical-device verification remain.
 - Phases 08–62: NOT STARTED. Their original README/config contents are preserved in the extracted Phase 04–62 source package and indexed by the committed manifest; individual phase implementation remains pending.
 
 ## Blockers
 1. The original ZIP is integrity-verified in the user's Library. A separate extracted Phase 04–62 ZIP (59 phases, 118 README/config files) is prepared as a downloadable artifact; the binary archive itself is not committed to GitHub.
 2. The SHA-256 manifest is committed at specifications/phases/PHASES_04_TO_62_SOURCE_MANIFEST.md. Phase 04–07 README/config files are individually imported; Phases 08–62 source contents are preserved in the extracted archive.
-4. No deployed production backend URL, OAuth provider credentials, external AI provider credentials, code-signing key, or store publishing credentials are configured.
+3. No deployed production backend URL, OAuth provider credentials, external AI provider credentials, code-signing key, or store publishing credentials are configured.
 
 ## Next task
-- Finish Android Keystore emulator verification and record its CI evidence.
-- Continue Phase 01 with a controlled HTTPS integration test and acceptance-criteria reconciliation.
-- Extract the authoritative Phase 04–62 README/config files from the verified Library archive into the repository without overwriting existing files.
 
+- Perform physical-device acceptance for Android microphone permission, MIC OFF/LISTENING, stop-on-lock/background, Urdu/Hindi/English recognition, TTS, notification access grant/revoke, and app-launch/settings workflows. CI build success does not replace device testing.
+- Continue Phase 08 Reminders and Productivity with encrypted local reminder data, explicit scheduling controls, and Android notification-permission handling.
+- Continue Phase 09 weather/device information and Phase 10 authenticated backend/OAuth/AI provider integration only when endpoint and provider credentials are available.
+- After platform foundations, implement the independent AIVO Video Studio phases 49–52; media SDK/provider availability and licensing must be verified before claiming editing/export features.
+- Preserve all completed work and keep phase statuses evidence-based; do not mark blocked or unverified features complete.
 
 ## Android backend status client update — 2026-12-08
 
