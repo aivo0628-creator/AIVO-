@@ -2,8 +2,6 @@ package com.aivo.app
 
 import com.aivo.shared.security.ApiEndpointPolicy
 import org.json.JSONObject
-import java.io.ByteArrayOutputStream
-import java.io.IOException
 import java.net.HttpURLConnection
 
 /**
@@ -44,7 +42,7 @@ internal object AivoStatusClient {
                 if (contentType != "application/json") {
                     return "Backend returned an unexpected response type."
                 }
-                val payload = readBoundedResponse(connection)
+                val payload = AivoHttpResponseReader.readBounded(connection.inputStream, MAX_RESPONSE_BYTES)
                 val json = JSONObject(payload)
                 val capabilities = json.optJSONObject("capabilities")
                 val assistant = capabilities?.optString("assistantRuntime", "unknown") ?: "unknown"
@@ -58,21 +56,4 @@ internal object AivoStatusClient {
         }
     }
 
-    private fun readBoundedResponse(connection: HttpURLConnection): String {
-        val output = ByteArrayOutputStream()
-        val buffer = ByteArray(4_096)
-        connection.inputStream.use { input ->
-            while (true) {
-                val count = input.read(buffer)
-                if (count < 0) break
-                if (output.size() + count > MAX_RESPONSE_BYTES) {
-                    throw IOException("AIVO status response exceeded the configured size limit.")
-                }
-                output.write(buffer, 0, count)
-            }
-        }
-        return String(output.toByteArray(), Charsets.UTF_8)
-    }
-
-    private const val MAX_RESPONSE_BYTES = 64 * 1024
 }
