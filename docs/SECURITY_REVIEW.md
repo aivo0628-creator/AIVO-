@@ -26,7 +26,7 @@
 - OAuth/OIDC, account sessions, token validation, authorization, secure vault, database, remote execution, and audit logging are not implemented.
 - Backend health/status endpoints are not an authenticated production API.
 - The source scan is a baseline guard, not a substitute for a dedicated secret scanner, SAST, dependency review, or penetration test.
-- Android secure-storage adapter is implemented with Android Keystore AES-256-GCM; encrypted payloads are stored in private SharedPreferences and an emulator instrumentation test covers round-trip/delete/ciphertext-at-rest.
+- Android secure-storage adapter is implemented with Android Keystore AES-256-GCM; encrypted payloads are stored in private SharedPreferences. Emulator instrumentation test source compiles successfully in Android CI run `48108300438`; device execution remains a separate manual workflow.
 - Windows secure-storage adapter is implemented with current-user DPAPI and ciphertext-only files under LocalApplicationData; compile verification and runtime round-trip test remain distinct.
 - Server-side AI provider adapter contract is present; no real provider credentials or inference integration is configured.
 - Web client sends no credentials and uses an exact-origin CORS allowlist; internal service-status route is excluded.
