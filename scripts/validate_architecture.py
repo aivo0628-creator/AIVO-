@@ -85,6 +85,28 @@ if manifest.exists():
     elif voice_doc.is_file() and voice_ui.is_file():
         ERRORS.append("Phase 04 voice controls exist but RECORD_AUDIO permission is missing from the manifest.")
 
+device_controls = ROOT / "app/src/main/java/com/aivo/app/device/AndroidDeviceControlsCard.kt"
+if not device_controls.is_file():
+    ERRORS.append("Phase 05 Android device controls card is missing.")
+else:
+    device_text = device_controls.read_text(encoding="utf-8")
+    for control in [
+        "Settings.ACTION_WIFI_SETTINGS",
+        "Settings.ACTION_BLUETOOTH_SETTINGS",
+        "Settings.ACTION_DISPLAY_SETTINGS",
+        "getLaunchIntentForPackage",
+        "BatteryManager.EXTRA_LEVEL",
+        "StatFs",
+    ]:
+        if control not in device_text:
+            ERRORS.append(f"Android device controls are missing permitted workflow: {control}")
+if manifest.exists():
+    manifest_text = manifest.read_text(encoding="utf-8")
+    if "android.permission.QUERY_ALL_PACKAGES" in manifest_text:
+        ERRORS.append("Android app discovery must not request QUERY_ALL_PACKAGES.")
+    if "android.permission.WRITE_SETTINGS" in manifest_text:
+        ERRORS.append("Android display/system settings must remain under explicit OS settings UI.")
+
 web_script = ROOT / "web/src/app.js"
 if web_script.exists():
     web_text = web_script.read_text(encoding="utf-8")
@@ -123,4 +145,4 @@ if ERRORS:
     sys.exit(1)
 
 print("AIVO architecture validation PASSED.")
-print("Verified: platform boundaries, Gradle wrapper, shared module, microphone OFF default, explicit permission-gated tap-to-speak, stop-on-background lifecycle guard, and basic secret-material scan.")
+print("Verified: platform boundaries, Gradle wrapper, shared module, microphone OFF default, explicit permission-gated tap-to-speak, stop-on-background lifecycle guard, user-controlled device settings, least-privilege app discovery, and basic secret-material scan.")
