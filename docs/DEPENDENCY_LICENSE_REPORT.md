@@ -11,6 +11,7 @@
 | Android | androidx.activity:activity-compose | 1.10.1 | Verify resolved component license |
 | Android | androidx.compose.material3 / ui | BOM-managed | Verify resolved component licenses |
 | Android | kotlinx-coroutines-android | 1.10.1 | Apache-2.0; verify resolved metadata |
+| Android | Gson | 2.12.1 | Apache-2.0; verify resolved metadata |
 | Android tests | JUnit | 4.13.2 | EPL 1.0 / EPL 2.0; confirm resolved metadata |
 | Android instrumentation tests | androidx.test.ext:junit | 1.2.1 | Apache-2.0; verify resolved metadata |
 | Android instrumentation tests | androidx.test:runner | 1.6.2 | Apache-2.0; verify resolved metadata |
