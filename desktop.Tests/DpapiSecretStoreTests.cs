@@ -20,7 +20,7 @@ public sealed class DpapiSecretStoreTests
 
             var storedFile = Path.Combine(directory, alias + ".dpapi");
             Assert.True(File.Exists(storedFile));
-            Assert.NotEqual(secret, File.ReadAllBytes(storedFile));
+            Assert.NotEqual(Convert.ToBase64String(secret), Convert.ToBase64String(File.ReadAllBytes(storedFile)));
             Assert.Equal(secret, store.Read(alias));
 
             store.Delete(alias);
