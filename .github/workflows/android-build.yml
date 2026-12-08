@@ -55,7 +55,7 @@ jobs:
           AIVO_TEST_TRUSTSTORE_PASSWORD: aivo-test-only
         run: ./gradlew --no-daemon test :app:assembleDebug :app:compileDebugAndroidTestKotlin
       - name: Run Android Keystore instrumentation tests
-        if: github.event_name == 'workflow_dispatch' || (github.event_name == 'push' && github.event.head_commit.message == 'Verify Android Keystore emulator test')
+        if: github.event_name == 'workflow_dispatch'
         uses: reactivecircus/android-emulator-runner@v2
         env:
           ANDROID_I_WANT_MY_TCG: "yes"
