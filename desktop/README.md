@@ -7,6 +7,7 @@
 - `DpapiSecretStore` protects secret bytes using Windows current-user DPAPI and stores only ciphertext under the user's LocalApplicationData AIVO directory.
 - `DpapiConversationHistoryStore` stores per-account conversation summaries and messages as DPAPI-protected payloads, with account-derived aliases, account isolation, bounded payloads, validation, search, export, and deletion.
 - Windows tests cover encrypted-at-rest persistence, account isolation, search/export/delete, and rejection of inconsistent summary/message counts.
+- Message roles and locale tags follow the shared AIVO contracts.
 - Secret aliases are validated and temporary ciphertext files are atomically moved into place; temporary buffers are cleared.
 
 ## Verification
