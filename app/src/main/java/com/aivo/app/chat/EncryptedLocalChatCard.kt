@@ -76,7 +76,7 @@ fun EncryptedLocalChatCard(language: String) {
         ) {
             Text(labels[0], style = MaterialTheme.typography.titleMedium)
             Text(labels[1], style = MaterialTheme.typography.bodySmall)
-            messages.forEach { message ->
+            messages.takeLast(50).forEach { message ->
                 Text(
                     text = (if (message.role == MessageRole.USER) "You: " else "AIVO: ") + message.content,
                     style = MaterialTheme.typography.bodyMedium
