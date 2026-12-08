@@ -1,6 +1,6 @@
 import test from "node:test";
 import assert from "node:assert/strict";
-import { webcrypto } from "node:crypto";
+import { randomUUID, webcrypto } from "node:crypto";
 import { WebEncryptedConversationHistoryStore } from "../src/encrypted-history.js";
 
 class MemoryVault {
@@ -26,10 +26,10 @@ const makeMessage = id => ({
 test("encrypts browser history at rest and isolates account data", async () => {
   const vault = new MemoryVault();
   const store = makeStore(vault);
-  const accountA = "account-a-" + crypto.randomUUID();
-  const accountB = "account-b-" + crypto.randomUUID();
-  const conversationId = "conversation-" + crypto.randomUUID();
-  const message = makeMessage(crypto.randomUUID());
+  const accountA = "account-a-" + randomUUID();
+  const accountB = "account-b-" + randomUUID();
+  const conversationId = "conversation-" + randomUUID();
+  const message = makeMessage(randomUUID());
   const summary = makeSummary(conversationId);
 
   await store.save(accountA, summary, [message]);
@@ -53,10 +53,10 @@ test("encrypts browser history at rest and isolates account data", async () => {
 test("rejects inconsistent summary counts without overwriting saved history", async () => {
   const vault = new MemoryVault();
   const store = makeStore(vault);
-  const account = "account-" + crypto.randomUUID();
-  const id = "conversation-" + crypto.randomUUID();
+  const account = "account-" + randomUUID();
+  const id = "conversation-" + randomUUID();
   const summary = makeSummary(id);
-  const message = makeMessage(crypto.randomUUID());
+  const message = makeMessage(randomUUID());
 
   await store.save(account, summary, [message]);
   await assert.rejects(
@@ -69,9 +69,9 @@ test("rejects inconsistent summary counts without overwriting saved history", as
 test("detects ciphertext tampering and deletes the per-account key with final conversation", async () => {
   const vault = new MemoryVault();
   const store = makeStore(vault);
-  const account = "account-" + crypto.randomUUID();
-  const id = "conversation-" + crypto.randomUUID();
-  await store.save(account, makeSummary(id), [makeMessage(crypto.randomUUID())]);
+  const account = "account-" + randomUUID();
+  const id = "conversation-" + randomUUID();
+  await store.save(account, makeSummary(id), [makeMessage(randomUUID())]);
 
   const [recordKey, record] = [...vault.records.entries()][0];
   const altered = new Uint8Array(record.ciphertext);
@@ -90,7 +90,7 @@ test("detects ciphertext tampering and deletes the per-account key with final co
 
 test("rejects invalid roles and unbounded search/list limits", async () => {
   const store = makeStore(new MemoryVault());
-  const id = "conversation-" + crypto.randomUUID();
+  const id = "conversation-" + randomUUID();
   await assert.rejects(
     store.save("account", makeSummary(id), [{ ...makeMessage("m"), role: "ROOT" }]),
     /Message role is invalid/
