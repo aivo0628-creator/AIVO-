@@ -2,7 +2,7 @@
 
 **Repository:** https://github.com/aivo0628-creator/AIVO-  
 **Branch:** `main`  
-**Checkpoint refreshed:** 2026-12-08; use the current `main` HEAD from GitHub.  
+**Latest verified HEAD:** `5eb6b11a05af7507ea07e40ff78de9b1f8c101c1` (2026-12-08).  
 **Date:** 2026-12-07
 
 ## Verified completed work
@@ -20,6 +20,8 @@
 - Backend provides public health/capability status and a protected service-status route using a server-side bearer token with constant-time comparison.
 - Web shell supports English, Urdu RTL, and Hindi; no browser audio capture is enabled.
 - Windows WPF desktop shell builds in Release configuration; Windows DPAPI storage round-trip/delete tests passed in platform CI run `48107239619`.
+- Backend and web public-status clients are implemented with strict CORS origin allowlisting; Platform CI run `48107239619` passed backend tests, web tests/build/configuration verification, Windows build, and DPAPI tests.
+- Phase 02 and Phase 03 source README/config files are extracted from the verified Library archive and committed; both remain NOT STARTED.
 - Web shell calls public status endpoint with HTTPS-only production URL validation, no credentials, no redirects, and exact-origin CORS allowlist.
 - Android Keystore AES-256-GCM adapter is committed; emulator instrumentation verification is running.
 - Repository architecture/privacy validator, security review, dependency inventory, file audit, remediation roadmap, and phase checkpoint are committed.
@@ -37,7 +39,8 @@
 
 - Phase 01: PARTIALLY COMPLETED.
 - Phases 02–62: NOT STARTED in this repository.
-- Original ZIP and nested ZIP binaries are verified in Library but are not committed to GitHub. The manifest is not the binary archive.
+- Original ZIP and nested ZIP binaries are re-verified in Library (outer SHA-256 matches; 62/62 nested ZIP integrity PASS) but are not committed to GitHub. The manifest is not the binary archive.
+- Phase 01, Phase 02, and Phase 03 source README/config files are committed; Phase 04–62 source specs remain inside the verified ZIP.
 - No release APK/AAB, production AI integration, user OAuth, or full desktop agent is claimed.
 
 ## Exact next task
@@ -45,7 +48,7 @@
 1. Finish Android Keystore emulator test verification and fix any test/build errors.
 2. Add a controlled HTTPS integration test and verify successful JSON capability parsing across Android and web clients.
 3. Reconcile all Phase 01 criteria with the authoritative source README/config and record evidence.
-4. Extract Phase 02–62 source README/config files from the verified Library archive without overwriting existing files.
+4. Extract Phase 04–62 source README/config files from the verified Library archive without overwriting existing files.
 5. Complete Phase 01 acceptance criteria before declaring Phase 02 implementation complete.
 
 ## Safety rules
