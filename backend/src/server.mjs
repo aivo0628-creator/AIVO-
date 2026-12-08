@@ -35,8 +35,14 @@ export function createServer({
     }
 
     if (request.method === "OPTIONS") {
-      if (!origin || !allowedOrigins.has(origin) || !isPublicApiRoute) {
-        return json(response, 403, { error: "cors_origin_not_allowed" });
+      const requestedMethod = request.headers["access-control-request-method"];
+      const requestedHeaders = String(request.headers["access-control-request-headers"] ?? "")
+        .split(",").map((header) => header.trim().toLowerCase()).filter(Boolean);
+      const headersAllowed = requestedHeaders.every((header) => header === "accept");
+
+      if (!origin || !allowedOrigins.has(origin) || !isPublicApiRoute
+        || requestedMethod !== "GET" || !headersAllowed) {
+        return json(response, 403, { error: "cors_preflight_not_allowed" });
       }
       response.writeHead(204, {
         "access-control-allow-origin": origin,
@@ -103,6 +109,6 @@ if (isDirectExecution) {
     throw new Error("PORT must be an integer between 0 and 65535.");
   }
   createServer().listen(port, host, () => {
-    process.stdout.write(`AIVO backend listening on http://${host}:${port}\n`);
+    process.stdout.write(`AIVO backend listening on http://${host}:${port}\\n`);
   });
 }
