@@ -13,8 +13,8 @@ AIVO is a first-party product ecosystem with independently buildable modules:
 
 ## Repository implementation
 - `app/`: Android Kotlin and Jetpack Compose client foundation.
-- `shared/`: platform-neutral Kotlin/JVM contracts and validation.
-- `backend/`: Node.js HTTP API foundation with health and honest capability-status endpoints.
+- `shared/`: platform-neutral Kotlin/JVM contracts, secure-storage ports, chat/locale models, microphone-consent policy, and endpoint validation.
+- `backend/`: Node.js HTTP API foundation, protected service-status endpoint, and server-side AI-provider adapter boundary.
 - `web/`: multilingual static web shell and reproducible build.
 - `desktop/`: Windows WPF desktop shell.
 - `specifications/phases/`: phase source metadata and implementation traceability.
@@ -27,6 +27,13 @@ AIVO is a first-party product ecosystem with independently buildable modules:
 - Urdu, Hindi, English, and Urdu RTL are first-class localization requirements.
 - Remote execution requires authenticated, scoped, auditable tasks and explicit approval for sensitive actions.
 - User data deletion and destructive media operations require confirmation.
+
+## Separation of application, platform, storage, and AI services
+- Domain/chat/locale and security-policy contracts live in `shared/` without Android or server framework dependencies.
+- OS-specific secure-storage implementations must implement `SecureStorage`; Android uses Android Keystore-backed encryption and Windows uses Credential Manager/DPAPI. No plaintext-file implementation is permitted.
+- Android networking validates endpoints with the shared HTTPS policy before creating an HTTP client.
+- AI-provider adapters run only in the backend and receive provider credentials from server-side secret configuration; browser and Android clients never receive provider credentials.
+- The backend reports AI provider capability as not configured until a real provider is configured and exercised.
 
 ## Integration principles
 - Define versioned API contracts before cross-platform integration.
