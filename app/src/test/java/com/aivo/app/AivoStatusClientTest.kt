@@ -76,4 +76,51 @@ class AivoStatusClientTest {
             assertFalse(capturedRequest.get().any { it.startsWith("Authorization:", ignoreCase = true) })
         }
     }
+    @Test
+    fun rejectsUnexpectedBackendContentType() {
+        ServerSocket(0, 1, InetAddress.getByName("127.0.0.1")).use { server ->
+            val worker = thread(start = true, isDaemon = true) {
+                server.accept().use { socket ->
+                    val reader = socket.getInputStream().bufferedReader()
+                    while (reader.readLine()?.isNotEmpty() == true) { }
+                    socket.getOutputStream().write(
+                        "HTTP/1.1 200 OK\\r\\nContent-Type: text/plain\\r\\nContent-Length: 2\\r\\nConnection: close\\r\\n\\r\\nOK"
+                            .toByteArray()
+                    )
+                }
+            }
+
+            val result = AivoStatusClient.fetch(
+                "http://127.0.0.1:${server.localPort}",
+                allowLoopbackHttpForDevelopment = true
+            )
+            worker.join(3_000)
+            assertFalse(worker.isAlive)
+            assertEquals("Backend returned an unexpected response type.", result)
+        }
+    }
+
+    @Test
+    fun rejectsOversizedBackendStatusPayloads() {
+        ServerSocket(0, 1, InetAddress.getByName("127.0.0.1")).use { server ->
+            val body = "x".repeat(65 * 1024)
+            val worker = thread(start = true, isDaemon = true) {
+                server.accept().use { socket ->
+                    val reader = socket.getInputStream().bufferedReader()
+                    while (reader.readLine()?.isNotEmpty() == true) { }
+                    val response = "HTTP/1.1 200 OK\\r\\nContent-Type: application/json\\r\\nContent-Length: ${body.length}\\r\\nConnection: close\\r\\n\\r\\n$body"
+                    socket.getOutputStream().write(response.toByteArray())
+                }
+            }
+
+            val result = AivoStatusClient.fetch(
+                "http://127.0.0.1:${server.localPort}",
+                allowLoopbackHttpForDevelopment = true
+            )
+            worker.join(3_000)
+            assertFalse(worker.isAlive)
+            assertEquals("Backend connection failed. Check the configured HTTPS endpoint.", result)
+        }
+    }
+
 }
