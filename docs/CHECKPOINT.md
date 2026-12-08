@@ -24,7 +24,7 @@
 - Backend and web public-status clients are implemented with strict CORS origin allowlisting; Platform CI run `48107239619` passed backend tests, web tests/build/configuration verification, Windows build, and DPAPI tests.
 - Phase 02 and Phase 03 source README/config files are extracted from the verified Library archive and committed; both remain NOT STARTED.
 - Web shell calls public status endpoint with HTTPS-only production URL validation, no credentials, no redirects, and exact-origin CORS allowlist.
-- Android Keystore AES-256-GCM adapter is committed; emulator instrumentation verification is running.
+- Android Keystore AES-256-GCM adapter is committed; emulator instrumentation run `48110716474` was started and remained in progress at the last check. Standard push CI compiles the instrumentation source; emulator execution is manual-dispatch only.
 - Repository architecture/privacy validator, security review, dependency inventory, file audit, remediation roadmap, and phase checkpoint are committed.
 - Original source ZIP was located in Library and integrity-verified: 59,197 bytes, outer ZIP PASS, 62/62 nested ZIPs PASS, exactly README plus phase_config.json in each nested archive. SHA-256: `a0146abc24d95a1c17fe52196ba20974ae8d9b8f99fdbd421922c12013009316`.
 
