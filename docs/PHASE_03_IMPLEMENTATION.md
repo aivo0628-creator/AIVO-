@@ -9,6 +9,7 @@
 - Added unit tests for provider linking rules, offline-profile constraints, authentication result invariants, conversation metadata, bounded search limits, and status states.
 - Added an Android conversation-history adapter that encrypts the complete per-account history payload with AES-256-GCM using Android Keystore-backed keys. Titles, message text, attachments, and timestamps remain inside ciphertext; preference keys use a truncated SHA-256 account digest.
 - Added Android instrumentation coverage for persistence, account isolation, search/export/delete behavior, and absence of plaintext chat content in the preferences payload.
+- Added an Android Compose local-chat journal UI wired to the encrypted store: users can compose messages, save a conversation, and restore the latest saved conversation. It clearly states that AI inference is not connected and does not fabricate assistant replies.
 
 ## Security and implementation boundary
 
@@ -18,8 +19,8 @@ The Android adapter is committed and CI-checked, but device/emulator execution i
 
 - Implement official Google Credential Manager, Apple, Email verification/reset, GitHub, and Microsoft authentication flows.
 - Implement backend OIDC token validation, account linking/unlinking, sign-out, and deletion.
-- Integrate the Android history adapter into the chat UI and verify it on a real device/emulator.
+- Verify the integrated Android chat journal and Keystore-backed persistence on a real device/emulator; add message editing, per-conversation history selection, and deletion controls.
 - Implement Windows/web encrypted conversation storage and multi-session chat UI, message status, search, deletion, and export.
 - Add integration tests for backend identity verification and account isolation.
 
-**Status: PARTIALLY COMPLETED — contracts, Android Keystore-backed encrypted persistence adapter, and automated tests; provider flows and UI integration remain.**
+**Status: PARTIALLY COMPLETED — contracts, Android Keystore-backed encrypted persistence adapter, initial local-chat UI integration, and automated tests; provider flows and device runtime verification remain.**
