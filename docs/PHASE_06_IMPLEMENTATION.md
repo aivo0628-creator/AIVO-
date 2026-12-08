@@ -7,7 +7,7 @@
 - The listener filters to WhatsApp, WhatsApp Business, Google Messages, Android Messaging, and Samsung Messaging packages.
 - Recent notification title/text and the original content PendingIntent are held in a bounded in-memory repository (maximum 30 entries). Notifications are not written to chat history, local preferences, or cloud services.
 - The user must tap Open notification to invoke the original notification content action. AIVO does not auto-open chats, auto-reply, or send messages.
-- Notification content is cleared from the in-memory repository when the listener disconnects or is destroyed.
+- Notification content is cleared from the in-memory repository when the listener disconnects or is destroyed. An Android instrumentation test checks the 30-entry retention bound and disconnect clearing.
 
 ## Security and privacy boundaries
 
