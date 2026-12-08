@@ -13,7 +13,7 @@
 - Added a Windows DPAPI-backed conversation-history store with per-account hashed aliases, encrypted serialized payloads, account isolation, bounded storage, validation, search, export, and deletion; Windows tests cover ciphertext-at-rest, account isolation, and summary consistency.
 - Integrated the Windows DPAPI store into the WPF shell with a local-chat journal for composing messages, encrypted saving, and restoring the latest conversation. It clearly discloses that AI inference is not connected.
 - Added a browser WebCrypto AES-256-GCM history adapter with non-extractable keys in IndexedDB, separate ciphertext records, hashed account keys, validation, bounded payloads, search/export/delete, and Node tests for encryption-at-rest, account isolation, and tamper detection.
-- Integrated the browser encrypted-history adapter into the multilingual web shell with a local-chat panel for composing messages, encrypted save, and restoring the latest saved conversation. The UI clearly discloses that AI inference is not connected.
+- Integrated the browser encrypted-history adapter into the multilingual web shell with a local-chat panel for composing messages, encrypted save, restoring the latest saved conversation, and confirmed deletion. The UI clearly discloses that AI inference is not connected.
 
 ## Security and implementation boundary
 
