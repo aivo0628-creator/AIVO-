@@ -1,5 +1,16 @@
 package com.aivo.app.chat
 
+import android.Manifest
+import android.content.Intent
+import android.content.pm.PackageManager
+import android.os.Bundle
+import android.speech.RecognitionListener
+import android.speech.RecognizerIntent
+import android.speech.SpeechRecognizer
+import androidx.activity.compose.rememberLauncherForActivityResult
+import androidx.activity.result.contract.ActivityResultContracts
+import androidx.compose.runtime.DisposableEffect
+import androidx.core.content.ContextCompat
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
@@ -56,7 +67,7 @@ fun EncryptedLocalChatCard(language: String) {
     var conversationId by remember { mutableStateOf(UUID.randomUUID().toString()) }
     var createdAt by remember { mutableStateOf(System.currentTimeMillis()) }
     var historyStatus by remember { mutableStateOf("Loading encrypted local history…") }
-    var showDeleteConfirmation by remember { mutableStateOf(false) }
+    var showDeleteConfirmation by remember { mutableStateOf(false) }\n    var isListening by remember { mutableStateOf(false) }\n    var micStatus by remember { mutableStateOf("MIC OFF") }\n    val speechRecognizer = remember { mutableStateOf<SpeechRecognizer?>(null) }
 
     val locale = when (language) {
         "ur" -> AivoLocale.URDU
@@ -65,8 +76,82 @@ fun EncryptedLocalChatCard(language: String) {
     }
     val labels = when (language) {
         "ur" -> listOf("مقامی محفوظ چیٹ", "یہ گفتگو اس ڈیوائس پر AES-GCM کے ذریعے محفوظ ہے۔ AI جواب سروس ابھی منسلک نہیں۔", "پیغام لکھیں", "پیغام شامل کریں", "نئی گفتگو", "محفوظ گفتگوئیں", "محفوظ چیٹ محفوظ کریں", "آخری محفوظ گفتگو کھولیں", "محفوظ گفتگو حذف کریں", "محفوظ گفتگو حذف کریں؟", "یہ عمل واپس نہیں ہو سکتا۔", "حذف کریں", "منسوخ")
-        "hi" -> listOf("एन्क्रिप्टेड स्थानीय चैट", "यह बातचीत इस डिवाइस पर AES-GCM से सुरक्षित है। AI उत्तर सेवा अभी जुड़ी नहीं है।", "संदेश लिखें", "संदेश जोड़ें", "नई बातचीत", "सहेजी गई बातचीत", "एन्क्रिप्टेड चैट सहेजें", "नवीनतम सहेजी गई बातचीत खोलें", "सहेजी गई बातचीत हटाएँ", "सहेजी गई बातचीत हटाएँ?", "यह कार्रवाई वापस नहीं की जा सकती।", "हटाएँ", "रद्द करें")
-        else -> listOf("Encrypted local chat", "This conversation is encrypted on this device with AES-GCM. The AI response service is not connected yet.", "Write a message", "Add message", "New conversation", "Saved conversations", "Save encrypted chat", "Load latest saved conversation", "Delete saved conversation", "Delete saved conversation?", "This action cannot be undone.", "Delete", "Cancel")
+        "hi" -> listOf("एन्क्रिप्टेड स्थानीय चैट", "यह बातचीत इस डिवाइस पर AES-GCM से सुरक्षित है। AI उत्तर सेवा अभी जुड़ी नहीं है।", "संदेश लिखें", "संदेश जोड़ें", "नई बातचीत", "सहेजी गई बातचीत", "एन्क्रिप्टेड चैट सहेजें", "नवीनतम सहेजी गई बातचीत खोलें", "सहेजी गई बातचीत हटाएँ", "सहेजी गई बातचीत हटाएँ?", "यह कार्रवाई वापस नहीं की जा सकती।", "हटाएँ", "रद्द करें", "माइक बंद — बोलने के लिए टैप करें", "सुन रहा है — रोकने के लिए टैप करें")
+        else -> listOf("Encrypted local chat", "This conversation is encrypted on this device with AES-GCM. The AI response service is not connected yet.", "Write a message", "Add message", "New conversation", "Saved conversations", "Save encrypted chat", "Load latest saved conversation", "Delete saved conversation", "Delete saved conversation?", "This action cannot be undone.", "Delete", "Cancel", "MIC OFF — tap to speak", "LISTENING — tap to stop")
+    }
+
+
+    fun stopAndReleaseSpeechRecognizer() {
+        isListening = false
+        speechRecognizer.value?.destroy()
+        speechRecognizer.value = null
+        micStatus = "MIC OFF"
+    }
+
+    fun startSpeechRecognition() {
+        if (!SpeechRecognizer.isRecognitionAvailable(context)) {
+            micStatus = "MIC OFF — speech recognition unavailable"
+            return
+        }
+        try {
+            val recognizer = SpeechRecognizer.createSpeechRecognizer(context)
+            speechRecognizer.value = recognizer
+            recognizer.setRecognitionListener(object : RecognitionListener {
+                override fun onReadyForSpeech(params: Bundle?) {
+                    isListening = true
+                    micStatus = "LISTENING"
+                }
+                override fun onBeginningOfSpeech() {
+                    isListening = true
+                    micStatus = "LISTENING"
+                }
+                override fun onRmsChanged(rmsdB: Float) = Unit
+                override fun onBufferReceived(buffer: ByteArray?) = Unit
+                override fun onEndOfSpeech() {
+                    isListening = false
+                    micStatus = "MIC OFF — processing speech"
+                }
+                override fun onError(error: Int) {
+                    stopAndReleaseSpeechRecognizer()
+                    micStatus = "MIC OFF — speech input stopped ($error)"
+                }
+                override fun onResults(results: Bundle?) {
+                    val spokenText = results?.getStringArrayList(SpeechRecognizer.RESULTS_RECOGNITION)?.firstOrNull()
+                    if (!spokenText.isNullOrBlank()) {
+                        draft = listOf(draft.trim(), spokenText.trim()).filter { it.isNotEmpty() }.joinToString(" ")
+                    }
+                    stopAndReleaseSpeechRecognizer()
+                }
+                override fun onPartialResults(partialResults: Bundle?) = Unit
+                override fun onEvent(eventType: Int, params: Bundle?) = Unit
+            })
+            val intent = Intent(RecognizerIntent.ACTION_RECOGNIZE_SPEECH).apply {
+                putExtra(RecognizerIntent.EXTRA_LANGUAGE_MODEL, RecognizerIntent.LANGUAGE_MODEL_FREE_FORM)
+                putExtra(RecognizerIntent.EXTRA_LANGUAGE, when (language) {
+                    "ur" -> "ur-PK"
+                    "hi" -> "hi-IN"
+                    else -> "en-US"
+                })
+                putExtra(RecognizerIntent.EXTRA_PARTIAL_RESULTS, false)
+            }
+            isListening = true
+            micStatus = "LISTENING"
+            recognizer.startListening(intent)
+        } catch (error: Exception) {
+            stopAndReleaseSpeechRecognizer()
+            micStatus = "MIC OFF — " + (error.message ?: "speech input unavailable")
+        }
+    }
+
+    val microphonePermissionLauncher = rememberLauncherForActivityResult(
+        ActivityResultContracts.RequestPermission()
+    ) { granted ->
+        if (granted) startSpeechRecognition()
+        else micStatus = "MIC OFF — microphone permission denied"
+    }
+
+    DisposableEffect(Unit) {
+        onDispose { speechRecognizer.value?.destroy(); speechRecognizer.value = null }
     }
 
     LaunchedEffect(store) {
