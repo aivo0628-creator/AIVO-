@@ -16,7 +16,7 @@
 - No always-on “Hey AIVO” wake-word detection is implemented.
 - No text-to-speech voice output is implemented in this checkpoint.
 - No lock-screen notification control showing MIC OFF/LISTENING is implemented yet. The activity stops capture on ON_STOP; lock-screen notification UX remains outstanding.
-- The app has not been verified on a physical Android device with microphone permission and Urdu/Hindi/English recognition. CI compilation is not proof of microphone runtime behavior.
+- Android debug build, JVM tests, and instrumentation-test source compilation passed in GitHub Actions run 48144231529. Emulator/device instrumentation execution was skipped. The app has not been verified on a physical Android device with microphone permission and Urdu/Hindi/English recognition; CI compilation is not proof of microphone runtime behavior.
 
 ## Remaining work
 
