@@ -124,10 +124,12 @@ fun NotificationAccessCard(language: String) {
                             }
                         }
                     }
-                    OutlinedButton(onClick = { speechOutput.stop() }) {
-                        Text("Stop announcement")
-                    }
-                    Text(announcementStatus, style = MaterialTheme.typography.bodySmall)
+                }
+                OutlinedButton(onClick = { speechOutput.stop() }) {
+                    Text("Stop announcement")
+                }
+                Text(announcementStatus, style = MaterialTheme.typography.bodySmall)
+                if (entries.isNotEmpty()) {
                     OutlinedButton(onClick = { speechOutput.stop(); AivoNotificationRepository.clearAll() }) {
                         Text("Clear notification center")
                     }
