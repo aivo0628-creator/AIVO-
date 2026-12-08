@@ -53,9 +53,9 @@ fun EncryptedLocalChatCard(language: String) {
         else -> AivoLocale.ENGLISH
     }
     val labels = when (language) {
-        "ur" -> listOf("مقامی محفوظ چیٹ", "یہ گفتگو اس ڈیوائس پر AES-GCM کے ذریعے محفوظ ہے۔ AI جواب سروس ابھی منسلک نہیں۔", "پیغام لکھیں", "محفوظ کریں", "نئی گفتگو", "محفوظ گفتگوئیں")
-        "hi" -> listOf("एन्क्रिप्टेड स्थानीय चैट", "यह बातचीत इस डिवाइस पर AES-GCM से सुरक्षित है। AI उत्तर सेवा अभी जुड़ी नहीं है।", "संदेश लिखें", "सहेजें", "नई बातचीत", "सहेजी गई बातचीत")
-        else -> listOf("Encrypted local chat", "This conversation is encrypted on this device with AES-GCM. The AI response service is not connected yet.", "Write a message", "Save", "New conversation", "Saved conversations")
+        "ur" -> listOf("مقامی محفوظ چیٹ", "یہ گفتگو اس ڈیوائس پر AES-GCM کے ذریعے محفوظ ہے۔ AI جواب سروس ابھی منسلک نہیں۔", "پیغام لکھیں", "پیغام شامل کریں", "نئی گفتگو", "محفوظ گفتگوئیں", "محفوظ چیٹ محفوظ کریں", "آخری محفوظ گفتگو کھولیں")
+        "hi" -> listOf("एन्क्रिप्टेड स्थानीय चैट", "यह बातचीत इस डिवाइस पर AES-GCM से सुरक्षित है। AI उत्तर सेवा अभी जुड़ी नहीं है।", "संदेश लिखें", "संदेश जोड़ें", "नई बातचीत", "सहेजी गई बातचीत", "एन्क्रिप्टेड चैट सहेजें", "नवीनतम सहेजी गई बातचीत खोलें")
+        else -> listOf("Encrypted local chat", "This conversation is encrypted on this device with AES-GCM. The AI response service is not connected yet.", "Write a message", "Add message", "New conversation", "Saved conversations", "Save encrypted chat", "Load latest saved conversation")
     }
 
     LaunchedEffect(store) {
@@ -144,7 +144,7 @@ fun EncryptedLocalChatCard(language: String) {
                     }
                 },
                 enabled = messages.isNotEmpty()
-            ) { Text("Save encrypted history") }
+            ) { Text(labels[6]) }
             Text(labels[5], style = MaterialTheme.typography.titleSmall)
             OutlinedButton(onClick = {
                 scope.launch {
@@ -167,7 +167,7 @@ fun EncryptedLocalChatCard(language: String) {
                         "Could not load encrypted history: ${error.message ?: "unknown error"}"
                     }
                 }
-            }) { Text("Load latest saved conversation") }
+            }) { Text(labels[7]) }
             Text(historyStatus, style = MaterialTheme.typography.bodySmall)
         }
     }
