@@ -1,7 +1,7 @@
 package com.aivo.app
 
 import com.aivo.shared.security.ApiEndpointPolicy
-import org.json.JSONObject
+import com.google.gson.JsonParser
 import java.net.HttpURLConnection
 
 /**
@@ -43,10 +43,14 @@ internal object AivoStatusClient {
                     return "Backend returned an unexpected response type."
                 }
                 val payload = AivoHttpResponseReader.readBounded(connection.inputStream, MAX_RESPONSE_BYTES)
-                val json = JSONObject(payload)
-                val capabilities = json.optJSONObject("capabilities")
-                val assistant = capabilities?.optString("assistantRuntime", "unknown") ?: "unknown"
-                val authentication = capabilities?.optString("authentication", "unknown") ?: "unknown"
+                val json = JsonParser.parseString(payload).asJsonObject
+                if (json.get("product")?.asString != "AIVO") {
+                    return "Backend returned an invalid AIVO status payload."
+                }
+                val capabilities = json.getAsJsonObject("capabilities")
+                    ?: return "Backend returned an invalid AIVO status payload."
+                val assistant = capabilities.get("assistantRuntime")?.asString ?: "unknown"
+                val authentication = capabilities.get("authentication")?.asString ?: "unknown"
                 "Backend connected. Assistant: $assistant. Authentication: $authentication."
             }
         } catch (_: Exception) {
