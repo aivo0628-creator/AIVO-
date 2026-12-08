@@ -1,9 +1,107 @@
+using AIVO.Desktop.Chat;
+
 namespace AIVO.Desktop;
 
 public partial class MainWindow : System.Windows.Window
 {
+    private const string LocalAccountId = "windows-local-offline-profile";
+    private readonly DpapiConversationHistoryStore _historyStore = new();
+    private List<DesktopChatMessage> _messages = [];
+    private string _conversationId = Guid.NewGuid().ToString("N");
+    private long _createdAtEpochMillis = DateTimeOffset.UtcNow.ToUnixTimeMilliseconds();
+
     public MainWindow()
     {
         InitializeComponent();
+    }
+
+    private void AddMessage_Click(object sender, System.Windows.RoutedEventArgs e)
+    {
+        var content = MessageInput.Text.Trim();
+        if (content.Length == 0) return;
+
+        _messages.Add(new DesktopChatMessage(
+            Guid.NewGuid().ToString("N"),
+            "USER",
+            content,
+            DateTimeOffset.UtcNow.ToUnixTimeMilliseconds(),
+            "en"));
+        MessageInput.Clear();
+        RenderMessages();
+        StatusText.Text = "Message added. No AI response service is connected.";
+    }
+
+    private void NewConversation_Click(object sender, System.Windows.RoutedEventArgs e)
+    {
+        _conversationId = Guid.NewGuid().ToString("N");
+        _createdAtEpochMillis = DateTimeOffset.UtcNow.ToUnixTimeMilliseconds();
+        _messages = [];
+        RenderMessages();
+        StatusText.Text = "New local conversation ready.";
+    }
+
+    private async void SaveConversation_Click(object sender, System.Windows.RoutedEventArgs e)
+    {
+        if (_messages.Count == 0)
+        {
+            StatusText.Text = "Add a message before saving.";
+            return;
+        }
+
+        var snapshot = _messages.ToArray();
+        var now = DateTimeOffset.UtcNow.ToUnixTimeMilliseconds();
+        var title = snapshot.FirstOrDefault(message => message.Role == "USER")?.Content;
+        var summary = new DesktopConversationSummary(
+            _conversationId,
+            string.IsNullOrWhiteSpace(title) ? "AIVO conversation" : title[..Math.Min(60, title.Length)],
+            _createdAtEpochMillis,
+            now,
+            DesktopConversationStatus.Active,
+            snapshot.Length);
+
+        try
+        {
+            StatusText.Text = "Saving encrypted conversation…";
+            await Task.Run(() => _historyStore.Save(LocalAccountId, summary, snapshot));
+            StatusText.Text = "Conversation encrypted and saved for this Windows user.";
+        }
+        catch (Exception error)
+        {
+            StatusText.Text = "Could not save encrypted history: " + error.Message;
+        }
+    }
+
+    private async void LoadLatest_Click(object sender, System.Windows.RoutedEventArgs e)
+    {
+        try
+        {
+            StatusText.Text = "Loading encrypted conversation…";
+            var latest = await Task.Run(() => _historyStore.List(LocalAccountId, 20).FirstOrDefault());
+            if (latest is null)
+            {
+                StatusText.Text = "No saved conversations yet.";
+                return;
+            }
+
+            var restored = await Task.Run(() => _historyStore.Find(LocalAccountId, latest.Id).ToArray());
+            _conversationId = latest.Id;
+            _createdAtEpochMillis = latest.CreatedAtEpochMillis;
+            _messages = restored.ToList();
+            RenderMessages();
+            StatusText.Text = "Loaded: " + latest.Title;
+        }
+        catch (Exception error)
+        {
+            StatusText.Text = "Could not load encrypted history: " + error.Message;
+        }
+    }
+
+    private void RenderMessages()
+    {
+        MessagesList.ItemsSource = null;
+        MessagesList.ItemsSource = _messages
+            .TakeLast(50)
+            .Select(message => (message.Role == "USER" ? "You: " : "AIVO: ") + message.Content)
+            .ToArray();
     }
 }
