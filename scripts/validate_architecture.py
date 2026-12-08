@@ -60,10 +60,30 @@ if activity.exists():
         ERRORS.append("Android app must visibly display the shared microphone OFF-by-default state.")
 
 manifest = ROOT / "app/src/main/AndroidManifest.xml"
+voice_doc = ROOT / "docs/PHASE_04_IMPLEMENTATION.md"
+voice_ui = ROOT / "app/src/main/java/com/aivo/app/chat/EncryptedLocalChatCard.kt"
 if manifest.exists():
     manifest_text = manifest.read_text(encoding="utf-8")
     if "android.permission.RECORD_AUDIO" in manifest_text:
-        ERRORS.append("The foundation build must not request microphone permission before voice-phase implementation.")
+        if not voice_doc.is_file() or not voice_ui.is_file():
+            ERRORS.append("Microphone permission is allowed only when the explicit voice-phase implementation and documentation exist.")
+        else:
+            voice_text = voice_ui.read_text(encoding="utf-8")
+            required_voice_guards = [
+                "rememberLauncherForActivityResult",
+                "microphonePermissionLauncher.launch(Manifest.permission.RECORD_AUDIO)",
+                "SpeechRecognizer.createSpeechRecognizer",
+                "Lifecycle.Event.ON_STOP",
+                'mutableStateOf("MIC OFF")',
+                "isProcessingSpeech",
+            ]
+            for guard in required_voice_guards:
+                if guard not in voice_text:
+                    ERRORS.append(f"Explicit voice implementation is missing privacy guard: {guard}")
+            if "FOREGROUND_SERVICE_MICROPHONE" in manifest_text or 'foregroundServiceType="microphone"' in manifest_text:
+                ERRORS.append("A background microphone foreground service is not allowed in the explicit tap-to-speak phase.")
+    elif voice_doc.is_file() and voice_ui.is_file():
+        ERRORS.append("Phase 04 voice controls exist but RECORD_AUDIO permission is missing from the manifest.")
 
 web_script = ROOT / "web/src/app.js"
 if web_script.exists():
@@ -103,4 +123,4 @@ if ERRORS:
     sys.exit(1)
 
 print("AIVO architecture validation PASSED.")
-print("Verified: platform boundaries, Gradle wrapper, shared module, microphone OFF default, no premature audio permission, and basic secret-material scan.")
+print("Verified: platform boundaries, Gradle wrapper, shared module, microphone OFF default, explicit permission-gated tap-to-speak, stop-on-background lifecycle guard, and basic secret-material scan.")
