@@ -37,7 +37,11 @@
 - Independent Android/Kotlin/Jetpack Compose scaffold with Java/Kotlin JVM target 17 alignment.
 - Shared Kotlin/JVM contracts for microphone consent (OFF by default), chat/locales/Urdu RTL, HTTPS endpoint validation, and platform secure-storage port.
 - Android public status API client and Android Keystore AES-256-GCM storage adapter.
-- Windows current-user DPAPI storage adapter with runtime round-trip tests.\n- Android encrypted chat-history adapter using Android Keystore AES-256-GCM, with a multilingual local chat journal UI.\n- Windows DPAPI encrypted conversation-history store and WPF local-chat journal UI.\n- Browser WebCrypto AES-256-GCM encrypted-history adapter with non-extractable IndexedDB keys and multilingual local-chat UI.\n- Local chat UIs expose truthful unavailable AI states and do not fabricate assistant replies; save/load/delete operations use encrypted local storage.
+- Windows current-user DPAPI storage adapter with runtime round-trip tests.
+- Android encrypted chat-history adapter using Android Keystore AES-256-GCM, with a multilingual local chat journal UI.
+- Windows DPAPI encrypted conversation-history store and WPF local-chat journal UI.
+- Browser WebCrypto AES-256-GCM encrypted-history adapter with non-extractable IndexedDB keys and multilingual local-chat UI.
+- Local chat UIs expose truthful unavailable AI states and do not fabricate assistant replies; save/load/delete operations use encrypted local storage.
 - Backend server-side AI provider adapter contract and protected service-status route.
 - Web public-status client with HTTPS-only production endpoint validation and strict backend CORS allowlist.
 - Node.js backend health/status endpoints and protected service-status endpoint using a server-side bearer token with constant-time comparison.
@@ -62,7 +66,9 @@
 
 ## Phase status
 - Phase 01: PARTIALLY COMPLETED. Android and web public status clients, secure-storage adapters, backend service boundary, CORS/security controls, and Windows DPAPI tests are implemented. Remaining criteria include successful HTTPS integration against a deployed backend, Android Keystore emulator verification, full acceptance-criteria reconciliation, and any required deployment-level checks.
-- Phase 02: PARTIALLY COMPLETED. Multilingual onboarding, persona/theme preferences, microphone privacy copy, branding, and platform foundations are present; realistic character artwork/lip-sync and full acceptance remain.\n- Phase 03: PARTIALLY COMPLETED. Shared account/chat contracts; Android Keystore, Windows DPAPI, and browser WebCrypto encrypted-history stores; Android, WPF, and web local-chat journal UIs; save/load/delete; CI evidence. OAuth/OIDC, AI inference, authenticated multi-session chat, cloud sync, richer history controls, and Android device runtime verification remain.\n- Phases 04–62: NOT STARTED in this repository. Their authoritative README/config files are unavailable here, so no implementation claims are made for them.
+- Phase 02: PARTIALLY COMPLETED. Multilingual onboarding, persona/theme preferences, microphone privacy copy, branding, and platform foundations are present; realistic character artwork/lip-sync and full acceptance remain.
+- Phase 03: PARTIALLY COMPLETED. Shared account/chat contracts; Android Keystore, Windows DPAPI, and browser WebCrypto encrypted-history stores; Android, WPF, and web local-chat journal UIs; save/load/delete; CI evidence. OAuth/OIDC, AI inference, authenticated multi-session chat, cloud sync, richer history controls, and Android device runtime verification remain.
+- Phases 04–62: NOT STARTED in this repository. Their authoritative README/config files are unavailable here, so no implementation claims are made for them.
 
 ## Blockers
 1. Original ZIP is available in the user's Library and integrity-verified, but its binary has not yet been committed to GitHub.
