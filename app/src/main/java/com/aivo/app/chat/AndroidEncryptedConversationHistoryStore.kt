@@ -144,6 +144,7 @@ class AndroidEncryptedConversationHistoryStore(
 
     private companion object {
         const val MAX_CONVERSATIONS_PER_ACCOUNT = 500
-        const val MAX_MESSAGES_PER_CONVERSATION = 10_000\n        const val MAX_ACCOUNT_PAYLOAD_BYTES = 10 * 1024 * 1024
+        const val MAX_MESSAGES_PER_CONVERSATION = 10_000
+        const val MAX_ACCOUNT_PAYLOAD_BYTES = 10 * 1024 * 1024
     }
 }
