@@ -7,7 +7,8 @@
 - Users can mark an entry as read, open the original notification with an explicit tap, or clear the in-memory notification center.
 - The repository retains at most 30 recent entries and clears all entries when notification access disconnects or the service is destroyed.
 - An Android instrumentation test covers the 30-entry retention limit, mark-as-read, clear, and disconnect clearing.
-- Each notification has an explicit Announce button using the device TextToSpeech engine in the selected Urdu/Hindi/English locale. There is no automatic spoken announcement; users can stop playback, and playback stops when the app leaves the foreground.\n- Notification content remains in memory only; no cloud upload or persistent history is enabled.
+- Each notification has an explicit Announce button using the device TextToSpeech engine in the selected Urdu/Hindi/English locale. There is no automatic spoken announcement; users can stop playback, and playback stops when the app leaves the foreground.
+- Notification content remains in memory only; no cloud upload or persistent history is enabled.
 
 ## Remaining work
 
