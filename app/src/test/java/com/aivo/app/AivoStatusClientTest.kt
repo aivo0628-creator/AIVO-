@@ -3,7 +3,9 @@ package com.aivo.app
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertFalse
 import org.junit.Assert.assertTrue
+import org.junit.Assert.assertThrows
 import org.junit.Test
+import java.io.ByteArrayInputStream
 import java.net.InetAddress
 import java.net.ServerSocket
 import java.util.concurrent.atomic.AtomicReference
@@ -103,25 +105,20 @@ class AivoStatusClientTest {
 
     @Test
     fun rejectsOversizedBackendStatusPayloads() {
-        ServerSocket(0, 1, InetAddress.getByName("127.0.0.1")).use { server ->
-            val body = "x".repeat(65 * 1024)
-            val worker = thread(start = true, isDaemon = true) {
-                server.accept().use { socket ->
-                    val reader = socket.getInputStream().bufferedReader()
-                    while (reader.readLine()?.isNotEmpty() == true) { }
-                    val response = "HTTP/1.1 200 OK\r\nContent-Type: application/json\r\nContent-Length: ${body.length}\r\nConnection: close\r\n\r\n$body"
-                    socket.getOutputStream().write(response.toByteArray())
-                }
-            }
-
-            val result = AivoStatusClient.fetch(
-                "http://127.0.0.1:${server.localPort}",
-                allowLoopbackHttpForDevelopment = true
-            )
-            worker.join(3_000)
-            assertFalse(worker.isAlive)
-            assertEquals("Backend connection failed. Check the configured HTTPS endpoint.", result)
+        val oversized = ByteArrayInputStream(ByteArray(65 * 1024))
+        assertThrows(AivoResponseTooLargeException::class.java) {
+            AivoHttpResponseReader.readBounded(oversized, 64 * 1024)
         }
     }
 
+    @Test
+    fun acceptsResponseExactlyAtConfiguredSizeLimit() {
+        val expected = "a".repeat(64 * 1024)
+        val actual = AivoHttpResponseReader.readBounded(
+            ByteArrayInputStream(expected.toByteArray()),
+            64 * 1024
+        )
+        assertEquals(expected, actual)
+    }
+}
 }
