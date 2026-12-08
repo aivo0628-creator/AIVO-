@@ -38,8 +38,9 @@ public sealed class DpapiConversationHistoryStoreTests
             var storedFiles = Directory.GetFiles(directory, "*.dpapi");
             Assert.Single(storedFiles);
             var ciphertext = File.ReadAllBytes(storedFiles[0]);
-            Assert.DoesNotContain(Encoding.UTF8.GetBytes(privateText), ciphertext);
-            Assert.DoesNotContain(Encoding.UTF8.GetBytes(summary.Title), ciphertext);
+            var ciphertextText = Encoding.UTF8.GetString(ciphertext);
+            Assert.False(ciphertextText.Contains(privateText, StringComparison.Ordinal));
+            Assert.False(ciphertextText.Contains(summary.Title, StringComparison.Ordinal));
         }
         finally
         {
