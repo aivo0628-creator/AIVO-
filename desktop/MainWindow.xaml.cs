@@ -96,6 +96,31 @@ public partial class MainWindow : System.Windows.Window
         }
     }
 
+
+    private async void DeleteConversation_Click(object sender, System.Windows.RoutedEventArgs e)
+    {
+        var confirmation = System.Windows.MessageBox.Show(
+            "Delete the current saved conversation? This cannot be undone.",
+            "AIVO — Delete conversation",
+            System.Windows.MessageBoxButton.YesNo,
+            System.Windows.MessageBoxImage.Warning);
+        if (confirmation != System.Windows.MessageBoxResult.Yes) return;
+
+        try
+        {
+            await Task.Run(() => _historyStore.Delete(LocalAccountId, _conversationId));
+            _conversationId = Guid.NewGuid().ToString("N");
+            _createdAtEpochMillis = DateTimeOffset.UtcNow.ToUnixTimeMilliseconds();
+            _messages = [];
+            RenderMessages();
+            StatusText.Text = "Saved conversation deleted.";
+        }
+        catch (Exception error)
+        {
+            StatusText.Text = "Could not delete encrypted history: " + error.Message;
+        }
+    }
+
     private void RenderMessages()
     {
         MessagesList.ItemsSource = null;
