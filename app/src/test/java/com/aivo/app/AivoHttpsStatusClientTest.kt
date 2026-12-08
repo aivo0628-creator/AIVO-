@@ -64,8 +64,10 @@ class AivoHttpsStatusClientTest {
         server.soTimeout = 5_000
 
         val capturedRequest = AtomicReference<List<String>>(emptyList())
+        val workerError = AtomicReference<String?>(null)
         val worker = thread(start = true, isDaemon = true) {
-            server.accept().use { socket ->
+            try {
+                server.accept().use { socket ->
                 val reader = BufferedReader(InputStreamReader(socket.inputStream, Charsets.UTF_8))
                 val lines = mutableListOf<String>()
                 while (true) {
@@ -80,7 +82,10 @@ class AivoHttpsStatusClientTest {
                 val headers = "HTTP/1.1 200 OK\r\nContent-Type: application/json\r\nContent-Length: ${bodyBytes.size}\r\nConnection: close\r\n\r\n"
                 socket.outputStream.write(headers.toByteArray(Charsets.US_ASCII))
                 socket.outputStream.write(bodyBytes)
-                socket.outputStream.flush()
+                    socket.outputStream.flush()
+                }
+            } catch (error: Throwable) {
+                workerError.set("${error.javaClass.simpleName}: ${error.message}")
             }
         }
 
@@ -93,6 +98,7 @@ class AivoHttpsStatusClientTest {
                 allowLoopbackHttpForDevelopment = false
             )
             worker.join(5_000)
+            println("AIVO_HTTPS_TEST result=$result workerError=${workerError.get()} request=${capturedRequest.get()}")
 
             assertFalse(worker.isAlive)
             assertEquals(
