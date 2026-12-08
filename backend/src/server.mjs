@@ -29,7 +29,7 @@ export function createServer({
       || request.url === "/api/health"
       || request.url === "/api/v1/status";
 
-    if (origin && allowedOrigins.has(origin) && isPublicApiRoute) {
+    if (request.method !== "OPTIONS" && origin && allowedOrigins.has(origin) && isPublicApiRoute) {
       response.setHeader("access-control-allow-origin", origin);
       response.setHeader("vary", "Origin");
     }
