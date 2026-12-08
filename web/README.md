@@ -30,4 +30,4 @@ Configure the build environment with `AIVO_API_BASE_URL=https://your-api.example
 - The adapter validates message metadata, account isolation, duplicate IDs, payload bounds, search, export, and deletion.
 - Node tests exercise encryption-at-rest, account isolation, authentication-tag tampering, and validation.
 
-This is an origin/browser-profile local storage foundation, not cloud sync or a defense against same-origin script compromise (for example, XSS). A web chat UI, cross-device sync, and user authentication remain outstanding.
+The browser test suite and production build passed in CI run 48141123733. This is an origin/browser-profile local storage foundation, not cloud sync or a defense against same-origin script compromise (for example, XSS). A web chat UI, cross-device sync, and user authentication remain outstanding.
