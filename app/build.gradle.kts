@@ -1,12 +1,15 @@
-val aivoApiBaseUrl = providers.gradleProperty("AIVO_API_BASE_URL")
-    .orElse(providers.environmentVariable("AIVO_API_BASE_URL"))
-    .getOrElse("")
-
 plugins {
     id("com.android.application")
     id("org.jetbrains.kotlin.android")
     id("org.jetbrains.kotlin.plugin.compose")
 }
+
+val aivoApiBaseUrl = providers.gradleProperty("AIVO_API_BASE_URL")
+    .orElse(providers.environmentVariable("AIVO_API_BASE_URL"))
+    .getOrElse("")
+val escapedAivoApiBaseUrl = aivoApiBaseUrl
+    .replace("\\", "\\\\")
+    .replace("\"", "\\\"")
 
 android {
     namespace = "com.aivo.app"
@@ -19,6 +22,7 @@ android {
         versionCode = 1
         versionName = "0.1.0"
         testInstrumentationRunner = "androidx.test.runner.AndroidJUnitRunner"
+        buildConfigField("String", "AIVO_API_BASE_URL", "\"$escapedAivoApiBaseUrl\"")
     }
 
     compileOptions {
@@ -33,10 +37,6 @@ android {
     buildFeatures {
         compose = true
         buildConfig = true
-    }
-
-    defaultConfig {
-        buildConfigField("String", "AIVO_API_BASE_URL", "\"${aivoApiBaseUrl.replace("\\\\", "\\\\\\\\").replace("\"", "\\\\"")}\"")
     }
 }
 
