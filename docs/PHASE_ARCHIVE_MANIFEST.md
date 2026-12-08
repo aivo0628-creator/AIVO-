@@ -79,7 +79,8 @@ The original archive was located in the Library and materialized for this audit.
 - Phase 01: README and config present.
 - Phase 02: README and config extracted and committed under `specifications/phases/Phase_02/`.
 - Phase 03: README and config extracted and committed under `specifications/phases/Phase_03/`.
-- Phase 21–62: source remains in the verified nested ZIP packages and has not yet been extracted into the repository.
+- Phase 21–60: authoritative README/config pairs extracted and committed under `specifications/phases/Phase_XX/` (40 phase packages, 80 source files).
+- Phase 61–62: source remains in the verified nested ZIP packages and has not yet been extracted into the repository.
 - The original outer ZIP and nested ZIP binaries remain in the user's Library; they are not yet committed as binary files in this repository.
 
 
