@@ -22,6 +22,8 @@
 - Android CI run `47881081477` passed with the microphone OFF UI integration and uploaded artifact `16086439783`.
 - Shared chat contracts define message roles, English/Urdu/Hindi locales, Urdu RTL metadata, attachment validation, message validation, and non-empty conversation requests.
 - `ApiEndpointPolicy` requires HTTPS for remote service endpoints and allows HTTP only for explicitly enabled loopback development; credentials, query strings, fragments, and unsupported schemes are rejected.
+- Added platform-neutral `SecureStorage` interface and validated secret aliases, with JVM tests; this defines the Android Keystore/Windows Credential Manager adapter boundary without pretending those adapters are implemented.
+- Added server-side AI-provider adapter contract that requires server-side credentials and rejects missing credentials or invalid requests; no provider is marked configured.
 - API endpoint policy JVM tests passed in Android CI run `47879859780`.
 - Android CI run `47879066541` succeeded using the committed Gradle wrapper; debug APK artifact ID `16087450038` was uploaded.
 - Repository CI run `47879380920` passed phase-manifest and architecture/privacy boundary validators.
