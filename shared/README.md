@@ -19,7 +19,7 @@ JVM unit tests cover microphone-consent transitions, API endpoint security polic
 
 ## Secure storage port
 
-`SecureStorage` is a platform adapter contract. Aliases are validated by `SecretAlias`; implementations must use OS-backed vaults such as Android Keystore-backed encryption or Windows Credential Manager/DPAPI. The shared module intentionally contains no plaintext storage implementation and does not store provider credentials.
+`SecureStorage` is a platform adapter contract. Aliases are validated by `SecretAlias`; implementations must use OS-backed vaults such as Android Keystore-backed encryption or Windows Credential Manager/DPAPI. Android Keystore and Windows DPAPI adapters are now in their respective platform projects. The shared module intentionally contains no plaintext storage implementation and does not store provider credentials.
 
 ## API and AI service separation
 
