@@ -128,7 +128,7 @@ fun NotificationAccessCard(language: String) {
                         Text("Stop announcement")
                     }
                     Text(announcementStatus, style = MaterialTheme.typography.bodySmall)
-                    OutlinedButton(onClick = { AivoNotificationRepository.clearAll() }) {
+                    OutlinedButton(onClick = { speechOutput.stop(); AivoNotificationRepository.clearAll() }) {
                         Text("Clear notification center")
                     }
                 }
