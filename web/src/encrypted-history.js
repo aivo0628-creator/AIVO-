@@ -129,9 +129,13 @@ export class WebEncryptedConversationHistoryStore {
         key,
         stored.ciphertext
       );
-      const history = JSON.parse(decoder.decode(plaintext));
-      if (!history || !Array.isArray(history.conversations)) throw new TypeError("Invalid encrypted history structure.");
-      return history;
+      try {
+        const history = JSON.parse(decoder.decode(plaintext));
+        if (!history || !Array.isArray(history.conversations)) throw new TypeError("Invalid encrypted history structure.");
+        return history;
+      } finally {
+        new Uint8Array(plaintext).fill(0);
+      }
     } catch (error) {
       throw new Error("Encrypted conversation history could not be authenticated or decoded.", { cause: error });
     }
