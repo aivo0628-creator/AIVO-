@@ -87,7 +87,7 @@ fun NotificationAccessCard() {
                                     OutlinedButton(onClick = {
                                         try {
                                             entry.contentIntent.send()
-                                        } catch (_: android.app.PendingIntent.CanceledException) {
+                                        } catch (_: Exception) {
                                             // The source app removed or invalidated this notification action.
                                         }
                                     }) {
