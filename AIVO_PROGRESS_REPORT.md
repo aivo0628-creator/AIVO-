@@ -129,3 +129,13 @@
 - Android Keystore AES-256-GCM storage adapter and all main-source code compiled; JVM tests passed and debug APK was uploaded.
 - Artifact ID `16190420586`, size `9,063,014` bytes, GitHub artifact archive digest `sha256:2471142f0c29a11cf2efb3f8307e2f9a2d261ddf8caf263d1d5ddb82c15f0b67`.
 - Android instrumentation test source is present. The emulator test is manual-dispatch only; standard CI now also compiles the instrumentation-test Kotlin source, with that latest run still being verified.
+
+
+## Controlled HTTPS integration verification — 2026-12-08
+
+- Android CI run `48110178712`: SUCCESS.
+- CI generated an ephemeral localhost TLS certificate and dedicated truststore, then ran the Android status client against a real TLS socket.
+- Test verified HTTPS request to `GET /api/v1/status`, successful AIVO JSON capability parsing, and absence of any Authorization header.
+- Android client now parses JSON with Gson (not the Android platform `org.json` stub), validates `product=AIVO`, requires JSON content type, disables redirects, uses 5-second timeouts, and caps the response at 64 KiB.
+- Android debug APK artifact ID `16190587542`, size `9,169,368` bytes, GitHub artifact archive digest `sha256:2e0bf61b815f2e523382c9ad130113ca666e0400e9e375db300f9e62f455e14b`.
+- Android instrumentation test source compilation passed in the same run; emulator execution remains manual-dispatch only.
