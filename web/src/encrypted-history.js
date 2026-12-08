@@ -116,7 +116,8 @@ export class WebEncryptedConversationHistoryStore {
     const stored = await this.vault.getRecord(recordKey);
     if (!stored) return { conversations: [] };
     try {
-      const key = await this.vault.getKey(recordKey);\n      if (!key) throw new Error("Encrypted-history key is missing.");
+      const key = await this.vault.getKey(recordKey);
+      if (!key) throw new Error("Encrypted-history key is missing.");
       const plaintext = await this.crypto.subtle.decrypt(
         { name: "AES-GCM", iv: stored.iv },
         key,
