@@ -21,8 +21,8 @@
 ## Remaining work
 
 - Add approved, platform-supported message draft/share workflows that never auto-send.
-- Add user-visible notification announcement controls and integrate TTS only after the voice/TTS phase is complete.
+- The notification center now has a manual Announce action using device TTS; automatic announcements remain OFF by default.
 - Add tests for listener access grant/revoke, supported-package filtering, notification removal, and PendingIntent cancellation.
 - Verify on physical Android devices and supported messaging-app versions.
 
-**Status: PARTIALLY COMPLETED.** User-granted notification access and in-memory supported-notification display/open are implemented; drafts, announcements, send confirmation flow, and device verification remain.
+**Status: PARTIALLY COMPLETED.** User-granted notification access and in-memory supported-notification display/open are implemented; official message drafts/share workflows, user-controlled send confirmation inside WhatsApp, and device verification remain.
