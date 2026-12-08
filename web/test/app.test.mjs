@@ -71,3 +71,15 @@ test("onboarding preferences fail closed when storage is unavailable", () => {
   assert.deepEqual(readAivoPreferences(null), { persona: "male", theme: "dark" });
   assert.equal(writeAivoPreferences({ persona: "female", theme: "light" }, null), false);
 });
+
+
+test("web shell exposes a truthful encrypted local chat without fake AI replies", async () => {
+  const html = await readFile(new URL("../index.html", import.meta.url), "utf8");
+  const script = await readFile(new URL("../src/app.js", import.meta.url), "utf8");
+  for (const id of ["chat-messages", "chat-input", "chat-add", "chat-save", "chat-load", "chat-new"]) {
+    assert.match(html, new RegExp('id="' + id + '"'));
+  }
+  assert.match(script, /WebEncryptedConversationHistoryStore/);
+  assert.match(script, /No AI response service is connected/);
+  assert.match(script, /localChatProfileIsPersistent/);
+});
