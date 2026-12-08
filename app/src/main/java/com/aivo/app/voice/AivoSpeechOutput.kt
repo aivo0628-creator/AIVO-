@@ -40,13 +40,13 @@ class AivoSpeechOutput(
                     initialized = true
                     created.setOnUtteranceProgressListener(object : UtteranceProgressListener() {
                         override fun onStart(utteranceId: String?) {
-                            mainHandler.post { onStatus("Speaking notification…") }
+                            mainHandler.post { if (!closed) onStatus("Speaking notification…") }
                         }
                         override fun onDone(utteranceId: String?) {
-                            mainHandler.post { onStatus("Announcement finished.") }
+                            mainHandler.post { if (!closed) onStatus("Announcement finished.") }
                         }
                         override fun onError(utteranceId: String?) {
-                            mainHandler.post { onStatus("Speech output failed.") }
+                            mainHandler.post { if (!closed) onStatus("Speech output failed.") }
                         }
                     })
                     pendingText?.let { speakNow(created, it) }
