@@ -1,0 +1,99 @@
+package com.aivo.app
+
+import org.junit.Assert.assertEquals
+import org.junit.Assert.assertFalse
+import org.junit.Assert.assertTrue
+import org.junit.Assume.assumeTrue
+import org.junit.Test
+import java.io.BufferedReader
+import java.io.InputStreamReader
+import java.net.InetAddress
+import java.security.KeyStore
+import java.util.concurrent.atomic.AtomicReference
+import javax.net.ssl.HttpsURLConnection
+import javax.net.ssl.KeyManagerFactory
+import javax.net.ssl.SSLContext
+import javax.net.ssl.SSLServerSocket
+import javax.net.ssl.TrustManagerFactory
+import kotlin.concurrent.thread
+
+class AivoHttpsStatusClientTest {
+    @Test
+    fun readsPublicStatusOverTlsWithoutSendingCredentials() {
+        val keyStorePath = System.getenv("AIVO_TEST_KEYSTORE_PATH")
+        val keyStorePassword = System.getenv("AIVO_TEST_KEYSTORE_PASSWORD")
+        assumeTrue(!keyStorePath.isNullOrBlank() && !keyStorePassword.isNullOrBlank())
+
+        val password = keyStorePassword!!.toCharArray()
+        val keyStore = KeyStore.getInstance("PKCS12").apply {
+            java.io.FileInputStream(keyStorePath).use { load(it, password) }
+        }
+
+        val keyManagers = KeyManagerFactory.getInstance(KeyManagerFactory.getDefaultAlgorithm()).apply {
+            init(keyStore, password)
+        }
+        val trustManagers = TrustManagerFactory.getInstance(TrustManagerFactory.getDefaultAlgorithm()).apply {
+            init(keyStore)
+        }
+
+        val serverContext = SSLContext.getInstance("TLS").apply {
+            init(keyManagers.keyManagers, null, null)
+        }
+        val clientContext = SSLContext.getInstance("TLS").apply {
+            init(null, trustManagers.trustManagers, null)
+        }
+
+        val previousSocketFactory = HttpsURLConnection.getDefaultSSLSocketFactory()
+        val previousHostnameVerifier = HttpsURLConnection.getDefaultHostnameVerifier()
+        val server = serverContext.serverSocketFactory.createServerSocket(
+            0,
+            1,
+            InetAddress.getByName("127.0.0.1")
+        ) as SSLServerSocket
+        server.soTimeout = 5_000
+
+        val capturedRequest = AtomicReference<List<String>>(emptyList())
+        val worker = thread(start = true, isDaemon = true) {
+            server.accept().use { socket ->
+                val reader = BufferedReader(InputStreamReader(socket.inputStream, Charsets.UTF_8))
+                val lines = mutableListOf<String>()
+                while (true) {
+                    val line = reader.readLine() ?: break
+                    if (line.isEmpty()) break
+                    lines += line
+                }
+                capturedRequest.set(lines)
+
+                val body = """{"product":"AIVO","tagline":"One AI. Every Task.","apiVersion":"v1","capabilities":{"assistantRuntime":"not_configured","authentication":"not_configured","microphone":"client_consent_required"}}"""
+                val bodyBytes = body.toByteArray(Charsets.UTF_8)
+                val headers = "HTTP/1.1 200 OK\r\nContent-Type: application/json\r\nContent-Length: ${bodyBytes.size}\r\nConnection: close\r\n\r\n"
+                socket.outputStream.write(headers.toByteArray(Charsets.US_ASCII))
+                socket.outputStream.write(bodyBytes)
+                socket.outputStream.flush()
+            }
+        }
+
+        try {
+            HttpsURLConnection.setDefaultSSLSocketFactory(clientContext.socketFactory)
+            HttpsURLConnection.setDefaultHostnameVerifier { hostname, _ -> hostname == "localhost" }
+
+            val result = AivoStatusClient.fetch(
+                "https://localhost:${server.localPort}",
+                allowLoopbackHttpForDevelopment = false
+            )
+            worker.join(5_000)
+
+            assertFalse(worker.isAlive)
+            assertEquals(
+                "Backend connected. Assistant: not_configured. Authentication: not_configured.",
+                result
+            )
+            assertTrue(capturedRequest.get().first().startsWith("GET /api/v1/status HTTP/1.1"))
+            assertFalse(capturedRequest.get().any { it.startsWith("Authorization:", ignoreCase = true) })
+        } finally {
+            HttpsURLConnection.setDefaultSSLSocketFactory(previousSocketFactory)
+            HttpsURLConnection.setDefaultHostnameVerifier(previousHostnameVerifier)
+            server.close()
+        }
+    }
+}
