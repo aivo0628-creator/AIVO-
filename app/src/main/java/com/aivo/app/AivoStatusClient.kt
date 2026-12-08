@@ -6,9 +6,7 @@ import java.net.HttpURLConnection
 
 /**
  * Read-only public capability-status client.
- *
- * The service URL is injected at build time. This client never carries a
- * service bearer token or any user credential in the Android application.
+ * The endpoint is injected at build time; no service or user credential is embedded.
  */
 internal object AivoStatusClient {
     fun fetch(
@@ -19,15 +17,16 @@ internal object AivoStatusClient {
             return "Backend not configured. Set AIVO_API_BASE_URL to an HTTPS service URL."
         }
 
-        val baseUri = ApiEndpointPolicy.validateBaseUrl(
-            configuredBaseUrl,
-            allowLoopbackHttpForDevelopment
-        )
-        val endpoint = baseUri.resolve(
-            baseUri.toString().trimEnd('/') + "/api/v1/status"
-        )
-        val connection = (endpoint.toURL().openConnection() as HttpURLConnection)
+        var connection: HttpURLConnection? = null
         return try {
+            val baseUri = ApiEndpointPolicy.validateBaseUrl(
+                configuredBaseUrl,
+                allowLoopbackHttpForDevelopment
+            )
+            val endpoint = baseUri.resolve(
+                baseUri.toString().trimEnd('/') + "/api/v1/status"
+            )
+            connection = endpoint.toURL().openConnection() as HttpURLConnection
             connection.requestMethod = "GET"
             connection.connectTimeout = 5_000
             connection.readTimeout = 5_000
@@ -49,7 +48,7 @@ internal object AivoStatusClient {
         } catch (_: Exception) {
             "Backend connection failed. Check the configured HTTPS endpoint."
         } finally {
-            connection.disconnect()
+            connection?.disconnect()
         }
     }
 }
