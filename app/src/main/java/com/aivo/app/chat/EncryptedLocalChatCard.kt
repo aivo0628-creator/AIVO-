@@ -68,7 +68,8 @@ fun EncryptedLocalChatCard(language: String) {
     var createdAt by remember { mutableStateOf(System.currentTimeMillis()) }
     var historyStatus by remember { mutableStateOf("Loading encrypted local history…") }
     var showDeleteConfirmation by remember { mutableStateOf(false) }
-    var isListening by remember { mutableStateOf(false) }\n    var isProcessingSpeech by remember { mutableStateOf(false) }
+    var isListening by remember { mutableStateOf(false) }
+    var isProcessingSpeech by remember { mutableStateOf(false) }
     var micStatus by remember { mutableStateOf("MIC OFF") }
     val speechRecognizer = remember { mutableStateOf<SpeechRecognizer?>(null) }
 
