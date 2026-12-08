@@ -68,7 +68,7 @@ fun EncryptedLocalChatCard(language: String) {
     var createdAt by remember { mutableStateOf(System.currentTimeMillis()) }
     var historyStatus by remember { mutableStateOf("Loading encrypted local history…") }
     var showDeleteConfirmation by remember { mutableStateOf(false) }
-    var isListening by remember { mutableStateOf(false) }
+    var isListening by remember { mutableStateOf(false) }\n    var isProcessingSpeech by remember { mutableStateOf(false) }
     var micStatus by remember { mutableStateOf("MIC OFF") }
     val speechRecognizer = remember { mutableStateOf<SpeechRecognizer?>(null) }
 
@@ -78,7 +78,7 @@ fun EncryptedLocalChatCard(language: String) {
         else -> AivoLocale.ENGLISH
     }
     val labels = when (language) {
-        "ur" -> listOf("مقامی محفوظ چیٹ", "یہ گفتگو اس ڈیوائس پر AES-GCM کے ذریعے محفوظ ہے۔ AI جواب سروس ابھی منسلک نہیں۔", "پیغام لکھیں", "پیغام شامل کریں", "نئی گفتگو", "محفوظ گفتگوئیں", "محفوظ چیٹ محفوظ کریں", "آخری محفوظ گفتگو کھولیں", "محفوظ گفتگو حذف کریں", "محفوظ گفتگو حذف کریں؟", "یہ عمل واپس نہیں ہو سکتا۔", "حذف کریں", "منسوخ")
+        "ur" -> listOf("مقامی محفوظ چیٹ", "یہ گفتگو اس ڈیوائس پر AES-GCM کے ذریعے محفوظ ہے۔ AI جواب سروس ابھی منسلک نہیں۔", "پیغام لکھیں", "پیغام شامل کریں", "نئی گفتگو", "محفوظ گفتگوئیں", "محفوظ چیٹ محفوظ کریں", "آخری محفوظ گفتگو کھولیں", "محفوظ گفتگو حذف کریں", "محفوظ گفتگو حذف کریں؟", "یہ عمل واپس نہیں ہو سکتا۔", "حذف کریں", "منسوخ", "مائیک بند — بولنے کے لیے ٹیپ کریں", "سن رہا ہے — روکنے کے لیے ٹیپ کریں")
         "hi" -> listOf("एन्क्रिप्टेड स्थानीय चैट", "यह बातचीत इस डिवाइस पर AES-GCM से सुरक्षित है। AI उत्तर सेवा अभी जुड़ी नहीं है।", "संदेश लिखें", "संदेश जोड़ें", "नई बातचीत", "सहेजी गई बातचीत", "एन्क्रिप्टेड चैट सहेजें", "नवीनतम सहेजी गई बातचीत खोलें", "सहेजी गई बातचीत हटाएँ", "सहेजी गई बातचीत हटाएँ?", "यह कार्रवाई वापस नहीं की जा सकती।", "हटाएँ", "रद्द करें", "माइक बंद — बोलने के लिए टैप करें", "सुन रहा है — रोकने के लिए टैप करें")
         else -> listOf("Encrypted local chat", "This conversation is encrypted on this device with AES-GCM. The AI response service is not connected yet.", "Write a message", "Add message", "New conversation", "Saved conversations", "Save encrypted chat", "Load latest saved conversation", "Delete saved conversation", "Delete saved conversation?", "This action cannot be undone.", "Delete", "Cancel", "MIC OFF — tap to speak", "LISTENING — tap to stop")
     }
