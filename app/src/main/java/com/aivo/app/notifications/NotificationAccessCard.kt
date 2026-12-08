@@ -77,12 +77,18 @@ fun NotificationAccessCard() {
                     entries.takeLast(10).asReversed().forEach { entry ->
                         Column(verticalArrangement = Arrangement.spacedBy(4.dp)) {
                             Text(entry.title.ifBlank { entry.packageName }, style = MaterialTheme.typography.titleSmall)
+                            Text(if (entry.isRead) "Read" else "Unread", style = MaterialTheme.typography.labelSmall)
                             if (entry.text.isNotBlank()) Text(entry.text, style = MaterialTheme.typography.bodyMedium)
                             Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
                                 Text(
                                     DateFormat.getTimeFormat(context).format(Date(entry.postedAtEpochMillis)),
                                     style = MaterialTheme.typography.labelSmall
                                 )
+                                if (!entry.isRead) {
+                                    OutlinedButton(onClick = { AivoNotificationRepository.markRead(entry.key) }) {
+                                        Text("Mark as read")
+                                    }
+                                }
                                 if (entry.contentIntent != null) {
                                     OutlinedButton(onClick = {
                                         try {
@@ -96,6 +102,9 @@ fun NotificationAccessCard() {
                                 }
                             }
                         }
+                    }
+                    OutlinedButton(onClick = { AivoNotificationRepository.clearAll() }) {
+                        Text("Clear notification center")
                     }
                 }
                 OutlinedButton(onClick = { openNotificationAccessSettings() }) {
