@@ -1,9 +1,10 @@
 import { cp, mkdir, readFile, rm, writeFile } from "node:fs/promises";
+import { validateAivoApiBaseUrl } from "../src/api-client.js";
 
-const apiBaseUrl = process.env.AIVO_API_BASE_URL ?? "";
-if (apiBaseUrl && !/^https:\/\//i.test(apiBaseUrl)) {
-  throw new Error("AIVO_API_BASE_URL must use HTTPS for production web builds.");
-}
+const configuredApiBaseUrl = process.env.AIVO_API_BASE_URL ?? "";
+const apiBaseUrl = configuredApiBaseUrl
+  ? validateAivoApiBaseUrl(configuredApiBaseUrl, { allowLoopbackHttp: false })
+  : "";
 
 await rm("dist", { recursive: true, force: true });
 await mkdir("dist/src", { recursive: true });
