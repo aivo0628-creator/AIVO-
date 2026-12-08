@@ -2,7 +2,7 @@
 
 **Repository:** https://github.com/aivo0628-creator/AIVO-  
 **Branch:** `main`  
-**HEAD verified before this checkpoint update:** `966d213dbe92dda1205025e21638c1c69be0f297`  
+**Checkpoint refreshed:** 2026-12-08; use the current `main` HEAD from GitHub.  
 **Date:** 2026-12-07
 
 ## Verified completed work
@@ -13,6 +13,8 @@
 - Shared Kotlin/JVM module contains microphone consent, chat/locale/attachment contracts, and HTTPS endpoint policy.
 - Every new microphone session defaults OFF; explicit user action is required to enter LISTENING.
 - Android main screen reads the shared consent model and visibly displays MIC OFF; the foundation build requests no microphone permission and performs no audio capture.
+- Android public status client calls `GET /api/v1/status` only when `AIVO_API_BASE_URL` is configured; URL validation enforces HTTPS remotely, disables redirects, uses bounded timeouts, and sends no service token.
+- Android unit tests cover missing configuration and rejection of insecure URL forms.
 - Backend provides public health/capability status and a protected service-status route using a server-side bearer token with constant-time comparison.
 - Web shell supports English, Urdu RTL, and Hindi; no browser audio capture is enabled.
 - Windows WPF desktop shell builds in Release configuration.
@@ -36,12 +38,11 @@
 
 ## Exact next task
 
-1. Continue Phase 01 by designing and testing a real permission-aware authenticated client/API boundary. Never embed the service token in Android or browser code.
-2. Add Android/backend integration tests using HTTPS and server-side secret storage.
-3. Define user identity, OAuth/OIDC, session handling, and per-user authorization before exposing user data.
-4. Reconcile all Phase 01 criteria with the original Phase 01 README/config and record evidence.
-5. Keep the original ZIP upload task open until the exact binary is committed to GitHub and verified.
-6. Do not start Phase 02 until Phase 01 acceptance criteria are verified.
+1. Add a reproducible Android/backend integration test against a controlled HTTPS test service; do not embed the internal service token in the mobile app.
+2. Define user identity, OAuth/OIDC, session handling, and per-user authorization before exposing user data.
+3. Reconcile all Phase 01 criteria with the authoritative source README/config and record evidence.
+4. Preserve the verified source ZIP and extracted phase specs; upload original ZIP binary only through a verified binary-safe Git path.
+5. Complete Phase 01 acceptance criteria before declaring Phase 02 implementation complete.
 
 ## Safety rules
 
