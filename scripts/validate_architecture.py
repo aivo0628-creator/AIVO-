@@ -107,6 +107,35 @@ if manifest.exists():
     if "android.permission.WRITE_SETTINGS" in manifest_text:
         ERRORS.append("Android display/system settings must remain under explicit OS settings UI.")
 
+notification_service = ROOT / "app/src/main/java/com/aivo/app/notifications/AivoNotificationListenerService.kt"
+notification_repository = ROOT / "app/src/main/java/com/aivo/app/notifications/AivoNotificationRepository.kt"
+if notification_service.is_file() and notification_repository.is_file():
+    service_text = notification_service.read_text(encoding="utf-8")
+    repository_text = notification_repository.read_text(encoding="utf-8")
+    for guard in [
+        "com.whatsapp",
+        "com.whatsapp.w4b",
+        "onNotificationPosted",
+        "contentIntent",
+    ]:
+        if guard not in service_text:
+            ERRORS.append(f"Notification listener is missing supported, user-triggered behavior: {guard}")
+    if "takeLast(30)" not in repository_text:
+        ERRORS.append("Notification memory retention must remain bounded to 30 entries.")
+    if "SharedPreferences" in service_text or "secureStorage.write" in service_text:
+        ERRORS.append("Messaging notification content must not be persisted by the initial listener.")
+    if manifest.exists() and "android.permission.BIND_NOTIFICATION_LISTENER_SERVICE" not in manifest.read_text(encoding="utf-8"):
+        ERRORS.append("Notification listener must be protected by BIND_NOTIFICATION_LISTENER_SERVICE.")
+if manifest.exists():
+    for forbidden_permission in [
+        "android.permission.READ_SMS",
+        "android.permission.RECEIVE_SMS",
+        "android.permission.SEND_SMS",
+        "android.permission.QUERY_ALL_PACKAGES",
+    ]:
+        if forbidden_permission in manifest.read_text(encoding="utf-8"):
+            ERRORS.append(f"Unexpected broad or sensitive permission in manifest: {forbidden_permission}")
+
 web_script = ROOT / "web/src/app.js"
 if web_script.exists():
     web_text = web_script.read_text(encoding="utf-8")
@@ -145,4 +174,4 @@ if ERRORS:
     sys.exit(1)
 
 print("AIVO architecture validation PASSED.")
-print("Verified: platform boundaries, Gradle wrapper, shared module, microphone OFF default, explicit permission-gated tap-to-speak, stop-on-background lifecycle guard, user-controlled device settings, least-privilege app discovery, and basic secret-material scan.")
+print("Verified: platform boundaries, Gradle wrapper, shared module, microphone OFF default, explicit permission-gated tap-to-speak, stop-on-background lifecycle guard, user-controlled device settings, least-privilege app discovery, optional notification access, in-memory notification retention, and basic secret-material scan.")
