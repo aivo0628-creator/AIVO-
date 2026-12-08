@@ -16,6 +16,7 @@ h1 { font-size: clamp(2.5rem, 8vw, 5.5rem); margin: 12px 0; }
 .status strong { color: #76e6a9; }
 .status-dot { width: 8px; height: 8px; border-radius: 50%; background: #76e6a9; }
 .notice { font-size: .9rem; }
+.backend-status { margin-top: 8px; color: #62d9ff; font-size: .85rem; }
 footer { padding: 24px 0; text-align: center; color: #6e91ad; font-size: .8rem; }
 [dir="rtl"] .shell { direction: rtl; }
 @media (max-width: 520px) { .topbar { align-items: flex-start; gap: 18px; flex-direction: column; } nav { flex-wrap: wrap; } }
