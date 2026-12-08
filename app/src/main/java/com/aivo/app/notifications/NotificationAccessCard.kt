@@ -1,5 +1,7 @@
 package com.aivo.app.notifications
 
+import com.aivo.app.voice.AivoSpeechOutput
+
 import android.content.ComponentName
 import android.content.Intent
 import android.provider.Settings
@@ -29,10 +31,10 @@ import androidx.lifecycle.compose.LocalLifecycleOwner
 import java.util.Date
 
 @Composable
-fun NotificationAccessCard() {
+fun NotificationAccessCard(language: String) {
     val context = LocalContext.current
     val lifecycleOwner = LocalLifecycleOwner.current
-    var accessGranted by remember(context) { mutableStateOf(hasNotificationAccess(context)) }
+    var accessGranted by remember(context) { mutableStateOf(hasNotificationAccess(context)) }\n    var announcementStatus by remember { mutableStateOf("Announcements are OFF until you tap Announce.") }\n    val speechOutput = remember(context, language) {\n        AivoSpeechOutput(context, language) { announcementStatus = it }\n    }
     val entries = AivoNotificationRepository.entries
     val listenerConnected = AivoNotificationRepository.listenerConnected
 
@@ -40,10 +42,12 @@ fun NotificationAccessCard() {
         val observer = LifecycleEventObserver { _, event ->
             if (event == Lifecycle.Event.ON_RESUME) {
                 accessGranted = hasNotificationAccess(context)
+            } else if (event == Lifecycle.Event.ON_STOP) {
+                speechOutput.stop()
             }
         }
         lifecycleOwner.lifecycle.addObserver(observer)
-        onDispose { lifecycleOwner.lifecycle.removeObserver(observer) }
+        onDispose {\n            lifecycleOwner.lifecycle.removeObserver(observer)\n            speechOutput.close()\n        }
     }
 
     fun openNotificationAccessSettings() {
@@ -89,6 +93,11 @@ fun NotificationAccessCard() {
                                     DateFormat.getTimeFormat(context).format(Date(entry.postedAtEpochMillis)),
                                     style = MaterialTheme.typography.labelSmall
                                 )
+                                OutlinedButton(onClick = {
+                                    speechOutput.speak(listOf(entry.title, entry.text).filter { it.isNotBlank() }.joinToString(". "))
+                                }) {
+                                    Text("Announce")
+                                }
                                 if (!entry.isRead) {
                                     OutlinedButton(onClick = { AivoNotificationRepository.markRead(entry.key) }) {
                                         Text("Mark as read")
@@ -108,6 +117,10 @@ fun NotificationAccessCard() {
                             }
                         }
                     }
+                    OutlinedButton(onClick = { speechOutput.stop() }) {
+                        Text("Stop announcement")
+                    }
+                    Text(announcementStatus, style = MaterialTheme.typography.bodySmall)
                     OutlinedButton(onClick = { AivoNotificationRepository.clearAll() }) {
                         Text("Clear notification center")
                     }
