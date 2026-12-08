@@ -15,3 +15,61 @@ test("web shell supports Urdu RTL and Hindi", async () => {
   assert.match(script, /hi:/);
   assert.match(script, /selected === "ur" \? "rtl" : "ltr"/);
 });
+
+
+import { fetchAivoStatus, validateAivoApiBaseUrl } from "../src/api-client.js";
+
+test("web API endpoint policy requires HTTPS except explicit loopback development", () => {
+  assert.equal(validateAivoApiBaseUrl("https://api.example.com"), "https://api.example.com");
+  assert.equal(
+    validateAivoApiBaseUrl("http://127.0.0.1:8787", { allowLoopbackHttp: true }),
+    "http://127.0.0.1:8787"
+  );
+  assert.throws(() => validateAivoApiBaseUrl("http://api.example.com", { allowLoopbackHttp: true }));
+  assert.throws(() => validateAivoApiBaseUrl("http://127.0.0.1:8787"));
+  assert.throws(() => validateAivoApiBaseUrl("https://user:secret@api.example.com"));
+  assert.throws(() => validateAivoApiBaseUrl("https://api.example.com?token=secret"));
+  assert.throws(() => validateAivoApiBaseUrl("https://api.example.com/path"));
+});
+
+test("web API client requests only public status without credentials", async () => {
+  let requestUrl;
+  let requestOptions;
+  const result = await fetchAivoStatus("https://api.example.com", {
+    fetchImpl: async (url, options) => {
+      requestUrl = url;
+      requestOptions = options;
+      return {
+        ok: true,
+        json: async () => ({
+          product: "AIVO",
+          capabilities: {
+            assistantRuntime: "not_configured",
+            authentication: "not_configured"
+          }
+        })
+      };
+    }
+  });
+
+  assert.equal(requestUrl, "https://api.example.com/api/v1/status");
+  assert.equal(requestOptions.method, "GET");
+  assert.equal(requestOptions.credentials, "omit");
+  assert.equal(requestOptions.redirect, "error");
+  assert.equal(requestOptions.cache, "no-store");
+  assert.deepEqual(requestOptions.headers, { Accept: "application/json" });
+  assert.equal("Authorization" in requestOptions.headers, false);
+  assert.equal(result.state, "connected");
+  assert.equal(result.assistantRuntime, "not_configured");
+});
+
+test("web API client handles missing configuration and malformed status payload", async () => {
+  assert.deepEqual(await fetchAivoStatus(""), { state: "not_configured" });
+  const result = await fetchAivoStatus("https://api.example.com", {
+    fetchImpl: async () => ({
+      ok: true,
+      json: async () => ({ product: "OTHER", capabilities: {} })
+    })
+  });
+  assert.deepEqual(result, { state: "unavailable" });
+});
