@@ -45,3 +45,29 @@ test("web API client handles missing configuration and malformed status payload"
   const result=await fetchAivoStatus("https://api.example.com",{fetchImpl:async()=>({ok:true,json:async()=>({product:"OTHER",capabilities:{}})})});
   assert.deepEqual(result,{state:"unavailable"});
 });
+
+import { AIVO_PREFERENCES_KEY, readAivoPreferences, writeAivoPreferences } from "../src/preferences.js";
+
+test("onboarding preferences persist and restore persona and theme", () => {
+  const values = new Map();
+  const storage = {
+    getItem: key => values.get(key) ?? null,
+    setItem: (key, value) => values.set(key, value)
+  };
+  assert.equal(writeAivoPreferences({ persona: "female", theme: "light" }, storage), true);
+  assert.equal(values.has(AIVO_PREFERENCES_KEY), true);
+  assert.deepEqual(readAivoPreferences(storage), { persona: "female", theme: "light" });
+});
+
+test("onboarding preferences reject unknown values and recover from corrupt storage", () => {
+  const values = new Map([[AIVO_PREFERENCES_KEY, "{invalid"]]);
+  const storage = { getItem: key => values.get(key) ?? null, setItem: (key, value) => values.set(key, value) };
+  assert.deepEqual(readAivoPreferences(storage), { persona: "male", theme: "dark" });
+  writeAivoPreferences({ persona: "admin", theme: "system" }, storage);
+  assert.deepEqual(readAivoPreferences(storage), { persona: "male", theme: "dark" });
+});
+
+test("onboarding preferences fail closed when storage is unavailable", () => {
+  assert.deepEqual(readAivoPreferences(null), { persona: "male", theme: "dark" });
+  assert.equal(writeAivoPreferences({ persona: "female", theme: "light" }, null), false);
+});
