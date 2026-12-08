@@ -1,4 +1,5 @@
 import { fetchAivoStatus } from "./api-client.js";
+import { readAivoPreferences, writeAivoPreferences } from "./preferences.js";
 
 const copy = {
   en: {
@@ -17,8 +18,9 @@ const copy = {
 
 let selectedLanguage="en";
 let backendState={state:"not_configured"};
-let selectedPersona="male";
-let lightTheme=false;
+const savedPreferences=readAivoPreferences();
+let selectedPersona=savedPreferences.persona;
+let lightTheme=savedPreferences.theme==="light";
 
 function renderBackendStatus(){
   const t=copy[selectedLanguage], element=document.querySelector("#backend-status");
@@ -30,6 +32,7 @@ function renderBackendStatus(){
 }
 function renderPreferences(){
   const t=copy[selectedLanguage];
+  document.documentElement.dataset.theme=lightTheme?"light":"dark";
   document.querySelector("#persona-status").textContent=selectedPersona==="male"?t.personaMale:t.personaFemale;
   document.querySelectorAll("[data-persona]").forEach(b=>b.setAttribute("aria-pressed",String(b.dataset.persona===selectedPersona)));
   const themeButton=document.querySelector("#theme-toggle");
@@ -52,5 +55,5 @@ async function refreshBackendStatus(){
 }
 document.querySelectorAll("[data-language]").forEach(button=>button.addEventListener("click",()=>setLanguage(button.dataset.language)));
 document.querySelectorAll("[data-persona]").forEach(button=>button.addEventListener("click",()=>{selectedPersona=button.dataset.persona;renderPreferences();}));
-document.querySelector("#theme-toggle").addEventListener("click",()=>{lightTheme=!lightTheme;document.documentElement.dataset.theme=lightTheme?"light":"dark";renderPreferences();});
+document.querySelector("#theme-toggle").addEventListener("click",()=>{lightTheme=!lightTheme;writeAivoPreferences({persona:selectedPersona,theme:lightTheme?"light":"dark"});renderPreferences();});
 setLanguage("en");refreshBackendStatus();
