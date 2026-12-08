@@ -63,3 +63,12 @@
 - Android home screen displays backend connectivity/configuration status while preserving microphone OFF.
 - Added Android unit tests for missing endpoint configuration and insecure endpoint rejection.
 - Validation workflow previously failed because its phase-row regular expression accepted only two-digit numbers while the phase tracker uses unpadded values 2–62. The validator was corrected to accept one- or two-digit phase numbers; latest validation run is tracked separately and must complete before pass is claimed.
+
+
+## Latest verified Android build
+
+- Android backend status integration build run: `48104984673` — SUCCESS.
+- Artifact: `aivo-android-debug`, ID `16186139147`, size `9,056,999` bytes.
+- GitHub artifact archive digest: `sha256:cddae62228ec02abd3ec40fa29629069daadbcd92aedf2dcacd60678eaa1bc27`.
+- Build included the optional `AIVO_API_BASE_URL` BuildConfig field, HTTPS policy validation, public status request, redirect disabling, bounded timeouts, and Android home-screen backend status.
+- This artifact predates the new loopback HTTP integration test; the newer test run is being verified separately.
