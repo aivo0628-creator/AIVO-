@@ -63,7 +63,7 @@ let encryptedChatStore=null;
 let localChatAccountId="";
 let activeConversationId="";
 let conversationCreatedAt=Date.now();
-let chatMessages=[];
+let chatMessages=[];\nlet localChatProfileIsPersistent=true;
 
 function newLocalId(){
   if(typeof crypto.randomUUID==="function")return crypto.randomUUID();
@@ -110,7 +110,7 @@ async function initializeEncryptedChat(){
     encryptedChatStore=new WebEncryptedConversationHistoryStore({vault:new IndexedDbHistoryVault()});
     activeConversationId=newLocalId();
     const saved=await encryptedChatStore.list(localChatAccountId,20);
-    setChatStatus(saved.length+" encrypted conversation(s) available in this browser profile.");
+    setChatStatus(saved.length+" encrypted conversation(s) available in "+(localChatProfileIsPersistent?"this browser profile.":"this session only; local profile storage is blocked."));
     saveButton.disabled=false;loadButton.disabled=false;addButton.disabled=false;
   }catch(error){
     encryptedChatStore=null;
@@ -147,7 +147,7 @@ document.querySelector("#chat-save").addEventListener("click",async()=>{
   };
   try{
     await encryptedChatStore.save(localChatAccountId,summary,chatMessages);
-    setChatStatus("Conversation encrypted and saved in this browser profile.");
+    setChatStatus("Conversation encrypted and saved in "+(localChatProfileIsPersistent?"this browser profile.":"this session only."));
   }catch(error){
     setChatStatus("Could not save encrypted history: "+(error?.message??"unknown error"));
   }
