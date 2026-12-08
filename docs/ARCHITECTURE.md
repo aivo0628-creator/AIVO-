@@ -30,7 +30,7 @@ AIVO is a first-party product ecosystem with independently buildable modules:
 
 ## Separation of application, platform, storage, and AI services
 - Domain/chat/locale and security-policy contracts live in `shared/` without Android or server framework dependencies.
-- OS-specific secure-storage implementations must implement `SecureStorage`; Android uses Android Keystore-backed encryption and Windows uses Credential Manager/DPAPI. No plaintext-file implementation is permitted.
+- OS-specific secure-storage implementations must implement the shared secure-storage port; Android now uses Android Keystore-backed AES-GCM encryption and Windows uses current-user DPAPI. No plaintext secret files are permitted.
 - Android networking validates endpoints with the shared HTTPS policy before creating an HTTP client.
 - AI-provider adapters run only in the backend and receive provider credentials from server-side secret configuration; browser and Android clients never receive provider credentials.
 - The backend reports AI provider capability as not configured until a real provider is configured and exercised.
