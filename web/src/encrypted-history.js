@@ -107,8 +107,14 @@ export class WebEncryptedConversationHistoryStore {
     let key = await this.vault.getKey(recordKey);
     if (key) return key;
     key = await this.crypto.subtle.generateKey({ name: "AES-GCM", length: 256 }, false, ["encrypt", "decrypt"]);
-    await this.vault.putKey(recordKey, key);
-    return key;
+    try {
+      await this.vault.putKey(recordKey, key);
+      return key;
+    } catch (error) {
+      const concurrentKey = await this.vault.getKey(recordKey);
+      if (concurrentKey) return concurrentKey;
+      throw error;
+    }
   }
 
   async #read(accountId) {
