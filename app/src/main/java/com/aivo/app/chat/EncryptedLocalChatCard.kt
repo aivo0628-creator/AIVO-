@@ -39,7 +39,15 @@ import java.util.UUID
 @Composable
 fun EncryptedLocalChatCard(language: String) {
     val context = LocalContext.current
-    val store = remember(context) { AndroidEncryptedConversationHistoryStore(context) }\n    val localAccountId = remember(context) {\n        val preferences = context.getSharedPreferences("aivo_preferences", android.content.Context.MODE_PRIVATE)\n        preferences.getString("local_offline_account_id", null) ?: UUID.randomUUID().toString().also { generated ->\n            check(preferences.edit().putString("local_offline_account_id", generated).commit()) {\n                "Unable to initialize the local offline account."\n            }\n        }\n    }
+    val store = remember(context) { AndroidEncryptedConversationHistoryStore(context) }
+    val localAccountId = remember(context) {
+        val preferences = context.getSharedPreferences("aivo_preferences", android.content.Context.MODE_PRIVATE)
+        preferences.getString("local_offline_account_id", null) ?: UUID.randomUUID().toString().also { generated ->
+            check(preferences.edit().putString("local_offline_account_id", generated).commit()) {
+                "Unable to initialize the local offline account."
+            }
+        }
+    }
     val scope = rememberCoroutineScope()
     val messages = remember { mutableStateListOf<ChatMessage>() }
     var draft by remember { mutableStateOf("") }
