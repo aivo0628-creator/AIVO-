@@ -109,6 +109,6 @@ if (isDirectExecution) {
     throw new Error("PORT must be an integer between 0 and 65535.");
   }
   createServer().listen(port, host, () => {
-    process.stdout.write(`AIVO backend listening on http://${host}:${port}\\n`);
+    process.stdout.write(`AIVO backend listening on http://${host}:${port}\n`);
   });
 }
