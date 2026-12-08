@@ -116,7 +116,7 @@ export class WebEncryptedConversationHistoryStore {
     const stored = await this.vault.getRecord(recordKey);
     if (!stored) return { conversations: [] };
     try {
-      const key = await this.#getOrCreateKey(recordKey);
+      const key = await this.vault.getKey(recordKey);\n      if (!key) throw new Error("Encrypted-history key is missing.");
       const plaintext = await this.crypto.subtle.decrypt(
         { name: "AES-GCM", iv: stored.iv },
         key,
@@ -169,7 +169,7 @@ function validateMessage(message) {
   if (!Number.isSafeInteger(message.createdAtEpochMillis) || message.createdAtEpochMillis < 0) {
     throw new TypeError("Message timestamp is invalid.");
   }
-  if (typeof message.role !== "string" || !["user", "assistant", "system"].includes(message.role)) {
+  if (typeof message.role !== "string" || !["USER", "ASSISTANT", "SYSTEM"].includes(message.role)) {
     throw new TypeError("Message role is invalid.");
   }
   if (typeof message.locale !== "string" || !["en", "ur", "hi"].includes(message.locale)) {
