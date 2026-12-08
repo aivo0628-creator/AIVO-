@@ -52,3 +52,14 @@
 ## Next task
 - Obtain the original source archive in an execution context that exposes its bytes, verify its expected SHA-256 and nested ZIP integrity, then commit all source packages and extracted phase README/config files without overwriting existing work.
 - Continue Phase 01 acceptance criteria and proceed to Phase 02 only after its authoritative source specification is available.
+
+
+## Android backend status client update — 2026-12-08
+
+- Added a read-only Android client for `GET /api/v1/status`.
+- Endpoint configuration is supplied by Gradle property or environment variable `AIVO_API_BASE_URL`; no service token or provider secret is compiled into the app.
+- Remote HTTP, embedded credentials, and query-string base URLs are rejected by shared endpoint policy.
+- Redirects are disabled and network timeouts are bounded at five seconds.
+- Android home screen displays backend connectivity/configuration status while preserving microphone OFF.
+- Added Android unit tests for missing endpoint configuration and insecure endpoint rejection.
+- Validation workflow previously failed because its phase-row regular expression accepted only two-digit numbers while the phase tracker uses unpadded values 2–62. The validator was corrected to accept one- or two-digit phase numbers; latest validation run is tracked separately and must complete before pass is claimed.
