@@ -111,19 +111,50 @@ test("public status route returns CORS headers only for configured web origins",
   }, { webOrigins: WEB_ORIGIN });
 });
 
-test("CORS preflight allows only configured public GET routes", async () => {
+test("CORS preflight allows only configured public GET routes and Accept header", async () => {
   await withServer(async (baseUrl) => {
     const response = await fetch(`${baseUrl}/api/v1/status`, {
       method: "OPTIONS",
       headers: {
         origin: WEB_ORIGIN,
-        "access-control-request-method": "GET"
+        "access-control-request-method": "GET",
+        "access-control-request-headers": "Accept"
       }
     });
     assert.equal(response.status, 204);
     assert.equal(response.headers.get("access-control-allow-origin"), WEB_ORIGIN);
     assert.equal(response.headers.get("access-control-allow-methods"), "GET, OPTIONS");
+    assert.equal(response.headers.get("access-control-allow-headers"), "Accept");
     assert.equal(response.headers.get("access-control-allow-credentials"), null);
+  }, { webOrigins: WEB_ORIGIN });
+});
+
+test("CORS preflight rejects methods other than GET", async () => {
+  await withServer(async (baseUrl) => {
+    const response = await fetch(`${baseUrl}/api/v1/status`, {
+      method: "OPTIONS",
+      headers: {
+        origin: WEB_ORIGIN,
+        "access-control-request-method": "POST"
+      }
+    });
+    assert.equal(response.status, 403);
+    assert.equal(response.headers.get("access-control-allow-origin"), null);
+  }, { webOrigins: WEB_ORIGIN });
+});
+
+test("CORS preflight rejects authorization and other unapproved headers", async () => {
+  await withServer(async (baseUrl) => {
+    const response = await fetch(`${baseUrl}/api/v1/status`, {
+      method: "OPTIONS",
+      headers: {
+        origin: WEB_ORIGIN,
+        "access-control-request-method": "GET",
+        "access-control-request-headers": "authorization"
+      }
+    });
+    assert.equal(response.status, 403);
+    assert.equal(response.headers.get("access-control-allow-origin"), null);
   }, { webOrigins: WEB_ORIGIN });
 });
 
