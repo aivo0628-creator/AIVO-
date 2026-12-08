@@ -2,67 +2,67 @@
 
 | Phase | Status | Evidence |
 |---:|---|---|
-| 01 | PARTIALLY COMPLETED | Repository identity, architecture baseline, and intake verification; implementation remains open. |
-| 02 | NOT STARTED | Pending implementation and verification. |
-| 03 | NOT STARTED | Pending implementation and verification. |
-| 04 | NOT STARTED | Pending implementation and verification. |
-| 05 | NOT STARTED | Pending implementation and verification. |
-| 06 | NOT STARTED | Pending implementation and verification. |
-| 07 | NOT STARTED | Pending implementation and verification. |
-| 08 | NOT STARTED | Pending implementation and verification. |
-| 09 | NOT STARTED | Pending implementation and verification. |
-| 10 | NOT STARTED | Pending implementation and verification. |
-| 11 | NOT STARTED | Pending implementation and verification. |
-| 12 | NOT STARTED | Pending implementation and verification. |
-| 13 | NOT STARTED | Pending implementation and verification. |
-| 14 | NOT STARTED | Pending implementation and verification. |
-| 15 | NOT STARTED | Pending implementation and verification. |
-| 16 | NOT STARTED | Pending implementation and verification. |
-| 17 | NOT STARTED | Pending implementation and verification. |
-| 18 | NOT STARTED | Pending implementation and verification. |
-| 19 | NOT STARTED | Pending implementation and verification. |
-| 20 | NOT STARTED | Pending implementation and verification. |
-| 21 | NOT STARTED | Pending implementation and verification. |
-| 22 | NOT STARTED | Pending implementation and verification. |
-| 23 | NOT STARTED | Pending implementation and verification. |
-| 24 | NOT STARTED | Pending implementation and verification. |
-| 25 | NOT STARTED | Pending implementation and verification. |
-| 26 | NOT STARTED | Pending implementation and verification. |
-| 27 | NOT STARTED | Pending implementation and verification. |
-| 28 | NOT STARTED | Pending implementation and verification. |
-| 29 | NOT STARTED | Pending implementation and verification. |
-| 30 | NOT STARTED | Pending implementation and verification. |
-| 31 | NOT STARTED | Pending implementation and verification. |
-| 32 | NOT STARTED | Pending implementation and verification. |
-| 33 | NOT STARTED | Pending implementation and verification. |
-| 34 | NOT STARTED | Pending implementation and verification. |
-| 35 | NOT STARTED | Pending implementation and verification. |
-| 36 | NOT STARTED | Pending implementation and verification. |
-| 37 | NOT STARTED | Pending implementation and verification. |
-| 38 | NOT STARTED | Pending implementation and verification. |
-| 39 | NOT STARTED | Pending implementation and verification. |
-| 40 | NOT STARTED | Pending implementation and verification. |
-| 41 | NOT STARTED | Pending implementation and verification. |
-| 42 | NOT STARTED | Pending implementation and verification. |
-| 43 | NOT STARTED | Pending implementation and verification. |
-| 44 | NOT STARTED | Pending implementation and verification. |
-| 45 | NOT STARTED | Pending implementation and verification. |
-| 46 | NOT STARTED | Pending implementation and verification. |
-| 47 | NOT STARTED | Pending implementation and verification. |
-| 48 | NOT STARTED | Pending implementation and verification. |
-| 49 | NOT STARTED | Pending implementation and verification. |
-| 50 | NOT STARTED | Pending implementation and verification. |
-| 51 | NOT STARTED | Pending implementation and verification. |
-| 52 | NOT STARTED | Pending implementation and verification. |
-| 53 | NOT STARTED | Pending implementation and verification. |
-| 54 | NOT STARTED | Pending implementation and verification. |
-| 55 | NOT STARTED | Pending implementation and verification. |
-| 56 | NOT STARTED | Pending implementation and verification. |
-| 57 | NOT STARTED | Pending implementation and verification. |
-| 58 | NOT STARTED | Pending implementation and verification. |
-| 59 | NOT STARTED | Pending implementation and verification. |
-| 60 | NOT STARTED | Pending implementation and verification. |
-| 61 | NOT STARTED | Pending implementation and verification. |
-| 62 | NOT STARTED | Pending implementation and verification. |
+| 01 | PARTIALLY COMPLETED | Android/Gradle foundation, shared Kotlin contracts, microphone OFF-by-default, endpoint policy, backend/web/desktop scaffolds, CI evidence, and backend JSON security-header regression test. Remaining Phase 01 acceptance criteria are listed in docs/PHASE_01_IMPLEMENTATION.md. |
+| 2 | NOT STARTED | Authoritative source README/config is not yet present in this repository; implementation and verification pending. |
+| 3 | NOT STARTED | Authoritative source README/config is not yet present in this repository; implementation and verification pending. |
+| 4 | NOT STARTED | Authoritative source README/config is not yet present in this repository; implementation and verification pending. |
+| 5 | NOT STARTED | Authoritative source README/config is not yet present in this repository; implementation and verification pending. |
+| 6 | NOT STARTED | Authoritative source README/config is not yet present in this repository; implementation and verification pending. |
+| 7 | NOT STARTED | Authoritative source README/config is not yet present in this repository; implementation and verification pending. |
+| 8 | NOT STARTED | Authoritative source README/config is not yet present in this repository; implementation and verification pending. |
+| 9 | NOT STARTED | Authoritative source README/config is not yet present in this repository; implementation and verification pending. |
+| 10 | NOT STARTED | Authoritative source README/config is not yet present in this repository; implementation and verification pending. |
+| 11 | NOT STARTED | Authoritative source README/config is not yet present in this repository; implementation and verification pending. |
+| 12 | NOT STARTED | Authoritative source README/config is not yet present in this repository; implementation and verification pending. |
+| 13 | NOT STARTED | Authoritative source README/config is not yet present in this repository; implementation and verification pending. |
+| 14 | NOT STARTED | Authoritative source README/config is not yet present in this repository; implementation and verification pending. |
+| 15 | NOT STARTED | Authoritative source README/config is not yet present in this repository; implementation and verification pending. |
+| 16 | NOT STARTED | Authoritative source README/config is not yet present in this repository; implementation and verification pending. |
+| 17 | NOT STARTED | Authoritative source README/config is not yet present in this repository; implementation and verification pending. |
+| 18 | NOT STARTED | Authoritative source README/config is not yet present in this repository; implementation and verification pending. |
+| 19 | NOT STARTED | Authoritative source README/config is not yet present in this repository; implementation and verification pending. |
+| 20 | NOT STARTED | Authoritative source README/config is not yet present in this repository; implementation and verification pending. |
+| 21 | NOT STARTED | Authoritative source README/config is not yet present in this repository; implementation and verification pending. |
+| 22 | NOT STARTED | Authoritative source README/config is not yet present in this repository; implementation and verification pending. |
+| 23 | NOT STARTED | Authoritative source README/config is not yet present in this repository; implementation and verification pending. |
+| 24 | NOT STARTED | Authoritative source README/config is not yet present in this repository; implementation and verification pending. |
+| 25 | NOT STARTED | Authoritative source README/config is not yet present in this repository; implementation and verification pending. |
+| 26 | NOT STARTED | Authoritative source README/config is not yet present in this repository; implementation and verification pending. |
+| 27 | NOT STARTED | Authoritative source README/config is not yet present in this repository; implementation and verification pending. |
+| 28 | NOT STARTED | Authoritative source README/config is not yet present in this repository; implementation and verification pending. |
+| 29 | NOT STARTED | Authoritative source README/config is not yet present in this repository; implementation and verification pending. |
+| 30 | NOT STARTED | Authoritative source README/config is not yet present in this repository; implementation and verification pending. |
+| 31 | NOT STARTED | Authoritative source README/config is not yet present in this repository; implementation and verification pending. |
+| 32 | NOT STARTED | Authoritative source README/config is not yet present in this repository; implementation and verification pending. |
+| 33 | NOT STARTED | Authoritative source README/config is not yet present in this repository; implementation and verification pending. |
+| 34 | NOT STARTED | Authoritative source README/config is not yet present in this repository; implementation and verification pending. |
+| 35 | NOT STARTED | Authoritative source README/config is not yet present in this repository; implementation and verification pending. |
+| 36 | NOT STARTED | Authoritative source README/config is not yet present in this repository; implementation and verification pending. |
+| 37 | NOT STARTED | Authoritative source README/config is not yet present in this repository; implementation and verification pending. |
+| 38 | NOT STARTED | Authoritative source README/config is not yet present in this repository; implementation and verification pending. |
+| 39 | NOT STARTED | Authoritative source README/config is not yet present in this repository; implementation and verification pending. |
+| 40 | NOT STARTED | Authoritative source README/config is not yet present in this repository; implementation and verification pending. |
+| 41 | NOT STARTED | Authoritative source README/config is not yet present in this repository; implementation and verification pending. |
+| 42 | NOT STARTED | Authoritative source README/config is not yet present in this repository; implementation and verification pending. |
+| 43 | NOT STARTED | Authoritative source README/config is not yet present in this repository; implementation and verification pending. |
+| 44 | NOT STARTED | Authoritative source README/config is not yet present in this repository; implementation and verification pending. |
+| 45 | NOT STARTED | Authoritative source README/config is not yet present in this repository; implementation and verification pending. |
+| 46 | NOT STARTED | Authoritative source README/config is not yet present in this repository; implementation and verification pending. |
+| 47 | NOT STARTED | Authoritative source README/config is not yet present in this repository; implementation and verification pending. |
+| 48 | NOT STARTED | Authoritative source README/config is not yet present in this repository; implementation and verification pending. |
+| 49 | NOT STARTED | Authoritative source README/config is not yet present in this repository; implementation and verification pending. |
+| 50 | NOT STARTED | Authoritative source README/config is not yet present in this repository; implementation and verification pending. |
+| 51 | NOT STARTED | Authoritative source README/config is not yet present in this repository; implementation and verification pending. |
+| 52 | NOT STARTED | Authoritative source README/config is not yet present in this repository; implementation and verification pending. |
+| 53 | NOT STARTED | Authoritative source README/config is not yet present in this repository; implementation and verification pending. |
+| 54 | NOT STARTED | Authoritative source README/config is not yet present in this repository; implementation and verification pending. |
+| 55 | NOT STARTED | Authoritative source README/config is not yet present in this repository; implementation and verification pending. |
+| 56 | NOT STARTED | Authoritative source README/config is not yet present in this repository; implementation and verification pending. |
+| 57 | NOT STARTED | Authoritative source README/config is not yet present in this repository; implementation and verification pending. |
+| 58 | NOT STARTED | Authoritative source README/config is not yet present in this repository; implementation and verification pending. |
+| 59 | NOT STARTED | Authoritative source README/config is not yet present in this repository; implementation and verification pending. |
+| 60 | NOT STARTED | Authoritative source README/config is not yet present in this repository; implementation and verification pending. |
+| 61 | NOT STARTED | Authoritative source README/config is not yet present in this repository; implementation and verification pending. |
+| 62 | NOT STARTED | Authoritative source README/config is not yet present in this repository; implementation and verification pending. |
 
-A phase is not complete until implementation, tests, and evidence are committed. Archive presence alone never changes a phase status.
+A phase is not complete until its authoritative requirements have been implemented, tested, and supported by committed evidence. Archive intake or documentation alone never changes a phase to COMPLETED.

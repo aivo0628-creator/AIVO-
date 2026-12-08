@@ -25,6 +25,17 @@ test("health endpoint returns service health", async () => {
   });
 });
 
+test("JSON responses include baseline security headers", async () => {
+  await withServer(async (baseUrl) => {
+    const response = await fetch(`${baseUrl}/api/v1/status`);
+    assert.equal(response.headers.get("x-content-type-options"), "nosniff");
+    assert.equal(response.headers.get("x-frame-options"), "DENY");
+    assert.equal(response.headers.get("referrer-policy"), "no-referrer");
+    assert.equal(response.headers.get("content-security-policy"), "default-src 'none'; frame-ancestors 'none'");
+    assert.equal(response.headers.get("cache-control"), "no-store");
+  });
+});
+
 test("status endpoint reports unconfigured capabilities honestly", async () => {
   await withServer(async (baseUrl) => {
     const response = await fetch(`${baseUrl}/api/v1/status`);
