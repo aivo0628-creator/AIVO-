@@ -59,9 +59,3 @@ dependencies {
 }
 
 
-tasks.withType<Test>().configureEach {
-    testLogging {
-        events("failed", "skipped")
-        showStandardStreams = true
-    }
-}
