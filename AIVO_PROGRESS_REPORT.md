@@ -13,7 +13,8 @@
 - Android debug build/JVM tests/instrumentation-source compilation passed in run `48142506088`; the emulator/device instrumentation execution was skipped.
 - Windows WPF build, DPAPI runtime tests, browser WebCrypto tests, web build, and confirmed-delete UI passed in platform run `48142525182`.
 
-- Phase 03 remains PARTIALLY COMPLETED: official OAuth/OIDC providers, backend account lifecycle, production AI inference, authenticated multi-session chat, cloud sync, richer history controls, and real Android device verification are not implemented/verified.\n- Phase 04–62 source archive was integrity-checked and extracted into 118 original README/config files covering 59 phases. The SHA-256 manifest is committed at `specifications/phases/PHASES_04_TO_62_SOURCE_MANIFEST.md`; the extracted ZIP has SHA-256 `7b3303f3e9fed46e2a1e198043e0395ca942e1f934df95a03523b7685e350f55` and is prepared as a downloadable artifact, not committed as a GitHub binary.
+- Phase 03 remains PARTIALLY COMPLETED: official OAuth/OIDC providers, backend account lifecycle, production AI inference, authenticated multi-session chat, cloud sync, richer history controls, and real Android device verification are not implemented/verified.
+- Phase 04–62 source archive was integrity-checked and extracted into 118 original README/config files covering 59 phases. The SHA-256 manifest is committed at `specifications/phases/PHASES_04_TO_62_SOURCE_MANIFEST.md`; the extracted ZIP has SHA-256 `7b3303f3e9fed46e2a1e198043e0395ca942e1f934df95a03523b7685e350f55` and is prepared as a downloadable artifact, not committed as a GitHub binary.
 - No OAuth login, production AI service, remote backup, code signing, MSIX/store release, or real-device instrumentation pass is claimed.
 
 ## Verified source archive
