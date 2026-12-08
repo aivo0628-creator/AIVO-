@@ -96,10 +96,10 @@ public sealed class DpapiConversationHistoryStore
         if (messages.Count > MaxMessagesPerConversation)
             throw new ArgumentException("Conversation exceeds the local history message limit.", nameof(messages));
         if (messages.Any(message => string.IsNullOrWhiteSpace(message.Id)
-            || string.IsNullOrWhiteSpace(message.Role)
+            || message.Role is not ("USER" or "ASSISTANT" or "SYSTEM")
             || string.IsNullOrWhiteSpace(message.Content)
             || message.CreatedAtEpochMillis < 0
-            || string.IsNullOrWhiteSpace(message.Locale)))
+            || message.Locale is not ("en" or "ur" or "hi")))
             throw new ArgumentException("One or more messages are invalid.", nameof(messages));
         if (messages.Select(message => message.Id).Distinct(StringComparer.Ordinal).Count() != messages.Count)
             throw new ArgumentException("Message IDs must be unique within a conversation.", nameof(messages));
