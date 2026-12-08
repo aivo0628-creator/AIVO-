@@ -12,7 +12,7 @@
 - Secret aliases are validated and temporary ciphertext files are atomically moved into place; temporary buffers are cleared.
 
 ## Verification
-The project build and DPAPI runtime tests are checked by the `AIVO Platform Foundation` GitHub Actions workflow. Windows desktop build and DPAPI tests, including encrypted conversation-history persistence and account isolation, passed in CI run 48141123733. Actual user-device acceptance, conversation selection/deletion controls, and integration with authenticated AI services remain outstanding. A successful build does not mean the complete desktop agent, OS integrations, or background lifecycle is implemented.
+The project build and DPAPI runtime tests are checked by the `AIVO Platform Foundation` GitHub Actions workflow. Windows desktop build and DPAPI tests, including encrypted conversation-history persistence and account isolation, passed in CI run 48141853539, including the WPF shell build and DPAPI runtime tests. Actual user-device acceptance, conversation selection/deletion controls, and integration with authenticated AI services remain outstanding. A successful build does not mean the complete desktop agent, OS integrations, or background lifecycle is implemented.
 
 ## Next integration rules
 - Use Windows Credential Manager/DPAPI for secrets.
