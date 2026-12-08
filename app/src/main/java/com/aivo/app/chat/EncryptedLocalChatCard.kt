@@ -138,6 +138,7 @@ fun EncryptedLocalChatCard(language: String) {
                             status = ConversationStatus.ACTIVE,
                             messageCount = messages.size
                         )
+                        val messageSnapshot = messages.toList()
                         historyStatus = "Saving encrypted conversation…"
                         scope.launch {
                             historyStatus = try {
@@ -181,4 +182,3 @@ fun EncryptedLocalChatCard(language: String) {
     }
 }
 
-private const val LOCAL_ACCOUNT_ID = "aivo-local-offline-device"
