@@ -3,13 +3,24 @@ package com.aivo.app
 import android.os.Bundle
 import androidx.activity.ComponentActivity
 import androidx.activity.compose.setContent
+import androidx.compose.foundation.horizontalScroll
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.Row
+import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxSize
+import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.rememberScrollState
+import androidx.compose.foundation.verticalScroll
+import androidx.compose.material3.Button
+import androidx.compose.material3.Card
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
+import androidx.compose.material3.darkColorScheme
+import androidx.compose.material3.lightColorScheme
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
@@ -18,22 +29,46 @@ import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.platform.LocalLayoutDirection
+import androidx.compose.ui.unit.LayoutDirection
 import androidx.compose.ui.unit.dp
 import com.aivo.shared.security.MicrophoneConsent
 import com.aivo.shared.security.MicrophoneState
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.withContext
 
+private const val PREFS_NAME = "aivo_preferences"
+private const val PREF_LANGUAGE = "language"
+private const val PREF_PERSONA = "persona"
+private const val PREF_THEME = "theme"
+
 class MainActivity : ComponentActivity() {
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
-        setContent { AivoApp() }
+        val preferences = getSharedPreferences(PREFS_NAME, MODE_PRIVATE)
+        setContent {
+            AivoApp(
+                initialLanguage = preferences.getString(PREF_LANGUAGE, "en") ?: "en",
+                initialPersona = preferences.getString(PREF_PERSONA, "male") ?: "male",
+                initialTheme = preferences.getString(PREF_THEME, "dark") ?: "dark",
+                savePreference = { key, value -> preferences.edit().putString(key, value).apply() }
+            )
+        }
     }
 }
 
 @Composable
-private fun AivoApp() {
+private fun AivoApp(
+    initialLanguage: String,
+    initialPersona: String,
+    initialTheme: String,
+    savePreference: (String, String) -> Unit
+) {
     val microphoneConsent = remember { MicrophoneConsent.newSession() }
+    var language by remember { mutableStateOf(initialLanguage.takeIf { it in listOf("en", "ur", "hi") } ?: "en") }
+    var persona by remember { mutableStateOf(initialPersona.takeIf { it in listOf("male", "female") } ?: "male") }
+    var theme by remember { mutableStateOf(initialTheme.takeIf { it in listOf("dark", "light") } ?: "dark") }
     var backendStatus by remember { mutableStateOf("Checking configured AIVO backend…") }
 
     LaunchedEffect(BuildConfig.AIVO_API_BASE_URL) {
@@ -45,36 +80,136 @@ private fun AivoApp() {
         }
     }
 
-    MaterialTheme {
-        Surface(modifier = Modifier.fillMaxSize(), color = MaterialTheme.colorScheme.background) {
-            Column(
-                modifier = Modifier.fillMaxSize().padding(24.dp),
-                verticalArrangement = Arrangement.Center,
-                horizontalAlignment = Alignment.CenterHorizontally
-            ) {
-                Text(text = "AIVO", style = MaterialTheme.typography.headlineLarge)
-                Text(text = "One AI. Every Task.", style = MaterialTheme.typography.titleMedium)
-                Text(
-                    text = if (microphoneConsent.state == MicrophoneState.OFF) "MIC OFF" else "LISTENING",
-                    style = MaterialTheme.typography.titleLarge,
-                    color = MaterialTheme.colorScheme.primary,
-                    modifier = Modifier.padding(top = 24.dp)
-                )
-                Text(
-                    text = "Microphone access is not enabled in this foundation build.",
-                    style = MaterialTheme.typography.bodyMedium,
-                    modifier = Modifier.padding(top = 8.dp)
-                )
-                Text(
-                    text = backendStatus,
-                    style = MaterialTheme.typography.bodyMedium,
-                    modifier = Modifier.padding(top = 20.dp)
-                )
-                Text(
-                    text = "Chat, voice, and AI provider features are not connected yet.",
-                    style = MaterialTheme.typography.bodySmall,
-                    modifier = Modifier.padding(top = 16.dp)
-                )
+    val isUrdu = language == "ur"
+    val isDark = theme == "dark"
+    val title = when (language) {
+        "ur" -> "ایک AI۔ ہر کام۔"
+        "hi" -> "एक AI। हर काम।"
+        else -> "One AI. Every Task."
+    }
+    val onboardingTitle = when (language) {
+        "ur" -> "AIVO میں خوش آمدید"
+        "hi" -> "AIVO में आपका स्वागत है"
+        else -> "Welcome to AIVO"
+    }
+    val onboardingBody = when (language) {
+        "ur" -> "اپنی زبان اور ظاہری شکل منتخب کریں۔ مائیکروفون آپ کی واضح اجازت تک بند رہے گا۔"
+        "hi" -> "अपनी भाषा और रूप चुनें। आपकी स्पष्ट अनुमति तक माइक्रोफ़ोन बंद रहेगा।"
+        else -> "Choose your language and appearance. The microphone stays off until you explicitly enable it."
+    }
+    val languageLabel = when (language) { "ur" -> "زبان"; "hi" -> "भाषा"; else -> "Language" }
+    val personaLabel = when (language) { "ur" -> "AI کردار"; "hi" -> "AI व्यक्तित्व"; else -> "AI persona" }
+    val themeLabel = when (language) { "ur" -> "تھیم"; "hi" -> "थीम"; else -> "Theme" }
+    val privacyLabel = when (language) {
+        "ur" -> "رازداری اور اجازتیں"
+        "hi" -> "गोपनीयता और अनुमतियाँ"
+        else -> "Privacy and permissions"
+    }
+    val privacyBody = when (language) {
+        "ur" -> "مائیکروفون ڈیفالٹ طور پر بند ہے۔ یہ ایپ پس منظر میں خاموشی سے نہیں سنتی۔"
+        "hi" -> "माइक्रोफ़ोन डिफ़ॉल्ट रूप से बंद है। ऐप पृष्ठभूमि में चुपचाप नहीं सुनता।"
+        else -> "Microphone is OFF by default. This app does not silently listen in the background."
+    }
+    val pairingLabel = when (language) {
+        "ur" -> "فون سے PC کنکشن"
+        "hi" -> "फ़ोन से PC कनेक्शन"
+        else -> "Phone-to-PC pairing"
+    }
+    val pairingBody = when (language) {
+        "ur" -> "PC ایجنٹ کی جوڑی بنانے کی سہولت ابھی دستیاب نہیں۔"
+        "hi" -> "PC एजेंट पेयरिंग अभी उपलब्ध नहीं है।"
+        else -> "Pairing with the AIVO PC agent is not available in this foundation build."
+    }
+
+    MaterialTheme(colorScheme = if (isDark) darkColorScheme(
+        primary = Color(0xFF52D8FF),
+        background = Color(0xFF071426),
+        surface = Color(0xFF0B2037)
+    ) else lightColorScheme(
+        primary = Color(0xFF006B8F),
+        background = Color(0xFFF3F8FC),
+        surface = Color.White
+    )) {
+        CompositionLocalProviderLayout(isUrdu = isUrdu) {
+            Surface(modifier = Modifier.fillMaxSize(), color = MaterialTheme.colorScheme.background) {
+                Column(
+                    modifier = Modifier.fillMaxSize().verticalScroll(rememberScrollState()).padding(24.dp),
+                    verticalArrangement = Arrangement.spacedBy(16.dp),
+                    horizontalAlignment = Alignment.CenterHorizontally
+                ) {
+                    Text("AIVO", style = MaterialTheme.typography.headlineLarge, color = MaterialTheme.colorScheme.primary)
+                    Text(title, style = MaterialTheme.typography.titleLarge)
+                    Text(onboardingTitle, style = MaterialTheme.typography.headlineSmall)
+                    Text(onboardingBody, style = MaterialTheme.typography.bodyMedium)
+
+                    PreferenceCard(languageLabel) {
+                        ChoiceRow(listOf("English" to "en", "اردو" to "ur", "हिन्दी" to "hi"), language) {
+                            language = it
+                            savePreference(PREF_LANGUAGE, it)
+                        }
+                    }
+                    PreferenceCard(personaLabel) {
+                        ChoiceRow(listOf("Male" to "male", "Female" to "female"), persona) {
+                            persona = it
+                            savePreference(PREF_PERSONA, it)
+                        }
+                    }
+                    PreferenceCard(themeLabel) {
+                        ChoiceRow(listOf("Dark" to "dark", "Light" to "light"), theme) {
+                            theme = it
+                            savePreference(PREF_THEME, it)
+                        }
+                    }
+                    PreferenceCard(privacyLabel) {
+                        Text(privacyBody, style = MaterialTheme.typography.bodyMedium)
+                        Text(
+                            text = if (microphoneConsent.state == MicrophoneState.OFF) "MIC OFF" else "LISTENING",
+                            style = MaterialTheme.typography.titleLarge,
+                            color = MaterialTheme.colorScheme.primary
+                        )
+                    }
+                    PreferenceCard(pairingLabel) {
+                        Text(pairingBody, style = MaterialTheme.typography.bodyMedium)
+                    }
+                    PreferenceCard("AIVO service status") {
+                        Text(backendStatus, style = MaterialTheme.typography.bodyMedium)
+                    }
+                    Text("Persona preference: $persona", style = MaterialTheme.typography.bodySmall)
+                    Text("Chat, voice, and AI provider features are not connected yet.", style = MaterialTheme.typography.bodySmall)
+                }
+            }
+        }
+    }
+}
+
+@Composable
+private fun CompositionLocalProviderLayout(isUrdu: Boolean, content: @Composable () -> Unit) {
+    androidx.compose.runtime.CompositionLocalProvider(
+        LocalLayoutDirection provides if (isUrdu) LayoutDirection.Rtl else LayoutDirection.Ltr,
+        content = content
+    )
+}
+
+@Composable
+private fun PreferenceCard(title: String, content: @Composable () -> Unit) {
+    Card(modifier = Modifier.fillMaxWidth()) {
+        Column(modifier = Modifier.fillMaxWidth().padding(16.dp), verticalArrangement = Arrangement.spacedBy(10.dp)) {
+            Text(title, style = MaterialTheme.typography.titleMedium)
+            content()
+        }
+    }
+}
+
+@Composable
+private fun ChoiceRow(options: List<Pair<String, String>>, selected: String, onSelect: (String) -> Unit) {
+    Row(
+        modifier = Modifier.fillMaxWidth().horizontalScroll(rememberScrollState()),
+        horizontalArrangement = Arrangement.spacedBy(8.dp),
+        verticalAlignment = Alignment.CenterVertically
+    ) {
+        options.forEach { (label, value) ->
+            Button(onClick = { onSelect(value) }, enabled = selected != value) {
+                Text(label)
             }
         }
     }
