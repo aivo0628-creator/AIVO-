@@ -39,7 +39,7 @@ import java.util.UUID
 @Composable
 fun EncryptedLocalChatCard(language: String) {
     val context = LocalContext.current
-    val store = remember(context) { AndroidEncryptedConversationHistoryStore(context) }
+    val store = remember(context) { AndroidEncryptedConversationHistoryStore(context) }\n    val localAccountId = remember(context) {\n        val preferences = context.getSharedPreferences("aivo_preferences", android.content.Context.MODE_PRIVATE)\n        preferences.getString("local_offline_account_id", null) ?: UUID.randomUUID().toString().also { generated ->\n            check(preferences.edit().putString("local_offline_account_id", generated).commit()) {\n                "Unable to initialize the local offline account."\n            }\n        }\n    }
     val scope = rememberCoroutineScope()
     val messages = remember { mutableStateListOf<ChatMessage>() }
     var draft by remember { mutableStateOf("") }
@@ -61,7 +61,7 @@ fun EncryptedLocalChatCard(language: String) {
     LaunchedEffect(store) {
         historyStatus = try {
             val count = withContext(Dispatchers.IO) {
-                store.list(LOCAL_ACCOUNT_ID, limit = 20).size
+                store.list(localAccountId, limit = 20).size
             }
             "$count saved conversation(s) on this device."
         } catch (_: Exception) {
@@ -134,7 +134,7 @@ fun EncryptedLocalChatCard(language: String) {
                         scope.launch {
                             historyStatus = try {
                                 withContext(Dispatchers.IO) {
-                                    store.save(LOCAL_ACCOUNT_ID, summary, messages.toList())
+                                    store.save(localAccountId, summary, messageSnapshot)
                                 }
                                 "Conversation encrypted and saved on this device."
                             } catch (error: Exception) {
@@ -149,13 +149,13 @@ fun EncryptedLocalChatCard(language: String) {
             OutlinedButton(onClick = {
                 scope.launch {
                     historyStatus = try {
-                        val summaries = withContext(Dispatchers.IO) { store.list(LOCAL_ACCOUNT_ID, 20) }
+                        val summaries = withContext(Dispatchers.IO) { store.list(localAccountId, 20) }
                         if (summaries.isEmpty()) {
                             "No saved conversations yet."
                         } else {
                             val latest = summaries.first()
                             val restored = withContext(Dispatchers.IO) {
-                                store.find(LOCAL_ACCOUNT_ID, latest.id)
+                                store.find(localAccountId, latest.id)
                             }
                             conversationId = latest.id
                             createdAt = latest.createdAtEpochMillis
