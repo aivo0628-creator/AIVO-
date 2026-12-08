@@ -86,10 +86,10 @@ class AivoHttpsStatusClientTest {
 
         try {
             HttpsURLConnection.setDefaultSSLSocketFactory(clientContext.socketFactory)
-            HttpsURLConnection.setDefaultHostnameVerifier { hostname, _ -> hostname == "localhost" }
+            HttpsURLConnection.setDefaultHostnameVerifier { hostname, _ -> hostname == "127.0.0.1" }
 
             val result = AivoStatusClient.fetch(
-                "https://localhost:${server.localPort}",
+                "https://127.0.0.1:${server.localPort}",
                 allowLoopbackHttpForDevelopment = false
             )
             worker.join(5_000)
