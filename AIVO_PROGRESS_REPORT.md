@@ -11,7 +11,7 @@
 - The original archive was materialized from the user's Library during the 2026-12-08 execution session and re-verified: 59,197 bytes, outer ZIP integrity PASS, SHA-256 matches the expected value, and all 62 nested ZIPs pass integrity checks.
 - Each nested ZIP contains a phase README and `phase_config.json`.
 - The original binary archive and nested ZIP binaries are still not committed to GitHub; the Library copy is not a GitHub upload.
-- GitHub currently contains only Phase 01 README/config under `specifications/phases/`; no Phase 02–62 extracted source specifications are present.
+- GitHub contains authoritative Phase 01, Phase 02, and Phase 03 README/config files under `specifications/phases/`; Phase 04–62 source docs have not yet been extracted.
 - The manifest and prior integrity record are not substitutes for the original ZIP binaries.
 
 ## Current repository checkpoint
@@ -105,3 +105,11 @@
 - Windows DPAPI adapter uses current-user DPAPI and ciphertext-only files; Windows CI build and round-trip/delete tests passed in platform run `48107239619`.
 - Added server-side AI-provider adapter boundary; provider credentials are required server-side and are not exposed to clients.
 - Latest platform run `48107239619`: SUCCESS. Latest repository metadata validator run `48107239307` is queued/in progress at report refresh.
+
+
+## Phase source intake update
+
+- Phase 02 `README.md` and `phase_config.json` imported from the verified nested ZIP into `specifications/phases/Phase_02/`.
+- Phase 03 `README.md` and `phase_config.json` imported from the verified nested ZIP into `specifications/phases/Phase_03/`.
+- Both phases remain `NOT STARTED`; source import is not implementation evidence.
+- Phase 01 remains the active implementation phase.
