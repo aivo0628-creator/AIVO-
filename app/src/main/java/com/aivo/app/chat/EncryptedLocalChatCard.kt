@@ -54,7 +54,8 @@ import java.util.UUID
  */
 @Composable
 fun EncryptedLocalChatCard(language: String) {
-    val context = LocalContext.current\n    val lifecycleOwner = LocalLifecycleOwner.current
+    val context = LocalContext.current
+    val lifecycleOwner = LocalLifecycleOwner.current
     val store = remember(context) { AndroidEncryptedConversationHistoryStore(context) }
     val localAccountId = remember(context) {
         val preferences = context.getSharedPreferences("aivo_preferences", android.content.Context.MODE_PRIVATE)
