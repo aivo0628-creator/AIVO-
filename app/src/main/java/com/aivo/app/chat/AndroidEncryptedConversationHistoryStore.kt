@@ -75,12 +75,15 @@ class AndroidEncryptedConversationHistoryStore(
             "Message IDs must be unique within a conversation."
         }
         val history = readAccount(accountId)
-        val replacement = StoredConversation(conversation, messages.toList())
+        val alreadyExists = history.conversations.any { it.summary.id == conversation.id }
+        require(alreadyExists || history.conversations.size < MAX_CONVERSATIONS_PER_ACCOUNT) {
+            "Account has reached the local conversation limit; delete a conversation before adding another."
+        }
+        val record = StoredConversation(conversation, messages.toList())
         val updated = history.conversations
             .filterNot { it.summary.id == conversation.id }
-            .plus(replacement)
+            .plus(record)
             .sortedByDescending { it.summary.updatedAtEpochMillis }
-            .take(MAX_CONVERSATIONS_PER_ACCOUNT)
         writeAccount(accountId, AccountHistory(updated))
     }
 
