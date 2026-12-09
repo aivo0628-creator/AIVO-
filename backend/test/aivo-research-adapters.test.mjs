@@ -1,6 +1,6 @@
 import test from "node:test";
 import assert from "node:assert/strict";
-import { createBraveWebSearchProvider, createAiResearchSummarizer } from "../src/providers/aivo-research-adapters.mjs";
+import { createBraveWebSearchProvider, createAiResearchSummarizer, createAivoResearchRuntime } from "../src/providers/aivo-research-adapters.mjs";
 
 test("Brave Search adapter requires a server credential and official HTTPS endpoint", () => {
   assert.throws(() => createBraveWebSearchProvider({ credential: "short" }), TypeError);
@@ -66,4 +66,30 @@ test("AI research summarizer constrains output to JSON and labels source snippet
 test("AI research summarizer rejects non-JSON provider output", async () => {
   const summarizer = createAiResearchSummarizer({ provider: { complete: async () => ({ text: "No citations here." }) } });
   await assert.rejects(summarizer.summarize({ query: "AIVO", sources: [], signal: undefined }), /invalid structured output/);
+});
+
+test("AIVO research runtime composes authenticated search and AI summarization", async () => {
+  const runtime = createAivoResearchRuntime({
+    authenticate: async () => ({ userId: "user-runtime" }),
+    searchCredential: "server-secret-token-123456",
+    fetchImpl: async () => ({
+      ok: true,
+      json: async () => ({ web: { results: [
+        { title: "AIVO docs", url: "https://docs.example.org/aivo", description: "AIVO source text." }
+      ] } })
+    }),
+    aiProvider: {
+      complete: async ({ prompt }) => {
+        assert.match(prompt, /source-1/);
+        return { text: JSON.stringify({ summary: "AIVO is described in the documentation.", citations: ["source-1"], uncertainty: "Confirm the live docs." }) };
+      }
+    }
+  });
+  const result = await runtime.research({
+    authorization: "Bearer runtime-token",
+    body: { query: "AIVO docs" }
+  });
+  assert.equal(result.status, 200);
+  assert.deepEqual(result.body.citations, ["source-1"]);
+  assert.equal(result.body.sources[0].url, "https://docs.example.org/aivo");
 });
