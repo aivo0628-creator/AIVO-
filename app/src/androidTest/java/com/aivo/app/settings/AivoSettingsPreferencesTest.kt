@@ -15,14 +15,17 @@ class AivoSettingsPreferencesTest {
         assertTrue(AivoSettingsPreferences.reminderNotificationsEnabled(context))
         assertTrue(AivoSettingsPreferences.messagingNotificationsEnabled(context))
         assertFalse(AivoSettingsPreferences.lockScreenUpdatesEnabled(context))
+        assertFalse(AivoSettingsPreferences.appLockEnabled(context))
 
         AivoSettingsPreferences.writeBoolean(context, AivoSettingsPreferences.REMINDER_NOTIFICATIONS, false)
         AivoSettingsPreferences.writeBoolean(context, AivoSettingsPreferences.MESSAGING_NOTIFICATIONS, false)
         AivoSettingsPreferences.writeBoolean(context, AivoSettingsPreferences.LOCK_SCREEN_UPDATES, true)
+        AivoSettingsPreferences.writeBoolean(context, AivoSettingsPreferences.APP_LOCK_ENABLED, true)
 
         assertFalse(AivoSettingsPreferences.reminderNotificationsEnabled(context))
         assertFalse(AivoSettingsPreferences.messagingNotificationsEnabled(context))
         assertTrue(AivoSettingsPreferences.lockScreenUpdatesEnabled(context))
+        assertTrue(AivoSettingsPreferences.appLockEnabled(context))
         prefs.edit().clear().commit()
     }
 
