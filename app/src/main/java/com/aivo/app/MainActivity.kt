@@ -34,6 +34,7 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.platform.LocalLayoutDirection
+import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.unit.LayoutDirection
 import androidx.compose.ui.unit.dp
 import com.aivo.app.chat.EncryptedLocalChatCard
@@ -48,6 +49,9 @@ import com.aivo.app.developer.AivoBackgroundTaskStatusCard
 import com.aivo.app.settings.AivoSettingsCard
 import com.aivo.app.settings.AivoSettingsPreferences
 import com.aivo.app.security.AivoSecurityLockGate
+import com.aivo.app.security.AivoSecurityAuditCard
+import com.aivo.app.security.AivoSecurityAuditLog
+import com.aivo.app.security.AivoSecurityEventType
 import com.aivo.app.notifications.AivoNotificationRepository
 import com.aivo.shared.security.MicrophoneConsent
 import com.aivo.shared.security.MicrophoneState
@@ -89,11 +93,13 @@ class MainActivity : FragmentActivity() {
                             appLockEnabled = true
                             appUnlocked = false
                             AivoSettingsPreferences.writeBoolean(this, AivoSettingsPreferences.APP_LOCK_ENABLED, true)
+                            runCatching { AivoSecurityAuditLog.record(this, AivoSecurityEventType.APP_LOCK_ENABLED) }
                         }
                     } else {
                         appLockEnabled = false
                         appUnlocked = true
                         AivoSettingsPreferences.writeBoolean(this, AivoSettingsPreferences.APP_LOCK_ENABLED, false)
+                        runCatching { AivoSecurityAuditLog.record(this, AivoSecurityEventType.APP_LOCK_DISABLED) }
                     }
                 },
                 onAppUnlocked = { appUnlocked = true },
@@ -124,6 +130,7 @@ private fun AivoApp(
     savePreference: (String, String) -> Unit,
     saveBooleanPreference: (String, Boolean) -> Unit
 ) {
+    val context = LocalContext.current
     val microphoneConsent = remember { MicrophoneConsent.newSession() }
     var language by remember { mutableStateOf(initialLanguage.takeIf { it in listOf("en", "ur", "hi") } ?: "en") }
     var persona by remember { mutableStateOf(initialPersona.takeIf { it in listOf("male", "female") } ?: "male") }
