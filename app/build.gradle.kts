@@ -98,7 +98,8 @@ dependencies {
     implementation("androidx.camera:camera-camera2:1.4.2")
     implementation("androidx.camera:camera-lifecycle:1.4.2")
     implementation("androidx.camera:camera-view:1.4.2")
-    implementation("com.google.guava:listenablefuture:1.0")
+    // CameraX exposes Guava ListenableFuture in its public API; the 1.0 artifact is an empty compatibility stub.
+    implementation("com.google.guava:guava:33.4.0-android")
     implementation("androidx.biometric:biometric:1.1.0")
     implementation("androidx.fragment:fragment-ktx:1.8.5")
     debugImplementation("androidx.compose.ui:ui-tooling")
