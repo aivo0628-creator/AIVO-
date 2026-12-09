@@ -62,7 +62,7 @@
 - Fixed Android build errors found by CI in reminder receiver/scheduler and Gson forecast iteration; final combined Android build passed in run 48236208351.
 - Added Phase 08 and Phase 09 source requirement copies and implementation documents; updated the phase tracker with evidence.
 - Implemented Phase 10 AivoAiGateway backend boundary and assistant route; platform CI run `48236996135` passed (31 backend tests, 15 web tests/build, Windows WPF Release and DPAPI runtime tests). Real OIDC and provider configuration remain unavailable.
-- Implemented Phase 11 shared Developer Studio signed-task/approval/progress contracts with safety tests. Android CI run `48237339686` is pending; remote pairing and PC execution are not implemented.
+- Implemented Phase 11 shared Developer Studio signed-task/approval/progress contracts with safety tests. Android debug build/JVM tests passed in CI `48237339686`; remote pairing and PC execution are not implemented.
 - Added Phase 10 server-side AivoAiGateway contract and `/api/v1/assistant` endpoint, with authentication injection, bounded context/body, rate limits, timeouts, provider error containment, and CORS restrictions. Added backend regression tests; corrected a test-fixture ordering issue found by CI. Platform CI run `48236996135` passed: 31 backend tests, 15 web tests/build, Windows WPF Release build, and Windows DPAPI runtime tests.
 
 - Added baseline HTTP security headers to every JSON backend response: `X-Content-Type-Options: nosniff`, `X-Frame-Options: DENY`, `Referrer-Policy: no-referrer`, a restrictive `Content-Security-Policy`, and existing `Cache-Control: no-store`.
