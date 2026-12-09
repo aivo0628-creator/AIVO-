@@ -40,7 +40,7 @@ jobs:
             echo "Refusing to package local secrets or signing material."
             exit 1
           fi
-          zip -qr dist/AIVO_SOURCE.zip AIVO -x "AIVO/.git/*"
+          (cd package && zip -qr ../dist/AIVO_SOURCE.zip AIVO -x "AIVO/.git/*")
           unzip -t dist/AIVO_SOURCE.zip
           sha256sum dist/AIVO_SOURCE.zip | tee dist/AIVO_SOURCE.zip.sha256
           cp package/AIVO/SOURCE_PACKAGE_MANIFEST.txt dist/
