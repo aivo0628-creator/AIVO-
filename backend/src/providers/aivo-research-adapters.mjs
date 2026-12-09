@@ -16,7 +16,7 @@ export function createBraveWebSearchProvider({ credential, fetchImpl = fetch, en
       if (typeof query !== "string" || !query.trim() || query.length > 1_000) {
         throw new TypeError("A bounded research query is required.");
       }
-      const url = new URL(BRAVE_SEARCH_ENDPOINT);
+      const url = new URL(endpointUrl);
       url.searchParams.set("q", query);
       url.searchParams.set("count", "8");
       const response = await fetchImpl(url, {
