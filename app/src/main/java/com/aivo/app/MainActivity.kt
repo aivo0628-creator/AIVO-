@@ -36,6 +36,7 @@ import androidx.compose.ui.unit.dp
 import com.aivo.app.chat.EncryptedLocalChatCard
 import com.aivo.app.device.AndroidDeviceControlsCard
 import com.aivo.app.notifications.NotificationAccessCard
+import com.aivo.app.reminders.AivoRemindersCard
 import com.aivo.shared.security.MicrophoneConsent
 import com.aivo.shared.security.MicrophoneState
 import kotlinx.coroutines.Dispatchers
@@ -174,6 +175,7 @@ private fun AivoApp(
                     PreferenceCard(pairingLabel) {
                         Text(pairingBody, style = MaterialTheme.typography.bodyMedium)
                     }
+                    AivoRemindersCard()
                     PreferenceCard("AIVO service status") {
                         Text(backendStatus, style = MaterialTheme.typography.bodyMedium)
                     }
