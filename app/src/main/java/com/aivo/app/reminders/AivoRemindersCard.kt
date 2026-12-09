@@ -39,6 +39,8 @@ fun AivoRemindersCard() {
     var title by remember { mutableStateOf("") }
     var minutes by remember { mutableStateOf("10") }
     var recurrence by remember { mutableStateOf("none") }
+    var editingId by remember { mutableStateOf<String?>(null) }
+    var editingTitle by remember { mutableStateOf("") }
     var status by remember { mutableStateOf("Reminders are stored encrypted on this device.") }
     var loaded by remember { mutableStateOf(false) }
 
@@ -83,7 +85,7 @@ fun AivoRemindersCard() {
     val todayStart = Calendar.getInstance().apply {
         set(Calendar.HOUR_OF_DAY, 0); set(Calendar.MINUTE, 0); set(Calendar.SECOND, 0); set(Calendar.MILLISECOND, 0)
     }.timeInMillis
-    val tomorrowStart = todayStart + 24L * 60L * 60L * 1000L
+    val tomorrowStart = Calendar.getInstance().apply { timeInMillis = todayStart; add(Calendar.DAY_OF_MONTH, 1) }.timeInMillis
     val completedToday = reminders.count { it.isCompleted && (it.completedAtEpochMillis ?: 0L) >= todayStart }
     val dueToday = reminders.count { !it.isCompleted && it.dueAtEpochMillis in todayStart until tomorrowStart }
     val pending = reminders.count { !it.isCompleted }
@@ -143,13 +145,38 @@ fun AivoRemindersCard() {
             reminders.sortedBy { it.dueAtEpochMillis }.forEach { reminder ->
                 Column(verticalArrangement = Arrangement.spacedBy(6.dp)) {
                     Text(if (reminder.isCompleted) "Completed" else "Pending", style = MaterialTheme.typography.labelSmall)
-                    Text(reminder.title, style = MaterialTheme.typography.titleSmall)
+                    if (editingId == reminder.id) {
+                        OutlinedTextField(
+                            value = editingTitle,
+                            onValueChange = { editingTitle = it.take(120) },
+                            modifier = Modifier.fillMaxWidth(),
+                            label = { Text("Edit task title") },
+                            singleLine = true
+                        )
+                        Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+                            Button(onClick = {
+                                if (editingTitle.isNotBlank()) {
+                                    persist(reminders.map { if (it.id == reminder.id) it.copy(title = editingTitle.trim()) else it })
+                                    editingId = null
+                                }
+                            }, enabled = editingTitle.isNotBlank()) { Text("Save edit") }
+                            OutlinedButton(onClick = { editingId = null }) { Text("Cancel") }
+                        }
+                    } else {
+                        Text(reminder.title, style = MaterialTheme.typography.titleSmall)
+                    }
                     Text(
                         DateFormat.getDateTimeInstance(DateFormat.MEDIUM, DateFormat.SHORT).format(Date(reminder.dueAtEpochMillis)) +
                             " · " + reminder.recurrence,
                         style = MaterialTheme.typography.bodySmall
                     )
                     Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+                        if (editingId != reminder.id) {
+                            OutlinedButton(onClick = {
+                                editingId = reminder.id
+                                editingTitle = reminder.title
+                            }) { Text("Edit") }
+                        }
                         if (!reminder.isCompleted) {
                             OutlinedButton(onClick = {
                                 AivoReminderScheduler.cancel(context, reminder.id)
