@@ -72,7 +72,7 @@ GitHub Actions runs Android JVM tests, debug/release APK/AAB builds, API 35 emul
 - Phone-to-PC pairing and live cross-device synchronization are not connected.
 - Video timeline editing, rendering and export are not complete.
 - Windows MSIX signing and store publishing are not configured.
-- The public website is separate from the authenticated Web Platform. GitHub Pages deployment requires repository owner enablement.
+- The public website is separate from the authenticated Web Platform. GitHub Pages deployment requires repository owner enablement.\n- Phase 26 includes a protected source-grounded research API, Brave Search adapter and AI-provider summarizer; production runtime wiring needs server-side OIDC, Brave Search and AI-provider credentials.\n- Phase 27 currently provides shared document metadata/search/citation contracts only; file picking, extraction, encrypted metadata index and document UI are still pending.
 - Do not describe unsigned CI artifacts as production releases.
 
 ## Source package integrity
