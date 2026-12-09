@@ -9,6 +9,8 @@
 - Added local video preview with explicit Play/Pause controls and a project list with user-confirmed project-record deletion. Deleting a project does not delete the original video file.
 - Added instrumentation test for encrypted project metadata round-trip and plaintext title absence.
 
+**CI evidence:** Android debug build, JVM tests, and APK artifact generation passed in GitHub Actions run `48237707977`; artifact `aivo-android-debug` ID `16252561737` (9,393,389 bytes). Emulator/device instrumentation execution was skipped.
+
 ## Remaining work
 
 - Run Android build and instrumentation CI; verify picker grants, playback, rotation/lifecycle, revoked URI handling, and large media on physical devices.
