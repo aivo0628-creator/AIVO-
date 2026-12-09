@@ -8,13 +8,13 @@
 - Added Android document-picker image selection with persistable read permission and local preview.
 - Image intake accepts image MIME types only and enforces a 20 MiB limit. Preview decoding is downsampled to a maximum 1280-pixel dimension to reduce memory pressure.
 - Captured photos are written only to the app's private cache. A clear action deletes the cached capture and releases selected-image URI access.
-- No image bytes are uploaded or copied to a remote service. The UI truthfully reports that AI image understanding is unavailable until a multimodal AIVO provider is configured.
+- No image bytes are uploaded by the Android UI. The UI truthfully reports that AI image understanding is unavailable until a multimodal AIVO provider is configured.\n- Added a protected backend POST /api/v1/images/analyze gateway boundary: injected authentication is required; explicit consent is mandatory; MIME types are restricted to JPEG/PNG/WebP; canonical base64 payloads are capped at 5 MiB; prompts, per-user request rates, provider timeouts, and response size are bounded; provider details are not leaked; responses explicitly state stored=false. The route returns 503 when no provider is configured.
 - Photo editing is identified as an AIVO Photo Studio responsibility; no external editor is launched.
 
 ## Remaining work and blockers
 
-- Implement a secure authenticated multimodal AIVO AI gateway and provider integration after production identity and AI-provider credentials are configured.
-- Add image understanding, analysis, and description results with strict upload consent, bounded image payloads, retention controls, and clear user-visible upload state.
+- Connect a real multimodal provider adapter and production OIDC verifier after credentials are configured; the gateway boundary is implemented but no provider is active.
+- Connect the Android/Web/Windows clients to the protected route only after an authenticated account, explicit per-image upload confirmation, and a configured provider are available.
 - Build native AIVO Photo Studio editing operations; the current card is an image/camera intake foundation, not an editor.
 - Add Android device verification for camera permission grant/denial/revocation, CameraX preview/capture, lifecycle shutdown, picker access, and low-memory images.
 - Add Web and Windows image workflows and cross-platform Photo Studio integration.
