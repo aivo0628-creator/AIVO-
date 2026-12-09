@@ -1,5 +1,7 @@
 package com.aivo.app.notifications
 
+import com.aivo.app.settings.AivoSettingsPreferences
+
 import android.app.Notification
 import android.service.notification.NotificationListenerService
 import android.service.notification.StatusBarNotification
@@ -16,6 +18,10 @@ class AivoNotificationListenerService : NotificationListenerService() {
     }
 
     override fun onNotificationPosted(sbn: StatusBarNotification) {
+        if (!AivoSettingsPreferences.messagingNotificationsEnabled(this)) {
+            AivoNotificationRepository.clearAll()
+            return
+        }
         if (sbn.packageName !in SUPPORTED_MESSAGING_PACKAGES) return
 
         val extras = sbn.notification.extras ?: return
