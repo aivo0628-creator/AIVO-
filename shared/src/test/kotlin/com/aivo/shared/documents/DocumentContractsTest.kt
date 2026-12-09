@@ -32,6 +32,8 @@ class DocumentContractsTest {
             metadata.copy(sizeBytes = 100L * 1024 * 1024 + 1)
         }.isFailure)
         assertTrue(runCatching { metadata.copy(contentSha256 = "not-a-hash") }.isFailure)
+        assertTrue(runCatching { metadata.copy(contentUri = "https://example.org/private.pdf") }.isFailure)
+        assertTrue(runCatching { metadata.copy(contentUri = "content://" + "x".repeat(2_050)) }.isFailure)
     }
 
     @Test
