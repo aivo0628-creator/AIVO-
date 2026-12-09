@@ -61,6 +61,7 @@
 - Added Phase 09 JVM tests for weather parsing and malformed responses.
 - Fixed Android build errors found by CI in reminder receiver/scheduler and Gson forecast iteration; final combined Android build passed in run 48236208351.
 - Added Phase 08 and Phase 09 source requirement copies and implementation documents; updated the phase tracker with evidence.
+- Added Phase 10 server-side AivoAiGateway contract and `/api/v1/assistant` endpoint, with authentication injection, bounded context/body, rate limits, timeouts, provider error containment, and CORS restrictions. Added backend regression tests; first test run exposed a test-fixture ordering issue, which was corrected. Latest CI must be checked before pass is claimed.
 
 - Added baseline HTTP security headers to every JSON backend response: `X-Content-Type-Options: nosniff`, `X-Frame-Options: DENY`, `Referrer-Policy: no-referrer`, a restrictive `Content-Security-Policy`, and existing `Cache-Control: no-store`.
 - Added a backend regression test asserting these headers.
@@ -87,7 +88,8 @@
 - Phase 07: PARTIALLY COMPLETED. The Android notification center categorizes WhatsApp/SMS entries, shows read state, supports mark-read/clear/open, and provides manual Urdu/Hindi/English TTS announcements only after a user tap. Notification content is memory-only and announcements stop when the app backgrounds. Android build/JVM tests/instrumentation-source compilation passed in CI run 48146798770 (emulator runtime skipped); persistent history, preferences, system reminders/AI alerts, and physical-device verification remain.
 - Phase 08: PARTIALLY COMPLETED. Encrypted Android reminders/to-dos, one-time/daily/weekly inexact alarms, permission-on-create, reboot restoration, daily summary, title edit, complete/delete actions, and storage instrumentation tests are implemented. Combined Android build/JVM tests passed in CI `48236208351`; emulator/device alarm delivery remains unverified. See `docs/PHASE_08_IMPLEMENTATION.md`.
 - Phase 09: PARTIALLY COMPLETED. Open-Meteo current weather and 3-day forecast, manual coordinates, optional foreground location permission, no background tracking or saved coordinates, offline error handling, and JVM parser tests are implemented. Combined Android build/JVM tests passed in CI `48236208351`; device permission/offline tests and attribution review remain. See `docs/PHASE_09_IMPLEMENTATION.md`.
-- Phases 10–62: NOT STARTED. Original source README/config files are preserved and indexed; individual implementation remains pending.
+- Phase 10: PARTIALLY COMPLETED. Backend AivoAiGateway and POST /api/v1/assistant now enforce injected authentication, bounded context, no client system role, per-user rate limits, provider timeouts, JSON/body limits, and protected CORS. It returns an honest 503 until a real identity verifier and AI provider are configured. Backend CI is pending; see `docs/PHASE_10_IMPLEMENTATION.md`.
+- Phases 11–62: NOT STARTED. Original source README/config files are preserved and indexed; individual implementation remains pending.
 
 ## Blockers
 1. The original ZIP is integrity-verified in the user's Library. A separate extracted Phase 04–62 ZIP (59 phases, 118 README/config files) is prepared as a downloadable artifact; the binary archive itself is not committed to GitHub.
@@ -98,7 +100,7 @@
 
 - Perform physical-device acceptance for Android microphone permission, MIC OFF/LISTENING, stop-on-lock/background, Urdu/Hindi/English recognition, TTS, notification access grant/revoke, and app-launch/settings workflows. CI build success does not replace device testing.
 - Verify the latest Phase 09 Android build and fix any compiler/test failures before proceeding.
-- Continue Phase 10 AivoAiGateway with secure backend-side provider routing; real inference remains blocked until a production endpoint and provider credentials are supplied.
+- Verify the latest backend CI for Phase 10 and fix any remaining failures. Real inference remains blocked until an OIDC verifier and production provider credentials/endpoint are configured.
 - After platform foundations, implement the independent AIVO Video Studio phases 49–52; media SDK/provider availability and licensing must be verified before claiming editing/export features.
 - Preserve all completed work and keep phase statuses evidence-based; do not mark blocked or unverified features complete.
 
