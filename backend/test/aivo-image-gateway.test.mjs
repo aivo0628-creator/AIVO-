@@ -46,6 +46,12 @@ test("image gateway requires explicit consent, supported MIME, and canonical bou
   const malformed = await gateway.analyze(request({ imageBase64: "%%%=" }));
   assert.equal(malformed.body.detail, "invalid_image_payload");
 
+  const mismatched = await gateway.analyze(request({
+    mimeType: "image/png",
+    imageBase64: tinyImage
+  }));
+  assert.equal(mismatched.body.detail, "image_content_type_mismatch");
+
   const tooLarge = await gateway.analyze(request({ imageBase64: Buffer.alloc(5 * 1024 * 1024 + 1).toString("base64") }));
   assert.equal(tooLarge.body.detail, "invalid_image_payload");
 });
