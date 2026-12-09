@@ -2,6 +2,7 @@
 -keepattributes Signature,*Annotation*,InnerClasses,EnclosingMethod
 -keep class com.aivo.shared.** { *; }
 -keep class com.aivo.app.reminders.** { *; }
+-keep class com.aivo.app.chat.** { *; }
 -keep class com.aivo.app.video.** { *; }
 -keep class com.aivo.app.backup.** { *; }
 -keep class com.aivo.app.security.AivoSecurityAuditEvent { *; }
