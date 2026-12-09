@@ -21,6 +21,7 @@ import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
+import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.LocalContext
@@ -29,10 +30,15 @@ import java.text.DateFormat
 import java.util.Calendar
 import java.util.Date
 import java.util.UUID
+import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.launch
+import kotlinx.coroutines.withContext
 
 @Composable
 fun AivoRemindersCard() {
     val context = LocalContext.current
+    val scope = rememberCoroutineScope()
+    var saving by remember { mutableStateOf(false) }
     var reminders by remember { mutableStateOf<List<AivoReminder>>(emptyList()) }
     var title by remember { mutableStateOf("") }
     var minutes by remember { mutableStateOf("10") }
@@ -51,7 +57,7 @@ fun AivoRemindersCard() {
 
     LaunchedEffect(context) {
         try {
-            reminders = AivoReminderStore(context).load()
+            reminders = withContext(Dispatchers.IO) { AivoReminderStore(context).load() }
             reminders.filter { !it.isCompleted }
                 .forEach { AivoReminderScheduler.schedule(context, it) }
             loaded = true
@@ -71,12 +77,17 @@ fun AivoRemindersCard() {
     }
 
     fun persist(updated: List<AivoReminder>) {
-        try {
-            AivoReminderStore(context).save(updated)
-            reminders = updated
-            status = "Reminder changes saved with Android Keystore encryption."
-        } catch (error: Exception) {
-            status = error.message ?: "Unable to save reminder changes."
+        saving = true
+        scope.launch {
+            try {
+                withContext(Dispatchers.IO) { AivoReminderStore(context).save(updated) }
+                reminders = updated
+                status = "Reminder changes saved with Android Keystore encryption."
+            } catch (error: Exception) {
+                status = error.message ?: "Unable to save reminder changes."
+            } finally {
+                saving = false
+            }
         }
     }
 
@@ -117,7 +128,7 @@ fun AivoRemindersCard() {
                 }
             }
             Button(
-                enabled = loaded && title.isNotBlank() && (minutes.toLongOrNull() ?: 0L) in 1L..525600L && reminders.size < AivoReminderStore.MAX_REMINDERS,
+                enabled = loaded && !saving && title.isNotBlank() && (minutes.toLongOrNull() ?: 0L) in 1L..525600L && reminders.size < AivoReminderStore.MAX_REMINDERS,
                 onClick = {
                     requestNotificationPermission()
                     val delayMillis = (minutes.toLongOrNull() ?: 10L) * 60_000L
@@ -127,15 +138,20 @@ fun AivoRemindersCard() {
                         dueAtEpochMillis = System.currentTimeMillis() + delayMillis,
                         recurrence = recurrence
                     )
-                    try {
-                        val updated = reminders + reminder
-                        AivoReminderStore(context).save(updated)
-                        reminders = updated
-                        AivoReminderScheduler.schedule(context, reminder)
-                        title = ""
-                        status = "Reminder scheduled. Android may deliver inexact alarms later to save battery."
-                    } catch (error: Exception) {
-                        status = error.message ?: "Unable to schedule reminder."
+                    val updated = reminders + reminder
+                    saving = true
+                    scope.launch {
+                        try {
+                            withContext(Dispatchers.IO) { AivoReminderStore(context).save(updated) }
+                            reminders = updated
+                            AivoReminderScheduler.schedule(context, reminder)
+                            title = ""
+                            status = "Reminder scheduled. Android may deliver inexact alarms later to save battery."
+                        } catch (error: Exception) {
+                            status = error.message ?: "Unable to schedule reminder."
+                        } finally {
+                            saving = false
+                        }
                     }
                 }
             ) { Text("Save and schedule reminder") }
