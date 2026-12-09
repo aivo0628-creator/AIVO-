@@ -141,7 +141,13 @@ fun AivoPhotoIntakeCard(language: String) {
 
     DisposableEffect(lifecycleOwner, cameraActive) {
         val observer = LifecycleEventObserver { _, event ->
-            if (event == Lifecycle.Event.ON_STOP) cameraActive = false
+            if (event == Lifecycle.Event.ON_STOP) {
+                cameraActive = false
+            } else if (event == Lifecycle.Event.ON_RESUME) {
+                val granted = ContextCompat.checkSelfPermission(context, Manifest.permission.CAMERA) == PackageManager.PERMISSION_GRANTED
+                cameraGranted = granted
+                if (!granted) cameraActive = false
+            }
         }
         lifecycleOwner.lifecycle.addObserver(observer)
         onDispose {
