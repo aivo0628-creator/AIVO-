@@ -21,7 +21,7 @@ enum class AivoRecoveryAction {
     OPEN_HEALTH_CONNECT_SETTINGS,
     RESELECT_MEDIA_SOURCE,
     RESTART_USER_TASK,
-    RESTORE_FROM_VERIFIED_BACKUP,
+    REENTER_BACKUP_PASSPHRASE,
     STOP_AND_PRESERVE_DATA,
     REPORT_ONLY
 }
@@ -49,7 +49,7 @@ object AivoSelfHealingEngine {
         return when (category) {
             AivoFailureCategory.NETWORK_UNAVAILABLE -> {
                 if (retryCount < MAX_AUTOMATIC_RETRIES) {
-                    AivoRecoveryPlan(category, AivoRecoveryAction.RETRY_WITH_BACKOFF, 1_000L shl retryCount, false, true, "network_retry_available")
+                    AivoRecoveryPlan(category, AivoRecoveryAction.RETRY_WITH_BACKOFF, 1_000L * (1 shl retryCount), false, true, "network_retry_available")
                 } else {
                     AivoRecoveryPlan(category, AivoRecoveryAction.REPORT_ONLY, null, true, true, "network_retry_limit_reached")
                 }
@@ -69,7 +69,7 @@ object AivoSelfHealingEngine {
             AivoFailureCategory.BACKGROUND_SERVICE_STOPPED ->
                 AivoRecoveryPlan(category, AivoRecoveryAction.RESTART_USER_TASK, null, true, true, "background_task_requires_user_restart")
             AivoFailureCategory.BACKUP_AUTHENTICATION_FAILED ->
-                AivoRecoveryPlan(category, AivoRecoveryAction.RESTORE_FROM_VERIFIED_BACKUP, null, true, true, "backup_passphrase_or_integrity_failed")
+                AivoRecoveryPlan(category, AivoRecoveryAction.REENTER_BACKUP_PASSPHRASE, null, true, true, "backup_passphrase_or_integrity_failed")
             AivoFailureCategory.UNKNOWN ->
                 AivoRecoveryPlan(category, AivoRecoveryAction.REPORT_ONLY, null, true, true, "unknown_failure_report_only")
         }
