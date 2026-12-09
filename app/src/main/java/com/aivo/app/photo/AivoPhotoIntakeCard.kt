@@ -292,7 +292,7 @@ private fun decodeImageFile(file: File): Bitmap? {
     )
 }
 
-private fun calculateSampleSize(width: Int, height: Int): Int {
+internal fun calculateSampleSize(width: Int, height: Int): Int {
     var sample = 1
     while (width / sample > 1280 || height / sample > 1280) sample *= 2
     return sample
