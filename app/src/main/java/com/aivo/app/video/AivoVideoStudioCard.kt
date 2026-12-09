@@ -36,6 +36,8 @@ import com.aivo.shared.video.VideoProject
 import com.aivo.shared.video.VideoTimelineClip
 import com.aivo.shared.video.VideoProcessingStatus
 import com.aivo.shared.video.VideoExportStatus
+import com.aivo.app.recovery.AivoSelfHealingRepository
+import com.aivo.shared.recovery.AivoFailureCategory
 import java.util.UUID
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.launch
@@ -118,6 +120,7 @@ fun AivoVideoStudioCard() {
                     status = "Preview ready. Tap Play preview to start playback."
                 }
                 setOnErrorListener { _, _, _ ->
+                    AivoSelfHealingRepository.recordAsync(context, AivoFailureCategory.VIDEO_SOURCE_ACCESS_LOST)
                     status = "Preview unavailable. The source file may have moved or its permission was revoked."
                     true
                 }
