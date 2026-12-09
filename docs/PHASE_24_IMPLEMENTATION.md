@@ -8,7 +8,7 @@
 - Privacy page documents microphone-off default, Health Connect read-only steps access, in-memory notification capture, encrypted local storage, selected-folder cleaner behavior, and the limited backup scope.
 - Downloads page links to the official GitHub Actions and Releases pages; it clearly states that no signed production release is available and warns against installing unsigned CI artifacts.
 - Added a Node-based local link/content validator and a GitHub Pages workflow that validates and deploys the `website/` directory separately.
-- The deployment workflow attempts to enable GitHub Pages through the Pages configuration action; live deployment still depends on repository permissions and successful workflow execution.
+- Website CI validates all five pages and uploads a `aivo-official-website` artifact. Live deployment is gated on the owner enabling Settings → Pages → GitHub Actions and setting repository variable `AIVO_PAGES_ENABLED=true`; the current GitHub token cannot create or change repository Pages settings.
 
 ## Remaining work
 
