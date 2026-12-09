@@ -39,6 +39,7 @@ import androidx.compose.ui.unit.LayoutDirection
 import androidx.compose.ui.unit.dp
 import com.aivo.app.chat.EncryptedLocalChatCard
 import com.aivo.app.device.AndroidDeviceControlsCard
+import com.aivo.app.documents.AivoDocumentLibraryCard
 import com.aivo.app.notifications.NotificationAccessCard
 import com.aivo.app.reminders.AivoRemindersCard
 import com.aivo.app.weather.AivoWeatherCard
@@ -263,6 +264,7 @@ private fun AivoApp(
                     AivoRemindersCard()
                     AivoWeatherCard()
                     AivoVideoStudioCard()
+                    AivoDocumentLibraryCard(language = language)
                     AivoHealthConnectCard()
                     AivoCleanerCard()
                     AivoBackgroundTaskStatusCard(enabled = lockScreenUpdatesEnabled)
