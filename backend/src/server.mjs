@@ -97,7 +97,37 @@ export function createServer({
       }
     }
 
-    if (isImageRoute) {\n      if (request.method !== "POST") {\n        response.setHeader("allow", "POST, OPTIONS");\n        return json(response, 405, { error: "method_not_allowed" });\n      }\n      if (!imageGateway || typeof imageGateway.analyze !== "function") {\n        return json(response, 503, { error: "image_analysis_runtime_not_configured" });\n      }\n      if (request.headers["content-type"]?.split(";")[0]?.trim().toLowerCase() !== "application/json") {\n        return json(response, 415, { error: "content_type_must_be_application_json" });\n      }\n      let body;\n      try {\n        body = await readJsonBody(request, 7 * 1024 * 1024);\n      } catch (error) {\n        return json(response, error.code === "body_too_large" ? 413 : 400, {\n          error: error.code === "body_too_large" ? "request_body_too_large" : "invalid_json"\n        });\n      }\n      try {\n        const result = await imageGateway.analyze({\n          authorization: request.headers.authorization,\n          body\n        });\n        return json(response, result.status, result.body);\n      } catch {\n        return json(response, 502, { error: "image_analysis_gateway_unavailable" });\n      }\n    }\n\n    if (isResearchRoute) {
+    if (isImageRoute) {
+      if (request.method !== "POST") {
+        response.setHeader("allow", "POST, OPTIONS");
+        return json(response, 405, { error: "method_not_allowed" });
+      }
+      if (!imageGateway || typeof imageGateway.analyze !== "function") {
+        return json(response, 503, { error: "image_analysis_runtime_not_configured" });
+      }
+      if (request.headers["content-type"]?.split(";")[0]?.trim().toLowerCase() !== "application/json") {
+        return json(response, 415, { error: "content_type_must_be_application_json" });
+      }
+      let body;
+      try {
+        body = await readJsonBody(request, 7 * 1024 * 1024);
+      } catch (error) {
+        return json(response, error.code === "body_too_large" ? 413 : 400, {
+          error: error.code === "body_too_large" ? "request_body_too_large" : "invalid_json"
+        });
+      }
+      try {
+        const result = await imageGateway.analyze({
+          authorization: request.headers.authorization,
+          body
+        });
+        return json(response, result.status, result.body);
+      } catch {
+        return json(response, 502, { error: "image_analysis_gateway_unavailable" });
+      }
+    }
+
+    if (isResearchRoute) {
       if (request.method !== "POST") {
         response.setHeader("allow", "POST, OPTIONS");
         return json(response, 405, { error: "method_not_allowed" });
