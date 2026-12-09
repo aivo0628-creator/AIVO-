@@ -28,6 +28,8 @@ import androidx.compose.ui.unit.dp
 import com.aivo.app.reminders.AivoReminderScheduler
 import com.aivo.app.reminders.AivoReminderStore
 import com.aivo.app.settings.AivoSettingsPreferences
+import com.aivo.app.recovery.AivoSelfHealingRepository
+import com.aivo.shared.recovery.AivoFailureCategory
 import com.google.gson.Gson
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.launch
@@ -117,6 +119,9 @@ fun AivoBackupCard() {
                     pendingRestore = bundle
                     status = "Backup verified. Review its contents before restoring."
                 } catch (error: Exception) {
+                    if (error is SecurityException) {
+                        AivoSelfHealingRepository.recordAsync(context, AivoFailureCategory.BACKUP_AUTHENTICATION_FAILED)
+                    }
                     status = error.message ?: "Backup import or passphrase verification failed."
                 } finally {
                     decrypted?.fill(0)
