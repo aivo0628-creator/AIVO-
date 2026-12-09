@@ -42,6 +42,9 @@ import com.aivo.app.video.AivoVideoStudioCard
 import com.aivo.app.health.AivoHealthConnectCard
 import com.aivo.app.cleaner.AivoCleanerCard
 import com.aivo.app.developer.AivoBackgroundTaskStatusCard
+import com.aivo.app.settings.AivoSettingsCard
+import com.aivo.app.settings.AivoSettingsPreferences
+import com.aivo.app.notifications.AivoNotificationRepository
 import com.aivo.shared.security.MicrophoneConsent
 import com.aivo.shared.security.MicrophoneState
 import kotlinx.coroutines.Dispatchers
@@ -61,7 +64,11 @@ class MainActivity : ComponentActivity() {
                 initialLanguage = preferences.getString(PREF_LANGUAGE, "en") ?: "en",
                 initialPersona = preferences.getString(PREF_PERSONA, "male") ?: "male",
                 initialTheme = preferences.getString(PREF_THEME, "dark") ?: "dark",
-                savePreference = { key, value -> preferences.edit().putString(key, value).apply() }
+                initialReminderNotificationsEnabled = preferences.getBoolean(AivoSettingsPreferences.REMINDER_NOTIFICATIONS, true),
+                initialMessagingNotificationsEnabled = preferences.getBoolean(AivoSettingsPreferences.MESSAGING_NOTIFICATIONS, true),
+                initialLockScreenUpdatesEnabled = preferences.getBoolean(AivoSettingsPreferences.LOCK_SCREEN_UPDATES, false),
+                savePreference = { key, value -> preferences.edit().putString(key, value).apply() },
+                saveBooleanPreference = { key, value -> AivoSettingsPreferences.writeBoolean(this, key, value) }
             )
         }
     }
@@ -72,12 +79,19 @@ private fun AivoApp(
     initialLanguage: String,
     initialPersona: String,
     initialTheme: String,
-    savePreference: (String, String) -> Unit
+    initialReminderNotificationsEnabled: Boolean,
+    initialMessagingNotificationsEnabled: Boolean,
+    initialLockScreenUpdatesEnabled: Boolean,
+    savePreference: (String, String) -> Unit,
+    saveBooleanPreference: (String, Boolean) -> Unit
 ) {
     val microphoneConsent = remember { MicrophoneConsent.newSession() }
     var language by remember { mutableStateOf(initialLanguage.takeIf { it in listOf("en", "ur", "hi") } ?: "en") }
     var persona by remember { mutableStateOf(initialPersona.takeIf { it in listOf("male", "female") } ?: "male") }
     var theme by remember { mutableStateOf(initialTheme.takeIf { it in listOf("dark", "light") } ?: "dark") }
+    var reminderNotificationsEnabled by remember { mutableStateOf(initialReminderNotificationsEnabled) }
+    var messagingNotificationsEnabled by remember { mutableStateOf(initialMessagingNotificationsEnabled) }
+    var lockScreenUpdatesEnabled by remember { mutableStateOf(initialLockScreenUpdatesEnabled) }
     var backendStatus by remember { mutableStateOf("Checking configured AIVO backend…") }
 
     LaunchedEffect(BuildConfig.AIVO_API_BASE_URL) {
@@ -180,12 +194,28 @@ private fun AivoApp(
                     PreferenceCard(pairingLabel) {
                         Text(pairingBody, style = MaterialTheme.typography.bodyMedium)
                     }
+                    AivoSettingsCard(
+                        reminderNotificationsEnabled = reminderNotificationsEnabled,
+                        messagingNotificationsEnabled = messagingNotificationsEnabled,
+                        lockScreenUpdatesEnabled = lockScreenUpdatesEnabled,
+                        onSettingChanged = { key, value ->
+                            when (key) {
+                                AivoSettingsPreferences.REMINDER_NOTIFICATIONS -> reminderNotificationsEnabled = value
+                                AivoSettingsPreferences.MESSAGING_NOTIFICATIONS -> {
+                                    messagingNotificationsEnabled = value
+                                    if (!value) AivoNotificationRepository.clearAll()
+                                }
+                                AivoSettingsPreferences.LOCK_SCREEN_UPDATES -> lockScreenUpdatesEnabled = value
+                            }
+                            saveBooleanPreference(key, value)
+                        }
+                    )
                     AivoRemindersCard()
                     AivoWeatherCard()
                     AivoVideoStudioCard()
                     AivoHealthConnectCard()
                     AivoCleanerCard()
-                    AivoBackgroundTaskStatusCard()
+                    AivoBackgroundTaskStatusCard(enabled = lockScreenUpdatesEnabled)
                     PreferenceCard("AIVO service status") {
                         Text(backendStatus, style = MaterialTheme.typography.bodyMedium)
                     }
