@@ -91,6 +91,7 @@ fun AivoDocumentLibraryCard(language: String) {
                     val name = details?.first?.takeIf { it.isNotBlank() } ?: "Selected document"
                     val size = details?.second
                     if (size == null || size < 0 || size > MAX_DOCUMENT_BYTES) {
+                        context.contentResolver.releasePersistableUriPermission(uri, Intent.FLAG_GRANT_READ_URI_PERMISSION)
                         return@withContext labels[8]
                     }
                     val mimeType = context.contentResolver.getType(uri) ?: "application/octet-stream"
@@ -112,8 +113,10 @@ fun AivoDocumentLibraryCard(language: String) {
                     store.upsert(accountId, metadata)
                     "Imported: ${metadata.displayName}"
                 } catch (_: SecurityException) {
+                    runCatching { context.contentResolver.releasePersistableUriPermission(uri, Intent.FLAG_GRANT_READ_URI_PERMISSION) }
                     labels[9]
                 } catch (_: Exception) {
+                    runCatching { context.contentResolver.releasePersistableUriPermission(uri, Intent.FLAG_GRANT_READ_URI_PERMISSION) }
                     labels[5]
                 }
             }
