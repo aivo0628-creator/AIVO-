@@ -9,6 +9,8 @@
 - The settings dashboard clearly reports which account providers, PC pairing, realistic avatar artwork, and lip-sync functions remain unavailable.
 - Microphone remains OFF by default; no wake-word/background listening control is exposed.
 
+**CI evidence:** Android debug build, JVM tests, and APK artifact generation passed in GitHub Actions run `48239640561`; artifact `aivo-android-debug` ID `16253337660` (11,411,087 bytes). Emulator/device instrumentation was skipped.
+
 ## Remaining work
 
 - Add secure account connection/disconnection UI after real identity providers are configured.
