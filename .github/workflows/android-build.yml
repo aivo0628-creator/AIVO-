@@ -117,3 +117,15 @@ jobs:
           name: aivo-android-release-aab
           path: app/build/outputs/bundle/release/*.aab
           if-no-files-found: error
+      - name: Run Android instrumentation tests on API 30 emulator
+        uses: reactivecircus/android-emulator-runner@v2
+        env:
+          ANDROID_I_WANT_MY_TCG: "yes"
+        with:
+          api-level: 30
+          target: default
+          arch: x86
+          emulator-boot-timeout: 900
+          disable-animations: true
+          emulator-options: -no-window -gpu swiftshader_indirect -no-snapshot -noaudio -no-boot-anim -accel off
+          script: ./gradlew --no-daemon connectedDebugAndroidTest
