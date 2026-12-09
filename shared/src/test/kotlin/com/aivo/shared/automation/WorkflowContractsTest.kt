@@ -6,14 +6,15 @@ import org.junit.Test
 class WorkflowContractsTest {
     private fun workflow(
         risk: WorkflowActionRisk = WorkflowActionRisk.READ_ONLY,
-        enabled: Boolean = true
+        enabled: Boolean = true,
+        actions: List<WorkflowAction> = listOf(WorkflowAction("notifications.read", risk = risk))
     ) = AivoWorkflow(
         id = "daily-summary",
         accountId = "account-1",
         name = "Daily summary",
         enabled = enabled,
         trigger = WorkflowTrigger(WorkflowTriggerType.SCHEDULED, scheduleExpression = "0 9 * * *"),
-        actions = listOf(WorkflowAction("notifications.read", risk = risk))
+        actions = actions
     )
 
     @Test fun scheduledTriggerRequiresExpression() {
