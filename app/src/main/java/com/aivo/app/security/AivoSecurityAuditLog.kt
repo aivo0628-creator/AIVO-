@@ -5,6 +5,10 @@ import com.aivo.shared.storage.SecretAlias
 import com.google.gson.Gson
 import com.google.gson.reflect.TypeToken
 import java.util.UUID
+import kotlinx.coroutines.CoroutineScope
+import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.SupervisorJob
+import kotlinx.coroutines.launch
 
 enum class AivoSecurityEventType {
     APP_LOCK_ENABLED,
@@ -38,6 +42,11 @@ data class AivoSecurityAuditEvent(
 
 object AivoSecurityAuditLog {
     private const val MAX_EVENTS = 500
+    private val ioScope = CoroutineScope(SupervisorJob() + Dispatchers.IO)
+
+    fun recordAsync(context: Context, type: AivoSecurityEventType) {
+        ioScope.launch { runCatching { record(context.applicationContext, type) } }
+    }
     private val gson = Gson()
     private val listType = object : TypeToken<List<AivoSecurityAuditEvent>>() {}.type
     private val alias = SecretAlias.from("aivo.security.audit.v1")
