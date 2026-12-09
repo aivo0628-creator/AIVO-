@@ -10,6 +10,8 @@
 - Does not request background health access, write health records, store health data, upload health data, or make diagnoses.
 - Compatible smartwatch/vendor data can appear through Health Connect when the user has connected a supported source there.
 
+**CI evidence:** Android debug build and JVM tests passed in GitHub Actions run `48238390570`; artifact `aivo-android-debug` ID `16253433172` (11,339,622 bytes). Emulator/device Health Connect instrumentation was skipped.
+
 ## Remaining work
 
 - Run Android CI and verify the Health Connect SDK dependency/API compatibility.
