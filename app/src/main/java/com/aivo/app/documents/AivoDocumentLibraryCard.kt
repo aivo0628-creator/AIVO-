@@ -94,12 +94,13 @@ fun AivoDocumentLibraryCard(language: String) {
                         context.contentResolver.releasePersistableUriPermission(uri, Intent.FLAG_GRANT_READ_URI_PERMISSION)
                         return@withContext labels[8]
                     }
-                    val mimeType = context.contentResolver.getType(uri) ?: "application/octet-stream"
-                    val format = DocumentFormat.fromMimeType(mimeType) ?: DocumentFormat.fromFileName(name)
+                    val suppliedMimeType = context.contentResolver.getType(uri) ?: "application/octet-stream"
+                    val format = DocumentFormat.fromMimeType(suppliedMimeType) ?: DocumentFormat.fromFileName(name)
                     if (format == null) {
                         context.contentResolver.releasePersistableUriPermission(uri, Intent.FLAG_GRANT_READ_URI_PERMISSION)
                         return@withContext labels[7]
                     }
+                    val mimeType = resolveDocumentMimeType(suppliedMimeType, name, format)
                     val metadata = DocumentMetadata(
                         id = UUID.randomUUID().toString(),
                         accountId = accountId,
@@ -199,3 +200,19 @@ fun AivoDocumentLibraryCard(language: String) {
 }
 
 private const val MAX_DOCUMENT_BYTES = 100L * 1024 * 1024
+
+private fun resolveDocumentMimeType(supplied: String, fileName: String, format: DocumentFormat): String {
+    if (supplied in format.mimeTypes) return supplied
+    val inferred = when (fileName.substringAfterLast('.', "").lowercase()) {
+        "pdf" -> "application/pdf"
+        "docx" -> "application/vnd.openxmlformats-officedocument.wordprocessingml.document"
+        "txt" -> "text/plain"
+        "md", "markdown" -> "text/markdown"
+        "csv" -> "text/csv"
+        "jpg", "jpeg" -> "image/jpeg"
+        "png" -> "image/png"
+        "webp" -> "image/webp"
+        else -> null
+    }
+    return inferred?.takeIf { it in format.mimeTypes } ?: format.mimeTypes.first()
+}
