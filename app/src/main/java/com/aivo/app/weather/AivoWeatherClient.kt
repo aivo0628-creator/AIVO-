@@ -36,9 +36,17 @@ internal object AivoWeatherClient {
                 throw IllegalStateException("Weather service returned an unexpected response.")
             }
             val payload = connection.inputStream.use { stream ->
-                val bytes = stream.readNBytes(MAX_RESPONSE_BYTES + 1)
-                require(bytes.size <= MAX_RESPONSE_BYTES) { "Weather response was too large." }
-                String(bytes, Charsets.UTF_8)
+                val output = java.io.ByteArrayOutputStream()
+                val buffer = ByteArray(4_096)
+                var total = 0
+                while (true) {
+                    val count = stream.read(buffer)
+                    if (count < 0) break
+                    total += count
+                    require(total <= MAX_RESPONSE_BYTES) { "Weather response was too large." }
+                    output.write(buffer, 0, count)
+                }
+                String(output.toByteArray(), Charsets.UTF_8)
             }
             parse(payload)
         } finally {
