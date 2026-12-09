@@ -52,6 +52,7 @@ import com.aivo.app.security.AivoSecurityLockGate
 import com.aivo.app.security.AivoSecurityAuditCard
 import com.aivo.app.security.AivoSecurityAuditLog
 import com.aivo.app.security.AivoSecurityEventType
+import com.aivo.app.backup.AivoBackupCard
 import com.aivo.app.notifications.AivoNotificationRepository
 import com.aivo.shared.security.MicrophoneConsent
 import com.aivo.shared.security.MicrophoneState
