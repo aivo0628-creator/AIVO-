@@ -18,7 +18,8 @@ const json = (response, statusCode, payload) => {
 export function createServer({
   serviceToken = process.env.AIVO_SERVICE_TOKEN,
   webOrigins = process.env.AIVO_WEB_ORIGINS ?? "",
-  assistantGateway = null
+  assistantGateway = null,
+  researchGateway = null
 } = {}) {
   const allowedOrigins = new Set(
     String(webOrigins).split(",").map((origin) => origin.trim()).filter(Boolean)
@@ -27,10 +28,11 @@ export function createServer({
   return createHttpServer(async (request, response) => {
     const origin = request.headers.origin;
     const isAssistantRoute = request.url === "/api/v1/assistant";
+    const isResearchRoute = request.url === "/api/v1/research";
     const isPublicApiRoute = request.url === "/health"
       || request.url === "/api/health"
       || request.url === "/api/v1/status";
-    const isCorsRoute = isPublicApiRoute || isAssistantRoute;
+    const isCorsRoute = isPublicApiRoute || isAssistantRoute || isResearchRoute;
 
     if (request.method !== "OPTIONS" && origin && allowedOrigins.has(origin) && isCorsRoute) {
       response.setHeader("access-control-allow-origin", origin);
@@ -41,11 +43,12 @@ export function createServer({
       const requestedMethod = request.headers["access-control-request-method"];
       const requestedHeaders = String(request.headers["access-control-request-headers"] ?? "")
         .split(",").map((header) => header.trim().toLowerCase()).filter(Boolean);
-      const allowedHeaders = isAssistantRoute
+      const isProtectedPost = isAssistantRoute || isResearchRoute;
+      const allowedHeaders = isProtectedPost
         ? new Set(["accept", "content-type", "authorization"])
         : new Set(["accept"]);
       const headersAllowed = requestedHeaders.every((header) => allowedHeaders.has(header));
-      const expectedMethod = isAssistantRoute ? "POST" : "GET";
+      const expectedMethod = isProtectedPost ? "POST" : "GET";
 
       if (!origin || !allowedOrigins.has(origin) || !isCorsRoute
         || requestedMethod !== expectedMethod || !headersAllowed) {
@@ -53,8 +56,8 @@ export function createServer({
       }
       response.writeHead(204, {
         "access-control-allow-origin": origin,
-        "access-control-allow-methods": isAssistantRoute ? "POST, OPTIONS" : "GET, OPTIONS",
-        "access-control-allow-headers": isAssistantRoute ? "Accept, Content-Type, Authorization" : "Accept",
+        "access-control-allow-methods": isProtectedPost ? "POST, OPTIONS" : "GET, OPTIONS",
+        "access-control-allow-headers": isProtectedPost ? "Accept, Content-Type, Authorization" : "Accept",
         "access-control-max-age": "600",
         "vary": "Origin",
         "cache-control": "no-store"
@@ -89,6 +92,36 @@ export function createServer({
         return json(response, result.status, result.body);
       } catch {
         return json(response, 502, { error: "assistant_gateway_unavailable" });
+      }
+    }
+
+    if (isResearchRoute) {
+      if (request.method !== "POST") {
+        response.setHeader("allow", "POST, OPTIONS");
+        return json(response, 405, { error: "method_not_allowed" });
+      }
+      if (!researchGateway || typeof researchGateway.research !== "function") {
+        return json(response, 503, { error: "research_runtime_not_configured" });
+      }
+      if (request.headers["content-type"]?.split(";")[0]?.trim().toLowerCase() !== "application/json") {
+        return json(response, 415, { error: "content_type_must_be_application_json" });
+      }
+      let body;
+      try {
+        body = await readJsonBody(request, 8 * 1024);
+      } catch (error) {
+        return json(response, error.code === "body_too_large" ? 413 : 400, {
+          error: error.code === "body_too_large" ? "request_body_too_large" : "invalid_json"
+        });
+      }
+      try {
+        const result = await researchGateway.research({
+          authorization: request.headers.authorization,
+          body
+        });
+        return json(response, result.status, result.body);
+      } catch {
+        return json(response, 502, { error: "research_gateway_unavailable" });
       }
     }
 
