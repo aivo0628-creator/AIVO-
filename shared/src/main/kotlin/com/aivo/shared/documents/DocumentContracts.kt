@@ -40,7 +40,8 @@ data class DocumentMetadata(
     val importedAtEpochMillis: Long,
     val modifiedAtEpochMillis: Long? = null,
     val processingState: DocumentProcessingState = DocumentProcessingState.IMPORTED,
-    val contentSha256: String? = null
+    val contentSha256: String? = null,
+    val contentUri: String? = null
 ) {
     init {
         require(id.isNotBlank() && id.length <= 128) { "Document ID must contain 1–128 characters." }
@@ -51,6 +52,7 @@ data class DocumentMetadata(
         require(importedAtEpochMillis >= 0) { "Import timestamp must not be negative." }
         require(modifiedAtEpochMillis == null || modifiedAtEpochMillis >= 0) { "Modified timestamp must not be negative." }
         require(contentSha256 == null || contentSha256.matches(Regex("[a-fA-F0-9]{64}"))) { "Content hash must be SHA-256 hex." }
+        require(contentUri == null || (contentUri.length <= 2_048 && contentUri.startsWith("content://"))) { "Document URI must be a bounded SAF content URI." }
     }
 }
 
