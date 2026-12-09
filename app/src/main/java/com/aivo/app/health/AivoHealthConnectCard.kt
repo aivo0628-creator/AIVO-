@@ -30,6 +30,8 @@ import kotlinx.coroutines.launch
 import kotlinx.coroutines.withContext
 import java.time.ZoneId
 import java.time.ZonedDateTime
+import com.aivo.app.recovery.AivoSelfHealingRepository
+import com.aivo.shared.recovery.AivoFailureCategory
 
 private const val HEALTH_CONNECT_PROVIDER = "com.google.android.apps.healthdata"
 
@@ -73,8 +75,10 @@ fun AivoHealthConnectCard() {
                 status = "Read from Health Connect on this device. AIVO does not save or upload these health records."
             } catch (_: SecurityException) {
                 stepsPermissionGranted = false
+                AivoSelfHealingRepository.recordAsync(context, AivoFailureCategory.PERMISSION_DENIED)
                 status = "Health Connect permission is missing or was revoked. Reconnect to grant read-only access."
             } catch (_: Exception) {
+                AivoSelfHealingRepository.recordAsync(context, AivoFailureCategory.HEALTH_CONNECT_UNAVAILABLE)
                 status = "Health Connect data is unavailable right now. Try again later."
             } finally {
                 loading = false
