@@ -1,6 +1,9 @@
 package com.aivo.app
 
 import android.os.Bundle
+import android.app.KeyguardManager
+import android.widget.Toast
+import androidx.biometric.BiometricManager
 import androidx.fragment.app.FragmentActivity
 import androidx.activity.compose.setContent
 import androidx.compose.foundation.horizontalScroll
@@ -76,9 +79,22 @@ class MainActivity : FragmentActivity() {
                 appLockEnabled = appLockEnabled,
                 appUnlocked = appUnlocked,
                 onAppLockChanged = { enabled ->
-                    appLockEnabled = enabled
-                    appUnlocked = !enabled
-                    AivoSettingsPreferences.writeBoolean(this, AivoSettingsPreferences.APP_LOCK_ENABLED, enabled)
+                    if (enabled) {
+                        val deviceSecure = (getSystemService(KEYGUARD_SERVICE) as KeyguardManager).isDeviceSecure
+                        val biometricReady = BiometricManager.from(this)
+                            .canAuthenticate(BiometricManager.Authenticators.BIOMETRIC_STRONG) == BiometricManager.BIOMETRIC_SUCCESS
+                        if (!deviceSecure && !biometricReady) {
+                            Toast.makeText(this, "Set a device PIN or enroll biometrics before enabling AIVO app lock.", Toast.LENGTH_LONG).show()
+                        } else {
+                            appLockEnabled = true
+                            appUnlocked = false
+                            AivoSettingsPreferences.writeBoolean(this, AivoSettingsPreferences.APP_LOCK_ENABLED, true)
+                        }
+                    } else {
+                        appLockEnabled = false
+                        appUnlocked = true
+                        AivoSettingsPreferences.writeBoolean(this, AivoSettingsPreferences.APP_LOCK_ENABLED, false)
+                    }
                 },
                 onAppUnlocked = { appUnlocked = true },
                 savePreference = { key, value -> preferences.edit().putString(key, value).apply() },
