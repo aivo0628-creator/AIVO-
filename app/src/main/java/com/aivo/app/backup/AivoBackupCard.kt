@@ -135,8 +135,9 @@ fun AivoBackupCard() {
             try {
                 withContext(Dispatchers.IO) {
                     val store = AivoReminderStore(context)
-                    store.load().forEach { AivoReminderScheduler.cancel(context, it.id) }
+                    val existingReminders = store.load()
                     store.save(bundle.reminders)
+                    existingReminders.forEach { AivoReminderScheduler.cancel(context, it.id) }
                     bundle.reminders.filter { !it.isCompleted }.forEach { AivoReminderScheduler.schedule(context, it) }
 
                     val preferences = context.getSharedPreferences(AivoSettingsPreferences.PREFERENCES_NAME, Context.MODE_PRIVATE)
