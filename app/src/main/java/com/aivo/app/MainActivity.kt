@@ -40,6 +40,7 @@ import com.aivo.app.reminders.AivoRemindersCard
 import com.aivo.app.weather.AivoWeatherCard
 import com.aivo.app.video.AivoVideoStudioCard
 import com.aivo.app.health.AivoHealthConnectCard
+import com.aivo.app.cleaner.AivoCleanerCard
 import com.aivo.shared.security.MicrophoneConsent
 import com.aivo.shared.security.MicrophoneState
 import kotlinx.coroutines.Dispatchers
@@ -182,6 +183,7 @@ private fun AivoApp(
                     AivoWeatherCard()
                     AivoVideoStudioCard()
                     AivoHealthConnectCard()
+                    AivoCleanerCard()
                     PreferenceCard("AIVO service status") {
                         Text(backendStatus, style = MaterialTheme.typography.bodyMedium)
                     }
