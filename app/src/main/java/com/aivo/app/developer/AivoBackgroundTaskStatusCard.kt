@@ -33,13 +33,6 @@ fun AivoBackgroundTaskStatusCard(enabled: Boolean) {
     var paused by remember { mutableStateOf(TaskServiceState.paused) }
     var status by remember { mutableStateOf("Background status is OFF. Microphone remains OFF.") }
 
-    LaunchedEffect(enabled) {
-        if (!enabled && TaskServiceState.running) {
-            sendAction(AivoTaskProgressService.ACTION_STOP)
-            status = "Lock-screen status was stopped because the setting is OFF."
-        }
-    }
-
     fun startService() {
         if (!enabled) {
             status = "Enable lock-screen task status in Settings before starting the service."
@@ -76,6 +69,13 @@ fun AivoBackgroundTaskStatusCard(enabled: Boolean) {
             }
         } catch (_: Exception) {
             status = "Could not update the background status service."
+        }
+    }
+
+    LaunchedEffect(enabled) {
+        if (!enabled && TaskServiceState.running) {
+            sendAction(AivoTaskProgressService.ACTION_STOP)
+            status = "Lock-screen status was stopped because the setting is OFF."
         }
     }
 
