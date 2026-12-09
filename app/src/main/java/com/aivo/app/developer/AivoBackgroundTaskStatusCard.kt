@@ -17,6 +17,7 @@ import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.OutlinedButton
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
@@ -26,13 +27,24 @@ import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.unit.dp
 
 @Composable
-fun AivoBackgroundTaskStatusCard() {
+fun AivoBackgroundTaskStatusCard(enabled: Boolean) {
     val context = LocalContext.current
     var running by remember { mutableStateOf(TaskServiceState.running) }
     var paused by remember { mutableStateOf(TaskServiceState.paused) }
     var status by remember { mutableStateOf("Background status is OFF. Microphone remains OFF.") }
 
+    LaunchedEffect(enabled) {
+        if (!enabled && TaskServiceState.running) {
+            sendAction(AivoTaskProgressService.ACTION_STOP)
+            status = "Lock-screen status was stopped because the setting is OFF."
+        }
+    }
+
     fun startService() {
+        if (!enabled) {
+            status = "Enable lock-screen task status in Settings before starting the service."
+            return
+        }
         try {
             context.startForegroundService(
                 Intent(context, AivoTaskProgressService::class.java).setAction(AivoTaskProgressService.ACTION_START)
@@ -71,7 +83,9 @@ fun AivoBackgroundTaskStatusCard() {
         Column(modifier = Modifier.fillMaxWidth().padding(16.dp), verticalArrangement = Arrangement.spacedBy(10.dp)) {
             Text("Background AI & lock-screen status", style = MaterialTheme.typography.titleMedium)
             Text("The foreground service shows truthful task status in the notification shade and lock screen. It does not use the microphone.", style = MaterialTheme.typography.bodySmall)
-            if (!running) {
+            if (!enabled) {
+                Text("Lock-screen task updates are OFF in Settings.")
+            } else if (!running) {
                 Button(onClick = {
                     if (Build.VERSION.SDK_INT >= 33 &&
                         context.checkSelfPermission(Manifest.permission.POST_NOTIFICATIONS) != PackageManager.PERMISSION_GRANTED
