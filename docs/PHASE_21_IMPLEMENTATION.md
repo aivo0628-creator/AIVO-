@@ -12,6 +12,8 @@
 - Integrated recovery recording with reminder storage failures, Health Connect permission/provider failures, lost video-source access, backup passphrase/integrity failures, and weather network failures.
 - The engine does not modify source code, auto-delete projects, or conceal failures.
 
+**CI evidence:** Android debug build, JVM tests, and APK artifact generation passed in GitHub Actions run `48241389889`; artifact `aivo-android-debug` ID `16254274912` (12,414,554 bytes). Emulator/device recovery instrumentation was skipped in that run.
+
 ## Remaining work
 
 - Run Android CI and test error injection, recovery event encryption, process death, and permission revocation on devices.
