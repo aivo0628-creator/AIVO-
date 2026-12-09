@@ -12,7 +12,7 @@ node website/scripts/validate-site.mjs
 
 ## GitHub Pages deployment
 
-The workflow `.github/workflows/website-pages.yml` validates the static pages and deploys the `website/` directory using GitHub Pages. In repository Settings → Pages, select **GitHub Actions** as the build/deployment source if it is not already enabled.
+The workflow `.github/workflows/website-pages.yml` validates the static pages and uploads a `aivo-official-website` artifact on every website change. Live deployment is gated because the GitHub token in this workspace cannot change repository Pages settings. To publish, an owner must open repository Settings → Pages, select **GitHub Actions** as the build/deployment source, then add repository variable `AIVO_PAGES_ENABLED=true`. The next workflow run will deploy the site and report its live URL.
 
 The site uses relative links and is designed for a GitHub project site under the repository path. It does not assume a custom domain.
 
