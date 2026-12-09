@@ -94,13 +94,13 @@ class MainActivity : FragmentActivity() {
                             appLockEnabled = true
                             appUnlocked = false
                             AivoSettingsPreferences.writeBoolean(this, AivoSettingsPreferences.APP_LOCK_ENABLED, true)
-                            runCatching { AivoSecurityAuditLog.record(this, AivoSecurityEventType.APP_LOCK_ENABLED) }
+                            AivoSecurityAuditLog.recordAsync(this, AivoSecurityEventType.APP_LOCK_ENABLED)
                         }
                     } else {
                         appLockEnabled = false
                         appUnlocked = true
                         AivoSettingsPreferences.writeBoolean(this, AivoSettingsPreferences.APP_LOCK_ENABLED, false)
-                        runCatching { AivoSecurityAuditLog.record(this, AivoSecurityEventType.APP_LOCK_DISABLED) }
+                        AivoSecurityAuditLog.recordAsync(this, AivoSecurityEventType.APP_LOCK_DISABLED)
                     }
                 },
                 onAppUnlocked = { appUnlocked = true },
