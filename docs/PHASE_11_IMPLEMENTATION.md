@@ -8,6 +8,8 @@
 - Progress events enforce 0–100 percent, require successful tasks to report 100 percent, cap changed-file lists, and reject absolute/traversal-style paths.
 - Added shared JVM tests for signature algorithm validation, expiry, approval coverage, safe read-only start, and unsafe progress rejection.
 
+**CI evidence:** Android debug build and JVM tests passed in GitHub Actions run `48237339686`; the workflow skipped emulator/device instrumentation execution.
+
 ## Remaining work
 
 - Implement actual HMAC-SHA256 signing/verification using per-device pairing keys held in Android Keystore and Windows DPAPI; the current contract exposes a verifier interface but does not verify signatures itself.
