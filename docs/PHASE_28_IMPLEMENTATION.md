@@ -11,6 +11,7 @@
 - No image bytes are uploaded by the Android UI. The UI truthfully reports that AI image understanding is unavailable until a multimodal AIVO provider is configured.
 - Added a protected backend POST /api/v1/images/analyze gateway boundary: injected authentication is required; explicit consent is mandatory; MIME types are restricted to JPEG/PNG/WebP; canonical base64 payloads are capped at 5 MiB; prompts, per-user request rates, provider timeouts, and response size are bounded; provider details are not leaked; responses explicitly state stored=false. The route returns 503 when no provider is configured.
 - Photo editing is identified as an AIVO Photo Studio responsibility; no external editor is launched.
+- Backend/platform CI run 48319903177 passed: all 57 backend tests, Web tests/build, Windows WPF Release build, and Windows DPAPI runtime tests. Android CameraX build/test verification is tracked separately and must pass before this phase's Android code is considered CI-verified.
 
 ## Remaining work and blockers
 
