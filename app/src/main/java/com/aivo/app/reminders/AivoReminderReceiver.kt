@@ -11,8 +11,8 @@ class AivoReminderReceiver : android.content.BroadcastReceiver() {
                 val store = AivoReminderStore(context)
                 val reminders = store.load()
                 when (intent?.action) {
-                    AivoReminderScheduler.ACTION_RESTORE -> {
-                        reminders.filter { !it.isCompleted && it.dueAtEpochMillis > System.currentTimeMillis() }
+                    Intent.ACTION_BOOT_COMPLETED, AivoReminderScheduler.ACTION_RESTORE -> {
+                        reminders.filter { !it.isCompleted }
                             .forEach { AivoReminderScheduler.schedule(context, it) }
                     }
                     AivoReminderScheduler.ACTION_FIRE -> {
