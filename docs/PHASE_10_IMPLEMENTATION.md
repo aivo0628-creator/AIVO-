@@ -9,6 +9,8 @@
 - Provider credentials remain inside the existing server-side provider adapter closure; the gateway does not return or expose credentials.
 - Added backend tests for authentication enforcement, request validation, conversation context, rate limits, timeout/error handling, CORS, body/content-type checks, and the not-configured state.
 
+**CI evidence:** Platform workflow run `48236996135` passed: backend suite (31 tests), web suite/build (15 tests), Windows WPF Release build, and Windows DPAPI runtime tests. The gateway route and failure-boundary tests passed in this run.
+
 ## Remaining work / blockers
 
 - No production identity provider/OIDC verification keys, issuer/audience configuration, or user-account database is currently configured. The gateway requires a real authentication verifier before use.
