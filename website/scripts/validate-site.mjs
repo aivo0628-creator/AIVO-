@@ -21,7 +21,7 @@ for (const page of pages) {
 const privacy = fs.readFileSync(path.join(root, "privacy.html"), "utf8");
 if (!privacy.includes("MIC OFF by default")) failures.push("Privacy page must state the microphone default.");
 const downloads = fs.readFileSync(path.join(root, "downloads.html"), "utf8");
-if (!downloads.includes("not a signed, production-ready public")) failures.push("Downloads page must state release availability accurately.");
+if (!downloads.includes("no signed, production-ready public")) failures.push("Downloads page must state release availability accurately.");
 
 if (failures.length) {
   for (const failure of failures) process.stderr.write(failure + "\n");
