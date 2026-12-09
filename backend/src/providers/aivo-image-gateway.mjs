@@ -1,0 +1,122 @@
+const MAX_IMAGE_BYTES = 5 * 1024 * 1024;
+const ALLOWED_IMAGE_TYPES = new Set(["image/jpeg", "image/png", "image/webp"]);
+
+export function createAivoImageGateway({
+  authenticate,
+  provider,
+  timeoutMs = 20_000,
+  maxRequestsPerMinute = 10,
+  clock = Date.now
+}) {
+  if (typeof authenticate !== "function") throw new TypeError("An authentication verifier is required.");
+  if (!provider || typeof provider.analyzeImage !== "function") throw new TypeError("A configured image-analysis provider is required.");
+  if (!Number.isInteger(timeoutMs) || timeoutMs < 100 || timeoutMs > 120_000) throw new TypeError("timeoutMs is outside the supported range.");
+  if (!Number.isInteger(maxRequestsPerMinute) || maxRequestsPerMinute < 1 || maxRequestsPerMinute > 120) {
+    throw new TypeError("maxRequestsPerMinute is outside the supported range.");
+  }
+
+  const requestTimes = new Map();
+
+  return Object.freeze({
+    async analyze({ authorization, body }) {
+      if (typeof authorization !== "string" || !authorization.trim()) {
+        return { status: 401, body: { error: "unauthorized" } };
+      }
+
+      let principal;
+      try {
+        principal = await authenticate(authorization);
+      } catch {
+        return { status: 401, body: { error: "unauthorized" } };
+      }
+      if (!principal || typeof principal.userId !== "string" || !principal.userId.trim()) {
+        return { status: 401, body: { error: "unauthorized" } };
+      }
+
+      const validated = validateImageRequest(body);
+      if (!validated.ok) {
+        return { status: 400, body: { error: "invalid_image_request", detail: validated.error } };
+      }
+
+      const now = clock();
+      const recent = (requestTimes.get(principal.userId) ?? []).filter((timestamp) => now - timestamp < 60_000);
+      if (recent.length >= maxRequestsPerMinute) {
+        requestTimes.set(principal.userId, recent);
+        return { status: 429, body: { error: "rate_limit_exceeded", retryAfterSeconds: 60 } };
+      }
+      recent.push(now);
+      requestTimes.set(principal.userId, recent);
+      if (requestTimes.size > 10_000) {
+        for (const [userId, times] of requestTimes) {
+          if (times.every((timestamp) => now - timestamp >= 60_000)) requestTimes.delete(userId);
+        }
+      }
+
+      const controller = new AbortController();
+      let timeout;
+      try {
+        const result = await Promise.race([
+          Promise.resolve().then(() => provider.analyzeImage({
+            userId: principal.userId,
+            mimeType: validated.mimeType,
+            imageBytes: validated.imageBytes,
+            prompt: validated.prompt,
+            signal: controller.signal
+          })),
+          new Promise((_, reject) => {
+            timeout = setTimeout(() => {
+              controller.abort();
+              const error = new Error("Image provider timed out.");
+              error.code = "provider_timeout";
+              reject(error);
+            }, timeoutMs);
+          })
+        ]);
+        if (!result || typeof result.description !== "string"
+          || !result.description.trim() || result.description.length > 10_000) {
+          return { status: 502, body: { error: "provider_invalid_response" } };
+        }
+        return {
+          status: 200,
+          body: {
+            provider: provider.providerId ?? "configured",
+            description: result.description,
+            stored: false
+          }
+        };
+      } catch (error) {
+        return {
+          status: error?.code === "provider_timeout" ? 504 : 502,
+          body: { error: error?.code === "provider_timeout" ? "provider_timeout" : "provider_unavailable" }
+        };
+      } finally {
+        if (timeout) clearTimeout(timeout);
+      }
+    }
+  });
+}
+
+function validateImageRequest(body) {
+  if (!body || typeof body !== "object" || Array.isArray(body)) return { ok: false, error: "body_must_be_object" };
+  if (body.consent !== true) return { ok: false, error: "explicit_image_upload_consent_required" };
+  const mimeType = body.mimeType;
+  if (typeof mimeType !== "string" || !ALLOWED_IMAGE_TYPES.has(mimeType.toLowerCase())) {
+    return { ok: false, error: "unsupported_image_type" };
+  }
+  if (typeof body.imageBase64 !== "string" || body.imageBase64.length < 4
+    || body.imageBase64.length > Math.ceil(MAX_IMAGE_BYTES / 3) * 4
+    || body.imageBase64.length % 4 !== 0
+    || !/^(?:[A-Za-z0-9+/]{4})*(?:[A-Za-z0-9+/]{2}==|[A-Za-z0-9+/]{3}=)?$/.test(body.imageBase64)) {
+    return { ok: false, error: "invalid_image_payload" };
+  }
+  const imageBytes = Buffer.from(body.imageBase64, "base64");
+  if (imageBytes.length < 1 || imageBytes.length > MAX_IMAGE_BYTES
+    || imageBytes.toString("base64") !== body.imageBase64) {
+    return { ok: false, error: "image_payload_out_of_bounds" };
+  }
+  const prompt = body.prompt ?? "Describe the image.";
+  if (typeof prompt !== "string" || !prompt.trim() || prompt.length > 2_000) {
+    return { ok: false, error: "invalid_image_prompt" };
+  }
+  return { ok: true, mimeType: mimeType.toLowerCase(), imageBytes, prompt: prompt.trim() };
+}
