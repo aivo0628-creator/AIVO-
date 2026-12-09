@@ -32,6 +32,8 @@ import kotlinx.coroutines.withContext
 import java.text.DateFormat
 import java.util.Date
 import java.util.Locale
+import com.aivo.app.recovery.AivoSelfHealingRepository
+import com.aivo.shared.recovery.AivoFailureCategory
 
 @Composable
 fun AivoWeatherCard() {
@@ -51,6 +53,7 @@ fun AivoWeatherCard() {
                 weather = withContext(Dispatchers.IO) { AivoWeatherClient.fetch(lat, lon) }
                 status = "Weather updated " + DateFormat.getTimeInstance(DateFormat.SHORT).format(Date()) + ". Location is not saved."
             } catch (error: Exception) {
+                AivoSelfHealingRepository.recordAsync(context, AivoFailureCategory.NETWORK_UNAVAILABLE)
                 status = error.message ?: "Weather is unavailable. Check your internet connection or try again."
             } finally {
                 loading = false
