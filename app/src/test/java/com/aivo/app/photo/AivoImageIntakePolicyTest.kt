@@ -12,6 +12,14 @@ class AivoImageIntakePolicyTest {
     }
 
     @Test
+    fun previewDownsamplingKeepsSmallImagesAndBoundsLargeImages() {
+        assertTrue(calculateSampleSize(800, 600) == 1)
+        assertTrue(calculateSampleSize(4000, 3000) == 4)
+        assertTrue(4000 / calculateSampleSize(4000, 3000) <= 1280)
+        assertTrue(3000 / calculateSampleSize(4000, 3000) <= 1280)
+    }
+
+    @Test
     fun rejectsNonImageUnknownEmptyAndOversizedContent() {
         assertFalse(AivoImageIntakePolicy.isAllowed("application/pdf", 1024L))
         assertFalse(AivoImageIntakePolicy.isAllowed(null, 1024L))
