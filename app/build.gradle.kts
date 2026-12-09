@@ -11,6 +11,25 @@ val escapedAivoApiBaseUrl = aivoApiBaseUrl
     .replace("\\", "\\\\")
     .replace("\"", "\\\"")
 
+val aivoVersionCode = providers.gradleProperty("AIVO_VERSION_CODE")
+    .orElse(providers.environmentVariable("AIVO_VERSION_CODE"))
+    .map { it.toInt() }
+    .getOrElse(1)
+val aivoVersionName = providers.gradleProperty("AIVO_VERSION_NAME")
+    .orElse(providers.environmentVariable("AIVO_VERSION_NAME"))
+    .getOrElse("0.1.0")
+
+val aivoKeystorePath = providers.environmentVariable("AIVO_KEYSTORE_PATH").orNull
+val aivoStorePassword = providers.environmentVariable("STORE_PASSWORD").orNull
+val aivoKeyAlias = providers.environmentVariable("KEY_ALIAS").orNull
+val aivoKeyPassword = providers.environmentVariable("KEY_PASSWORD").orNull
+val aivoReleaseSigningConfigured = listOf(
+    aivoKeystorePath,
+    aivoStorePassword,
+    aivoKeyAlias,
+    aivoKeyPassword
+).all { !it.isNullOrBlank() }
+
 android {
     namespace = "com.aivo.app"
     compileSdk = 36
@@ -19,10 +38,33 @@ android {
         applicationId = "com.aivo.app"
         minSdk = 26
         targetSdk = 35
-        versionCode = 1
-        versionName = "0.1.0"
+        versionCode = aivoVersionCode
+        versionName = aivoVersionName
         testInstrumentationRunner = "androidx.test.runner.AndroidJUnitRunner"
         buildConfigField("String", "AIVO_API_BASE_URL", "\"$escapedAivoApiBaseUrl\"")
+    }
+
+    signingConfigs {
+        if (aivoReleaseSigningConfigured) {
+            create("release") {
+                storeFile = file(aivoKeystorePath!!)
+                storePassword = aivoStorePassword
+                keyAlias = aivoKeyAlias
+                keyPassword = aivoKeyPassword
+            }
+        }
+    }
+
+    buildTypes {
+        getByName("release") {
+            signingConfig = if (aivoReleaseSigningConfigured) signingConfigs.getByName("release") else null
+            isMinifyEnabled = true
+            isShrinkResources = true
+            proguardFiles(
+                getDefaultProguardFile("proguard-android-optimize.txt"),
+                "proguard-rules.pro"
+            )
+        }
     }
 
     compileOptions {
