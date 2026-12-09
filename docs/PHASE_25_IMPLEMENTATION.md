@@ -10,7 +10,8 @@
 
 ## Remaining work
 
-- Verify the first source-package workflow run and download/inspect the ZIP and checksum.
+- First source-package workflow run `48242909239` produced artifact `16255680734`. The downloaded outer ZIP passed integrity testing; the inner AIVO_SOURCE.zip passed unzip validation and its SHA-256 matched `d1e80a4930b52b5789825d5bd86235a3bf77146d1dc9b0a471e5a84c67926ecb`. The package was generated from commit `f99a1c3fa0dd466c291ff49a20fbe242e1e53944`.
+- Generate a refreshed package after this documentation update so the archive includes the Phase 25 implementation record itself.
 - Retain a permanent copy in the owner's preferred storage; the GitHub Actions artifact expires after 30 days.
 - Expand the delivery guide with platform-specific installation screenshots and Windows signed-installer steps after those releases exist.
 - Keep architecture, feature, permissions, build, and known-limitations documentation synchronized with each subsequent phase.
