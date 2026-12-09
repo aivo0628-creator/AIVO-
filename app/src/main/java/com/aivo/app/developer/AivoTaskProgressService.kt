@@ -7,7 +7,6 @@ import android.app.PendingIntent
 import android.app.Service
 import android.content.Context
 import android.content.Intent
-import android.os.Build
 import android.os.IBinder
 
 class AivoTaskProgressService : Service() {
@@ -93,9 +92,9 @@ class AivoTaskProgressService : Service() {
             .setStyle(Notification.BigTextStyle().bigText(progressMessage))
             .setOngoing(true)
             .setOnlyAlertOnce(true)
-            .setProgress(100, progressPercent ?: 0, progressPercent == null)
-            .addAction(Notification.Action.Builder(null, pauseLabel, servicePendingIntent(pauseOrResume, 10)).build())
-            .addAction(Notification.Action.Builder(null, "Stop", servicePendingIntent(ACTION_STOP, 11)).build())
+            .setProgress(if (progressPercent == null) 0 else 100, progressPercent ?: 0, false)
+            .addAction(Notification.Action.Builder(0, pauseLabel, servicePendingIntent(pauseOrResume, 10)).build())
+            .addAction(Notification.Action.Builder(0, "Stop", servicePendingIntent(ACTION_STOP, 11)).build())
             .build()
     }
 
