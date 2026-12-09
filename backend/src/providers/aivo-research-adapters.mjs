@@ -1,3 +1,5 @@
+import { createAivoResearchGateway } from "./aivo-research-gateway.mjs";
+
 const BRAVE_SEARCH_ENDPOINT = "https://api.search.brave.com/res/v1/web/search";
 
 export function createBraveWebSearchProvider({ credential, fetchImpl = fetch, endpoint = BRAVE_SEARCH_ENDPOINT }) {
@@ -70,4 +72,13 @@ export function createAiResearchSummarizer({ provider }) {
       return parsed;
     }
   });
+}
+
+export function createAivoResearchRuntime({ authenticate, aiProvider, searchCredential, fetchImpl = fetch }) {
+  const searchProvider = createBraveWebSearchProvider({
+    credential: searchCredential,
+    fetchImpl
+  });
+  const summarizer = createAiResearchSummarizer({ provider: aiProvider });
+  return createAivoResearchGateway({ authenticate, searchProvider, summarizer });
 }
