@@ -1,7 +1,6 @@
 package com.aivo.app.reminders
 
 import android.Manifest
-import android.content.Context
 import android.content.pm.PackageManager
 import android.os.Build
 import androidx.activity.compose.rememberLauncherForActivityResult
@@ -26,7 +25,6 @@ import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.unit.dp
-import androidx.core.content.ContextCompat
 import java.text.DateFormat
 import java.util.Calendar
 import java.util.Date
@@ -54,7 +52,7 @@ fun AivoRemindersCard() {
     LaunchedEffect(context) {
         try {
             reminders = AivoReminderStore(context).load()
-            reminders.filter { !it.isCompleted && it.dueAtEpochMillis > System.currentTimeMillis() }
+            reminders.filter { !it.isCompleted }
                 .forEach { AivoReminderScheduler.schedule(context, it) }
             loaded = true
         } catch (_: Exception) {
@@ -64,7 +62,7 @@ fun AivoRemindersCard() {
 
     fun requestNotificationPermission() {
         if (Build.VERSION.SDK_INT >= 33 &&
-            ContextCompat.checkSelfPermission(context, Manifest.permission.POST_NOTIFICATIONS) != PackageManager.PERMISSION_GRANTED
+            context.checkSelfPermission(Manifest.permission.POST_NOTIFICATIONS) != PackageManager.PERMISSION_GRANTED
         ) {
             permissionLauncher.launch(Manifest.permission.POST_NOTIFICATIONS)
         } else {
