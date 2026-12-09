@@ -53,7 +53,7 @@ test("image gateway requires explicit consent, supported MIME, and canonical bou
   assert.equal(mismatched.body.detail, "image_content_type_mismatch");
 
   const tooLarge = await gateway.analyze(request({ imageBase64: Buffer.alloc(5 * 1024 * 1024 + 1).toString("base64") }));
-  assert.equal(tooLarge.body.detail, "invalid_image_payload");
+  assert.equal(tooLarge.body.detail, "image_payload_out_of_bounds");
 });
 
 test("image gateway passes authenticated bounded bytes to provider and never claims storage", async () => {
