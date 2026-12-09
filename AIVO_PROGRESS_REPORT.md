@@ -7,7 +7,7 @@
 
 ## Current checkpoint — 2026-12-09
 
-- Active repository: `aivo0628-creator/AIVO-`, branch `main`; base revision for this report refresh: `e534318767ebac95b3b7786c89aeb5e380962f40`.
+- Active repository: `aivo0628-creator/AIVO-`, branch `main`; base revision for this report refresh: `8b22a4af47255091b2ad4c07e5d60302f6c75778`.
 - Phase 03 now has encrypted local conversation storage on all three client platforms: Android Keystore AES-256-GCM, Windows current-user DPAPI, and browser WebCrypto AES-256-GCM with non-extractable IndexedDB keys.
 - Android, Windows WPF, and web shells each include a local-chat journal that can compose messages, save encrypted history, restore the latest saved conversation, and confirm deletion. All clearly disclose that AI inference is not connected.
 - Android debug build/JVM tests/instrumentation-source compilation passed in run `48142506088`; the emulator/device instrumentation execution was skipped.
@@ -54,6 +54,14 @@
 - Phase 01 source README/config are present. The other 61 phase source packages are not present in the current repository tree.
 
 ## Work completed in this run
+
+- Implemented Phase 08 Android encrypted reminder/to-do storage using Android Keystore AES-256-GCM, one-time/daily/weekly inexact AlarmManager scheduling, Android 13+ notification permission request on explicit create, reboot restoration, daily productivity counts, task title editing, completion, and deletion.
+- Added Phase 08 instrumentation tests for encrypted round-trip, plaintext-title absence, and the reminder count limit.
+- Implemented Phase 09 Open-Meteo HTTPS weather integration with current conditions and a three-day forecast, manual coordinate entry, optional explicit foreground location permission, no background location, no saved coordinates, bounded responses, and offline error handling.
+- Added Phase 09 JVM tests for weather parsing and malformed responses.
+- Fixed Android build errors found by CI in reminder receiver/scheduler and Gson forecast iteration; final combined Android build passed in run 48236208351.
+- Added Phase 08 and Phase 09 source requirement copies and implementation documents; updated the phase tracker with evidence.
+
 - Added baseline HTTP security headers to every JSON backend response: `X-Content-Type-Options: nosniff`, `X-Frame-Options: DENY`, `Referrer-Policy: no-referrer`, a restrictive `Content-Security-Policy`, and existing `Cache-Control: no-store`.
 - Added a backend regression test asserting these headers.
 - Added backend regression tests for security headers, CORS allowlisting, protected-route isolation, and server-side provider adapter validation.
@@ -66,7 +74,8 @@
 - Android run `48105296424`: SUCCESS; JVM tests and debug APK build passed; artifact ID `16186249068`, size 9,056,997 bytes, GitHub artifact archive digest `sha256:316c64b2a15ab4a321c82df9cbe1fcab4b446a21e98fee825e726436ebaa8487`.
 - Platform run `48107239619`: SUCCESS; backend tests, web tests/static build and configured endpoint verification, Windows WPF Release build, and Windows DPAPI runtime tests passed.
 - Phase 08 Android debug build passed in run `48235747148` (JVM tests and APK assembly); instrumentation source was compiled but emulator/device runtime was not executed.
-- Latest combined Phase 08–09 Android build run `48236208351` is in progress at report refresh; do not claim Phase 09 build success until it completes. Repository validation run `48236208311` passed.
+- Combined Phase 08–09 Android debug build and JVM tests passed in run `48236208351`; APK artifact ID `16252530984` (9,355,282 bytes). Instrumentation runtime was skipped; no emulator/device pass is claimed.
+- Repository validation run `48236208311` passed.
 
 ## Phase status
 - Phase 01: PARTIALLY COMPLETED. Android and web public status clients, secure-storage adapters, backend service boundary, CORS/security controls, and Windows DPAPI tests are implemented. Remaining criteria include successful HTTPS integration against a deployed backend, Android Keystore emulator verification, full acceptance-criteria reconciliation, and any required deployment-level checks.
@@ -76,8 +85,8 @@
 - Phase 05: PARTIALLY COMPLETED. Android device card displays model, Android/API version, battery and storage; opens Wi-Fi, Bluetooth and display settings; and lists launcher-visible apps for explicit launch. It avoids QUERY_ALL_PACKAGES and privileged direct toggles. Android debug build/JVM tests/instrumentation-source compile passed in CI run 48144765495 (emulator runtime skipped).
 - Phase 06: PARTIALLY COMPLETED. Android notification access is separately granted in Settings; a protected NotificationListenerService filters supported WhatsApp/SMS apps, retains up to 30 recent notification entries in memory only, and opens the original notification only after an explicit tap. No auto-send, SMS permissions, persistent notification storage, or cloud upload. Android build/JVM tests/instrumentation-source compilation passed in CI run 48146798770 (emulator runtime skipped); message drafts/share workflows remain.
 - Phase 07: PARTIALLY COMPLETED. The Android notification center categorizes WhatsApp/SMS entries, shows read state, supports mark-read/clear/open, and provides manual Urdu/Hindi/English TTS announcements only after a user tap. Notification content is memory-only and announcements stop when the app backgrounds. Android build/JVM tests/instrumentation-source compilation passed in CI run 48146798770 (emulator runtime skipped); persistent history, preferences, system reminders/AI alerts, and physical-device verification remain.
-- Phase 08: PARTIALLY COMPLETED. Encrypted Android reminders/to-dos, one-time/daily/weekly inexact alarms, permission-on-create, reboot restoration, daily summary, title edit, complete/delete actions, and storage instrumentation tests are implemented. Android build passed in CI `48235747148`; emulator/device alarm delivery remains unverified. See `docs/PHASE_08_IMPLEMENTATION.md`.
-- Phase 09: PARTIALLY COMPLETED. Open-Meteo current weather and 3-day forecast, manual coordinates, optional foreground location permission, no background tracking or saved coordinates, offline error handling, and JVM parser tests are implemented. Combined Android build `48236208351` was pending at report refresh; device permission/offline tests and attribution review remain. See `docs/PHASE_09_IMPLEMENTATION.md`.
+- Phase 08: PARTIALLY COMPLETED. Encrypted Android reminders/to-dos, one-time/daily/weekly inexact alarms, permission-on-create, reboot restoration, daily summary, title edit, complete/delete actions, and storage instrumentation tests are implemented. Combined Android build/JVM tests passed in CI `48236208351`; emulator/device alarm delivery remains unverified. See `docs/PHASE_08_IMPLEMENTATION.md`.
+- Phase 09: PARTIALLY COMPLETED. Open-Meteo current weather and 3-day forecast, manual coordinates, optional foreground location permission, no background tracking or saved coordinates, offline error handling, and JVM parser tests are implemented. Combined Android build/JVM tests passed in CI `48236208351`; device permission/offline tests and attribution review remain. See `docs/PHASE_09_IMPLEMENTATION.md`.
 - Phases 10–62: NOT STARTED. Original source README/config files are preserved and indexed; individual implementation remains pending.
 
 ## Blockers
