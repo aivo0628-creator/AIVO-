@@ -1,0 +1,26 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="description" content="AIVO privacy, permissions and local data handling.">
+  <meta name="theme-color" content="#071426"><title>Privacy — AIVO</title><link rel="stylesheet" href="./styles.css">
+</head>
+<body>
+<header class="site-header"><a class="brand" href="./index.html"><span class="brand-mark" aria-hidden="true"></span><span>AIVO</span></a><nav aria-label="Main navigation"><a href="./features.html">Features</a><a href="./privacy.html" aria-current="page">Privacy</a><a href="./downloads.html">Downloads</a><a class="nav-cta" href="https://github.com/aivo0628-creator/AIVO-" target="_blank" rel="noopener noreferrer">GitHub</a></nav></header>
+<main class="page-main">
+  <p class="eyebrow">PRIVACY & USER CONTROL</p><h1>Your permissions.<br><span>Your decision.</span></h1>
+  <p class="lead">AIVO is being developed around explicit permissions, local encryption and clear unavailable states. These statements describe the current Android development implementation, not every future platform.</p>
+  <section class="privacy-grid">
+    <article><h2>Microphone</h2><p><strong>MIC OFF by default.</strong> No silent background listening or automatic wake-word capture is enabled. Voice capture is not claimed as a continuously available service.</p></article>
+    <article><h2>Health Connect</h2><p>Optional, read-only access to step records only. AIVO does not write health data or upload it to its own cloud in this implementation.</p></article>
+    <article><h2>Notifications</h2><p>WhatsApp/SMS notification access is separately granted in Android Settings. Supported entries are kept in memory only and are not automatically sent or uploaded.</p></article>
+    <article><h2>Encrypted local data</h2><p>Selected local records use Android Keystore AES-GCM storage. Security audit events store predefined event codes and timestamps, not message content.</p></article>
+    <article><h2>Backups</h2><p>Current backup files use a passphrase-derived AES-GCM key. AIVO does not store the passphrase. The current backup scope is reminders and selected preferences; it does not include account tokens, chat history, video media or health data.</p></article>
+    <article><h2>Storage cleaner</h2><p>AIVO scans only a folder you explicitly select through Android's document picker. It does not delete automatically; each selected file requires a separate confirmation.</p></article>
+  </section>
+  <p class="notice"><strong>Development notice:</strong> Security and privacy features are still being tested. Emulator/CI success does not replace physical-device testing or a formal security review.</p>
+  <p class="muted">Read the <a href="https://github.com/aivo0628-creator/AIVO-/blob/main/docs/SECURITY_REVIEW.md">security review</a> and <a href="https://github.com/aivo0628-creator/AIVO-/blob/main/docs/PHASE_18_IMPLEMENTATION.md">Phase 18 implementation notes</a>.</p>
+</main>
+<footer class="site-footer"><span>© AIVO · One AI. Every Task.</span><span><a href="./index.html">Home</a><a href="./features.html">Features</a><a href="./downloads.html">Downloads</a></span></footer>
+</body>
+</html>
