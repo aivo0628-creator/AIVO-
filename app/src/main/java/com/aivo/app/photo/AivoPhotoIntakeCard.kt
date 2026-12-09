@@ -153,6 +153,9 @@ fun AivoPhotoIntakeCard(language: String) {
     LaunchedEffect(cameraActive, lifecycleOwner) {
         if (cameraActive && cameraGranted) {
             cameraProviderFuture.addListener({
+                if (!cameraActive || !lifecycleOwner.lifecycle.currentState.isAtLeast(Lifecycle.State.STARTED)) {
+                    return@addListener
+                }
                 runCatching {
                     val provider = cameraProviderFuture.get()
                     val preview = Preview.Builder().build().also {
