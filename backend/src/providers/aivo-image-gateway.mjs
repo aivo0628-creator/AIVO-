@@ -105,8 +105,7 @@ function validateImageRequest(body) {
   }
   if (typeof body.imageBase64 !== "string" || body.imageBase64.length < 4
     || body.imageBase64.length > Math.ceil(MAX_IMAGE_BYTES / 3) * 4
-    || body.imageBase64.length % 4 !== 0
-    || !/^(?:[A-Za-z0-9+/]{4})*(?:[A-Za-z0-9+/]{2}==|[A-Za-z0-9+/]{3}=)?$/.test(body.imageBase64)) {
+    || !isCanonicalBase64(body.imageBase64)) {
     return { ok: false, error: "invalid_image_payload" };
   }
   const imageBytes = Buffer.from(body.imageBase64, "base64");
@@ -119,4 +118,23 @@ function validateImageRequest(body) {
     return { ok: false, error: "invalid_image_prompt" };
   }
   return { ok: true, mimeType: mimeType.toLowerCase(), imageBytes, prompt: prompt.trim() };
+}
+
+function isCanonicalBase64(value) {
+  if (value.length < 4 || value.length % 4 !== 0) return false;
+  const padding = value.endsWith("==") ? 2 : value.endsWith("=") ? 1 : 0;
+  const contentLength = value.length - padding;
+  for (let index = 0; index < contentLength; index += 1) {
+    const code = value.charCodeAt(index);
+    const valid = (code >= 65 && code <= 90)
+      || (code >= 97 && code <= 122)
+      || (code >= 48 && code <= 57)
+      || code === 43
+      || code === 47;
+    if (!valid) return false;
+  }
+  for (let index = contentLength; index < value.length; index += 1) {
+    if (value.charCodeAt(index) !== 61) return false;
+  }
+  return true;
 }
