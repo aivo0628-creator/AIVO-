@@ -1,0 +1,57 @@
+name: AIVO Source Package
+
+on:
+  push:
+    branches: [main]
+    paths:
+      - "SOURCE_DELIVERY_README.md"
+      - "docs/PHASE_25_IMPLEMENTATION.md"
+      - ".github/workflows/source-package.yml"
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  package-source:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+      - name: Create clean source snapshot from tracked commit
+        run: |
+          set -euo pipefail
+          mkdir -p package/AIVO dist
+          git archive --format=tar "$GITHUB_SHA" | tar -xf - -C package/AIVO
+          cat > package/AIVO/SOURCE_PACKAGE_MANIFEST.txt <<EOF
+          Project: AIVO
+          Repository: aivo0628-creator/AIVO-
+          Branch: $GITHUB_REF_NAME
+          Commit: $GITHUB_SHA
+          Generated UTC: $(date -u +%Y-%m-%dT%H:%M:%SZ)
+          Contents: all tracked repository files from this exact commit
+          Excludes: .git history, untracked local files, developer secrets, signing keys, local.properties, compiled build outputs
+          Build guide: SOURCE_DELIVERY_README.md
+          Phase status: docs/PHASE_STATUS.md
+          EOF
+          if find package/AIVO -type f \( -name ".env" -o -name "local.properties" -o -name "*.jks" -o -name "*.keystore" -o -name "*.p12" \) -print -quit | grep -q .; then
+            echo "Refusing to package local secrets or signing material."
+            exit 1
+          fi
+          zip -qr dist/AIVO_SOURCE.zip AIVO -x "AIVO/.git/*"
+          unzip -t dist/AIVO_SOURCE.zip
+          sha256sum dist/AIVO_SOURCE.zip | tee dist/AIVO_SOURCE.zip.sha256
+          cp package/AIVO/SOURCE_PACKAGE_MANIFEST.txt dist/
+          test -s dist/AIVO_SOURCE.zip
+      - name: Upload complete source package and checksum
+        uses: actions/upload-artifact@v4
+        with:
+          name: aivo-source-package
+          path: |
+            dist/AIVO_SOURCE.zip
+            dist/AIVO_SOURCE.zip.sha256
+            dist/SOURCE_PACKAGE_MANIFEST.txt
+          if-no-files-found: error
+          retention-days: 30
