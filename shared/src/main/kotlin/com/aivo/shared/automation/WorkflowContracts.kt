@@ -11,8 +11,8 @@ data class WorkflowTrigger(
 ) {
     init {
         when (type) {
-            WorkflowTriggerType.EVENT -> require(!eventKey.isNullOrBlank()) { "Event triggers require an event key." }
-            WorkflowTriggerType.SCHEDULED -> require(!scheduleExpression.isNullOrBlank() && scheduleExpression.length <= 128) {
+            WorkflowTriggerType.EVENT -> require(!eventKey.isNullOrBlank() && eventKey.length <= 128 && eventKey == eventKey.trim() && scheduleExpression == null) { "Event triggers require a bounded event key and cannot carry a schedule." }
+            WorkflowTriggerType.SCHEDULED -> require(!scheduleExpression.isNullOrBlank() && scheduleExpression.length <= 128 && scheduleExpression == scheduleExpression.trim() && eventKey == null) {
                 "Scheduled triggers require a bounded schedule expression."
             }
             WorkflowTriggerType.MANUAL -> require(eventKey == null && scheduleExpression == null) {
@@ -49,6 +49,7 @@ data class AivoWorkflow(
         require(accountId.isNotBlank() && accountId.length <= 256) { "Account ID must be nonblank and bounded." }
         require(name.isNotBlank() && name.length <= 120) { "Workflow name must be nonblank and bounded." }
         require(actions.isNotEmpty() && actions.size <= 20) { "A workflow must contain 1 to 20 actions." }
+        require(actions.map { it.actionId }.toSet().size == actions.size) { "Workflow action IDs must be unique." }
     }
 
     val requiresConfirmation: Boolean
@@ -62,13 +63,16 @@ data class WorkflowRun(
     val status: WorkflowRunStatus,
     val createdAtEpochMillis: Long,
     val updatedAtEpochMillis: Long,
+    val totalActions: Int = 20,
     val completedActions: Int = 0,
     val failureCode: String? = null
 ) {
     init {
-        require(id.isNotBlank() && workflowId.isNotBlank() && accountId.isNotBlank())
+        require(id.isNotBlank() && id.length <= 128 && workflowId.isNotBlank() && workflowId.length <= 128)
+        require(accountId.isNotBlank() && accountId.length <= 256)
         require(createdAtEpochMillis >= 0 && updatedAtEpochMillis >= createdAtEpochMillis)
-        require(completedActions >= 0)
+        require(totalActions in 1..20)
+        require(completedActions in 0..totalActions)
         require(failureCode == null || failureCode.length <= 80)
     }
 }
@@ -90,7 +94,7 @@ object WorkflowPolicy {
     ): WorkflowStartDecision {
         if (requestingAccountId != workflow.accountId) return WorkflowStartDecision.Rejected("ACCOUNT_MISMATCH")
         if (!workflow.enabled) return WorkflowStartDecision.Rejected("WORKFLOW_DISABLED")
-        if (runId.isBlank() || nowEpochMillis < 0) return WorkflowStartDecision.Rejected("INVALID_RUN_METADATA")
+        if (runId.isBlank() || runId.length > 128 || nowEpochMillis < 0) return WorkflowStartDecision.Rejected("INVALID_RUN_METADATA")
         val needsApproval = workflow.requiresConfirmation && !sensitiveActionsConfirmed
         val run = WorkflowRun(
             id = runId,
@@ -98,7 +102,8 @@ object WorkflowPolicy {
             accountId = workflow.accountId,
             status = if (needsApproval) WorkflowRunStatus.PENDING_APPROVAL else WorkflowRunStatus.RUNNING,
             createdAtEpochMillis = nowEpochMillis,
-            updatedAtEpochMillis = nowEpochMillis
+            updatedAtEpochMillis = nowEpochMillis,
+            totalActions = workflow.actions.size
         )
         return if (needsApproval) WorkflowStartDecision.AwaitingConfirmation(run)
         else WorkflowStartDecision.Ready(run)
@@ -115,13 +120,19 @@ object WorkflowPolicy {
             "A run can only finish in a terminal state."
         }
         require(nowEpochMillis >= run.updatedAtEpochMillis) { "Run timestamps cannot move backwards." }
-        require(completedActions >= run.completedActions) { "Completed action count cannot decrease." }
+        require(completedActions in run.completedActions..run.totalActions) {
+            "Completed action count must be monotonic and cannot exceed the workflow size."
+        }
+        require(status != WorkflowRunStatus.SUCCEEDED || completedActions == run.totalActions) {
+            "Successful runs must complete every workflow action."
+        }
         require(status != WorkflowRunStatus.SUCCEEDED || failureCode == null) {
             "Successful runs cannot contain a failure code."
         }
         require(status != WorkflowRunStatus.FAILED || !failureCode.isNullOrBlank()) {
             "Failed runs require a failure code."
         }
+        require(failureCode == null || failureCode.length <= 80) { "Failure codes must be bounded." }
         require(run.status == WorkflowRunStatus.RUNNING || run.status == WorkflowRunStatus.PENDING_APPROVAL) {
             "Only active runs can transition to a terminal state."
         }

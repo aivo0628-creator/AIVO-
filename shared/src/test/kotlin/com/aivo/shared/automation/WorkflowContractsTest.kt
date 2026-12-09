@@ -59,6 +59,36 @@ class WorkflowContractsTest {
         }
     }
 
+
+    @Test fun triggerRejectsConflictingOrUnboundedMetadata() {
+        assertThrows(IllegalArgumentException::class.java) {
+            WorkflowTrigger(WorkflowTriggerType.EVENT, eventKey = "message.received", scheduleExpression = "0 9 * * *")
+        }
+        assertThrows(IllegalArgumentException::class.java) {
+            WorkflowTrigger(WorkflowTriggerType.EVENT, eventKey = "x".repeat(129))
+        }
+    }
+
+    @Test fun duplicateActionIdsAreRejected() {
+        assertThrows(IllegalArgumentException::class.java) {
+            workflow(actions = listOf(WorkflowAction("notify"), WorkflowAction("notify")))
+        }
+    }
+
+    @Test fun successfulRunCannotSkipActions() {
+        val started = (WorkflowPolicy.prepare(workflow(actions = listOf(WorkflowAction("a"), WorkflowAction("b"))), "account-1", "run-1", 100, false) as WorkflowStartDecision.Ready).run
+        assertThrows(IllegalArgumentException::class.java) {
+            WorkflowPolicy.finish(started, WorkflowRunStatus.SUCCEEDED, 200, 1)
+        }
+    }
+
+    @Test fun progressCannotExceedWorkflowSize() {
+        val started = (WorkflowPolicy.prepare(workflow(), "account-1", "run-1", 100, false) as WorkflowStartDecision.Ready).run
+        assertThrows(IllegalArgumentException::class.java) {
+            WorkflowPolicy.finish(started, WorkflowRunStatus.FAILED, 200, 2, "ACTION_FAILED")
+        }
+    }
+
     @Test fun terminalRunCannotBeFinishedTwice() {
         val started = (WorkflowPolicy.prepare(workflow(), "account-1", "run-1", 100, false) as WorkflowStartDecision.Ready).run
         val finished = WorkflowPolicy.finish(started, WorkflowRunStatus.SUCCEEDED, 200, 1)

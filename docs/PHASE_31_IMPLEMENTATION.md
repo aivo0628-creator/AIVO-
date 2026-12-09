@@ -2,13 +2,13 @@
 
 ## Implemented in shared Kotlin
 - Account-scoped workflow definition with bounded identifiers, names, action count, and parameter sizes.
-- Manual, scheduled, and event trigger contracts with required trigger metadata.
-- Explicit action risk classification: READ_ONLY, REVERSIBLE, SENSITIVE.
+- Manual, scheduled, and event trigger contracts with mutually exclusive, bounded trigger metadata.
+- Explicit action risk classification: READ_ONLY, REVERSIBLE, SENSITIVE; duplicate action IDs are rejected.
 - Start policy rejects disabled workflows and cross-account execution.
 - Sensitive actions enter PENDING_APPROVAL; they cannot enter RUNNING until the caller supplies an explicit confirmation decision.
-- Run status/progress contracts, monotonic timestamps, terminal-state transition validation, and bounded failure codes.
+- Run contracts bind progress to the workflow action count; successful runs must complete every action, progress cannot exceed the workflow size, and timestamps/transitions are validated.
 - Account-scoped workflow/history persistence interface for platform adapters.
-- Eight JVM tests cover trigger validation, confirmation, account isolation, disabled workflows, progress, and terminal transitions.
+- Twelve JVM tests cover trigger validation, duplicate actions, confirmation, account isolation, disabled workflows, bounded progress, and terminal transitions.
 
 ## Remaining acceptance work
 - Android, Windows, and Web workflow editor and run-history/status UI.
