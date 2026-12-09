@@ -10,6 +10,8 @@
 - Deletion is never automatic: a separate confirmation dialog lists the number of selected files; only those selected files are attempted, and the original unselected files remain untouched.
 - The app does not upload file names, contents, or scan results.
 
+**CI evidence:** Android debug build, JVM tests, and APK artifact generation passed in GitHub Actions run `48239073395`; emulator/device instrumentation was skipped.
+
 ## Remaining work
 
 - Run Android CI and verify SAF providers, permission grant/revoke, duplicate detection, read-only folders, and delete behavior on real devices.
