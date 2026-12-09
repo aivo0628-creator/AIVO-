@@ -9,6 +9,6 @@
   "scripts": {
     "start": "node src/server.mjs",
     "test": "node --test",
-    "check": "node --check src/server.mjs && node --check src/auth.mjs && node --check src/providers/provider-contract.mjs && node --check src/providers/aivo-ai-gateway.mjs"
+    "check": "node --check src/server.mjs && node --check src/auth.mjs && node --check src/providers/provider-contract.mjs && node --check src/providers/aivo-ai-gateway.mjs && node --check src/providers/aivo-research-gateway.mjs"
   }
 }
