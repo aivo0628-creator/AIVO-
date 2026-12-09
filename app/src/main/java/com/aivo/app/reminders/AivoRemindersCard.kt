@@ -30,6 +30,8 @@ import java.text.DateFormat
 import java.util.Calendar
 import java.util.Date
 import java.util.UUID
+import com.aivo.app.recovery.AivoSelfHealingRepository
+import com.aivo.shared.recovery.AivoFailureCategory
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.withContext
@@ -62,6 +64,7 @@ fun AivoRemindersCard() {
                 .forEach { AivoReminderScheduler.schedule(context, it) }
             loaded = true
         } catch (_: Exception) {
+            AivoSelfHealingRepository.recordAsync(context, AivoFailureCategory.ENCRYPTED_STORAGE_READ_FAILED)
             status = "Encrypted reminders could not be loaded. Existing data was not overwritten."
         }
     }
@@ -84,6 +87,7 @@ fun AivoRemindersCard() {
                 reminders = updated
                 status = "Reminder changes saved with Android Keystore encryption."
             } catch (error: Exception) {
+                AivoSelfHealingRepository.recordAsync(context, AivoFailureCategory.ENCRYPTED_STORAGE_WRITE_FAILED)
                 status = error.message ?: "Unable to save reminder changes."
             } finally {
                 saving = false
@@ -148,6 +152,7 @@ fun AivoRemindersCard() {
                             title = ""
                             status = "Reminder scheduled. Android may deliver inexact alarms later to save battery."
                         } catch (error: Exception) {
+                            AivoSelfHealingRepository.recordAsync(context, AivoFailureCategory.ENCRYPTED_STORAGE_WRITE_FAILED)
                             status = error.message ?: "Unable to schedule reminder."
                         } finally {
                             saving = false
