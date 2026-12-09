@@ -26,6 +26,7 @@ import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
+import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.LocalContext
@@ -36,10 +37,15 @@ import com.aivo.shared.video.VideoTimelineClip
 import com.aivo.shared.video.VideoProcessingStatus
 import com.aivo.shared.video.VideoExportStatus
 import java.util.UUID
+import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.launch
+import kotlinx.coroutines.withContext
 
 @Composable
 fun AivoVideoStudioCard() {
     val context = LocalContext.current
+    val scope = rememberCoroutineScope()
+    var loading by remember { mutableStateOf(false) }
     var projects by remember { mutableStateOf<List<VideoProject>>(emptyList()) }
     var selectedId by remember { mutableStateOf<String?>(null) }
     var status by remember { mutableStateOf("Video projects are stored encrypted on this device.") }
@@ -48,7 +54,7 @@ fun AivoVideoStudioCard() {
 
     LaunchedEffect(context) {
         try {
-            projects = AivoVideoProjectStore(context).load()
+            projects = withContext(Dispatchers.IO) { AivoVideoProjectStore(context).load() }
             selectedId = projects.firstOrNull()?.projectId
             loaded = true
         } catch (_: Exception) {
@@ -60,33 +66,43 @@ fun AivoVideoStudioCard() {
         if (uri != null) {
             try {
                 context.contentResolver.takePersistableUriPermission(uri, android.content.Intent.FLAG_GRANT_READ_URI_PERMISSION)
-                val name = readDisplayName(context, uri)
-                val duration = readDurationMillis(context, uri).coerceAtLeast(1L)
-                val now = System.currentTimeMillis()
-                val project = VideoProject(
-                    projectId = UUID.randomUUID().toString(),
-                    title = name.substringBeforeLast('.', name).take(120).ifBlank { "Untitled video" },
-                    createdAtEpochMillis = now,
-                    updatedAtEpochMillis = now,
-                    clips = listOf(
-                        VideoTimelineClip(
-                            clipId = UUID.randomUUID().toString(),
-                            sourceUri = uri.toString(),
-                            sourceStartMillis = 0L,
-                            sourceEndMillis = duration,
-                            timelineStartMillis = 0L
+                loading = true
+                scope.launch {
+                    try {
+                        val metadata = withContext(Dispatchers.IO) {
+                            readDisplayName(context, uri) to readDurationMillis(context, uri).coerceAtLeast(1L)
+                        }
+                        val now = System.currentTimeMillis()
+                        val project = VideoProject(
+                            projectId = UUID.randomUUID().toString(),
+                            title = metadata.first.substringBeforeLast('.', metadata.first).take(120).ifBlank { "Untitled video" },
+                            createdAtEpochMillis = now,
+                            updatedAtEpochMillis = now,
+                            clips = listOf(
+                                VideoTimelineClip(
+                                    clipId = UUID.randomUUID().toString(),
+                                    sourceUri = uri.toString(),
+                                    sourceStartMillis = 0L,
+                                    sourceEndMillis = metadata.second,
+                                    timelineStartMillis = 0L
+                                )
+                            ),
+                            processingStatus = VideoProcessingStatus.IMPORTED,
+                            exportStatus = VideoExportStatus.NOT_STARTED
                         )
-                    ),
-                    processingStatus = VideoProcessingStatus.IMPORTED,
-                    exportStatus = VideoExportStatus.NOT_STARTED
-                )
-                val updated = projects + project
-                AivoVideoProjectStore(context).save(updated)
-                projects = updated
-                selectedId = project.projectId
-                status = "Video imported. Project metadata is encrypted; timeline editing and export are not available yet."
+                        val updated = projects + project
+                        withContext(Dispatchers.IO) { AivoVideoProjectStore(context).save(updated) }
+                        projects = updated
+                        selectedId = project.projectId
+                        status = "Video imported. Project metadata is encrypted; timeline editing and export are not available yet."
+                    } catch (error: Exception) {
+                        status = "Could not import this video: ${error.message ?: "permission or media access failed"}"
+                    } finally {
+                        loading = false
+                    }
+                }
             } catch (error: Exception) {
-                status = "Could not import this video: ${error.message ?: "permission or media access failed"}"
+                status = error.message ?: "Video permission could not be retained."
             }
         }
     }
@@ -118,7 +134,7 @@ fun AivoVideoStudioCard() {
             Text("AIVO Video Studio", style = MaterialTheme.typography.titleMedium)
             Text("Import and organize video projects with local preview. This foundation is not a complete video editor.", style = MaterialTheme.typography.bodySmall)
             Button(
-                enabled = loaded && projects.size < AivoVideoProjectStore.MAX_PROJECTS,
+                enabled = loaded && !loading && projects.size < AivoVideoProjectStore.MAX_PROJECTS,
                 onClick = { picker.launch(arrayOf("video/*")) }
             ) { Text("Select video") }
 
@@ -156,24 +172,28 @@ fun AivoVideoStudioCard() {
             title = { Text("Delete video project?") },
             text = { Text("This removes the encrypted project record and its saved URI permission. The original video file will not be deleted.") },
             confirmButton = {
-                TextButton(onClick = {
+                TextButton(enabled = !loading, onClick = {
                     val target = deleteTarget!!
-                    try {
-                        val updated = projects.filterNot { it.projectId == target.projectId }
-                        AivoVideoProjectStore(context).save(updated)
+                    loading = true
+                    scope.launch {
                         try {
-                            context.contentResolver.releasePersistableUriPermission(
-                                Uri.parse(target.clips.first().sourceUri),
-                                android.content.Intent.FLAG_GRANT_READ_URI_PERMISSION
-                            )
-                        } catch (_: Exception) { }
-                        projects = updated
-                        if (selectedId == target.projectId) selectedId = updated.firstOrNull()?.projectId
-                        status = "Video project removed. Original media file was not deleted."
-                    } catch (error: Exception) {
-                        status = error.message ?: "Unable to delete video project."
-                    } finally {
-                        deleteTarget = null
+                            val updated = projects.filterNot { it.projectId == target.projectId }
+                            withContext(Dispatchers.IO) { AivoVideoProjectStore(context).save(updated) }
+                            try {
+                                context.contentResolver.releasePersistableUriPermission(
+                                    Uri.parse(target.clips.first().sourceUri),
+                                    android.content.Intent.FLAG_GRANT_READ_URI_PERMISSION
+                                )
+                            } catch (_: Exception) { }
+                            projects = updated
+                            if (selectedId == target.projectId) selectedId = updated.firstOrNull()?.projectId
+                            status = "Video project removed. Original media file was not deleted."
+                        } catch (error: Exception) {
+                            status = error.message ?: "Unable to delete video project."
+                        } finally {
+                            deleteTarget = null
+                            loading = false
+                        }
                     }
                 }) { Text("Delete project") }
             },
