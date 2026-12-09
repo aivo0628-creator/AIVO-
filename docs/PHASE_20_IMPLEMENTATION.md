@@ -10,6 +10,8 @@
 - Added lifecycle cleanup for speech recognition and video preview; the background task service is user-started and non-sticky.
 - Network operations have explicit timeouts/response bounds and truthful offline/provider-unavailable states.
 
+**CI evidence:** Android debug build, JVM tests, and APK artifact generation passed in GitHub Actions run `48240826620`; artifact `aivo-android-debug` ID `16254249306` (12,384,098 bytes). Emulator/device profiling was skipped.
+
 ## Remaining work
 
 - Run CI after the latest IO-thread changes and add regression coverage for cancellation, concurrent saves, and process recreation.
