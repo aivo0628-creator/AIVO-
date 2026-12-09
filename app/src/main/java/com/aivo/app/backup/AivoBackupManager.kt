@@ -55,14 +55,17 @@ object AivoBackupManager {
         }
         require(backup.size in (HEADER_BYTES + 16)..MAX_BACKUP_FILE_BYTES) { "Backup file size is invalid." }
         val buffer = ByteBuffer.wrap(backup).order(ByteOrder.BIG_ENDIAN)
-        val foundMagic = ByteArray(magic.size).also(buffer::get)
+        val foundMagic = ByteArray(magic.size)
+        buffer.get(foundMagic)
         require(foundMagic.contentEquals(magic)) { "This is not an AIVO backup file." }
         val version = buffer.int
         require(version == FORMAT_VERSION) { "Unsupported AIVO backup version." }
         val iterations = buffer.int
         require(iterations == KDF_ITERATIONS) { "Unsupported backup key-derivation settings." }
-        val salt = ByteArray(SALT_BYTES).also(buffer::get)
-        val iv = ByteArray(IV_BYTES).also(buffer::get)
+        val salt = ByteArray(SALT_BYTES)
+        buffer.get(salt)
+        val iv = ByteArray(IV_BYTES)
+        buffer.get(iv)
         val header = backup.copyOfRange(0, HEADER_BYTES)
         val ciphertext = backup.copyOfRange(HEADER_BYTES, backup.size)
         val key = deriveKey(passphrase, salt)
