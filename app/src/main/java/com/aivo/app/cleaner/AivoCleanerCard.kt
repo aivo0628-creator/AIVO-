@@ -116,7 +116,7 @@ fun AivoCleanerCard() {
                     Text("Duplicate hashing was limited to protect battery and storage performance.", style = MaterialTheme.typography.bodySmall)
                 }
                 if (scan.candidates.isEmpty()) {
-                    Text("No large files or confirmed duplicate content were found in this folder.")
+                    Text("No large files or confirmed duplicate content were found within the scan limits.")
                 }
                 scan.candidates.forEach { candidate ->
                     Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
@@ -159,7 +159,7 @@ fun AivoCleanerCard() {
 
 private fun findDocument(root: DocumentFile, target: Uri, depth: Int): DocumentFile? {
     if (root.uri == target) return root
-    if (!root.isDirectory || depth >= AivoStorageAnalyzer.MAX_DIRECTORY_DEPTH) return null
+    if (!root.isDirectory || depth > AivoStorageAnalyzer.MAX_DIRECTORY_DEPTH) return null
     for (child in root.listFiles()) {
         val found = findDocument(child, target, depth + 1)
         if (found != null) return found
