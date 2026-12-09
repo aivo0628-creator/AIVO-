@@ -8,7 +8,8 @@
 - Added Android document-picker image selection with persistable read permission and local preview.
 - Image intake accepts image MIME types only and enforces a 20 MiB limit. Preview decoding is downsampled to a maximum 1280-pixel dimension to reduce memory pressure.
 - Captured photos are written only to the app's private cache. A clear action deletes the cached capture and releases selected-image URI access.
-- No image bytes are uploaded by the Android UI. The UI truthfully reports that AI image understanding is unavailable until a multimodal AIVO provider is configured.\n- Added a protected backend POST /api/v1/images/analyze gateway boundary: injected authentication is required; explicit consent is mandatory; MIME types are restricted to JPEG/PNG/WebP; canonical base64 payloads are capped at 5 MiB; prompts, per-user request rates, provider timeouts, and response size are bounded; provider details are not leaked; responses explicitly state stored=false. The route returns 503 when no provider is configured.
+- No image bytes are uploaded by the Android UI. The UI truthfully reports that AI image understanding is unavailable until a multimodal AIVO provider is configured.
+- Added a protected backend POST /api/v1/images/analyze gateway boundary: injected authentication is required; explicit consent is mandatory; MIME types are restricted to JPEG/PNG/WebP; canonical base64 payloads are capped at 5 MiB; prompts, per-user request rates, provider timeouts, and response size are bounded; provider details are not leaked; responses explicitly state stored=false. The route returns 503 when no provider is configured.
 - Photo editing is identified as an AIVO Photo Studio responsibility; no external editor is launched.
 
 ## Remaining work and blockers
