@@ -1,4 +1,4 @@
-name: AIVO Android Debug Build
+name: AIVO Android Build and Release
 
 on:
   push:
