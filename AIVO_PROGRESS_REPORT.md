@@ -110,7 +110,9 @@
 - Phase 22: PARTIALLY COMPLETED. Shared JVM tests and Android instrumentation tests cover encrypted history/reminders/video, notifications, settings, audit, and recovery. Android workflow now runs connectedDebugAndroidTest on API 30 x86 emulator for each build; first run `48241515250` is still running its API 30 x86 emulator instrumentation stage. See `docs/PHASE_22_IMPLEMENTATION.md`.
 - Phase 23: PARTIALLY COMPLETED. Android release build now produces optimized APK/AAB with R8, version overrides, optional environment-only signing, conditional signature verification, and separate CI artifacts. First release build run `48242025953` is in progress; no signing secrets are configured, so outputs will be unsigned. See `docs/PHASE_23_IMPLEMENTATION.md`.
 - Phase 24: PARTIALLY COMPLETED. Separate public website pages, honest feature/privacy/download statements, link validator and Pages workflow. Website CI passed run `48242581725`; artifact ID `16254189900` (10,382 bytes). Live deployment is blocked until owner enables Settings → Pages → GitHub Actions and sets `AIVO_PAGES_ENABLED=true`. See `docs/PHASE_24_IMPLEMENTATION.md`.
-- Phase 25: PARTIALLY COMPLETED. Reproducible git-archive source packaging workflow creates AIVO_SOURCE.zip, SHA-256 and commit manifest; package artifact 16255680734 was integrity-verified. Refreshed package after final documentation changes remains pending; artifact retention is 30 days. See docs/PHASE_25_IMPLEMENTATION.md.\n- Phase 26: PARTIALLY COMPLETED. Authenticated research gateway, Brave Search adapter, AI-provider summarizer, HTTPS source filtering, citation-ID validation, rate/size/timeout controls, protected API route and deterministic tests implemented. backend/Web CI passed run 48314204336; full Platform Foundation workflow passed (backend tests/syntax, Web tests/build, Windows WPF Release build and DPAPI tests). Production credentials and Android/Web UI remain. See docs/PHASE_26_IMPLEMENTATION.md.\n- Phases 27–62: NOT STARTED. Re-check the authoritative source specifications before each phase.
+- Phase 25: PARTIALLY COMPLETED. Reproducible git-archive source packaging workflow creates AIVO_SOURCE.zip, SHA-256 and commit manifest; package artifact 16255680734 was integrity-verified. Refreshed package after final documentation changes remains pending; artifact retention is 30 days. See docs/PHASE_25_IMPLEMENTATION.md.
+- Phase 26: PARTIALLY COMPLETED. Authenticated research gateway, Brave Search adapter, AI-provider summarizer, HTTPS source filtering, citation-ID validation, rate/size/timeout controls, protected API route and deterministic tests implemented. backend/Web CI passed run 48314204336; full Platform Foundation workflow passed (backend tests/syntax, Web tests/build, Windows WPF Release build and DPAPI tests). Production credentials and Android/Web UI remain. See docs/PHASE_26_IMPLEMENTATION.md.
+- Phase 27: PARTIALLY COMPLETED. Shared Kotlin document-format, account-scoped metadata, size/hash, processing, search and citation contracts plus JVM tests added; Android SAF, encrypted metadata index, extraction and client UIs remain. CI pending. See docs/PHASE_27_IMPLEMENTATION.md.\n- Phases 28–62: NOT STARTED. Re-check the authoritative source specifications before each phase.
 
 ## Blockers
 1. The original ZIP is integrity-verified in the user's Library. A separate extracted Phase 04–62 ZIP (59 phases, 118 README/config files) is prepared as a downloadable artifact; the binary archive itself is not committed to GitHub.
@@ -119,11 +121,12 @@
 
 ## Next task
 
-- Perform physical-device acceptance for Android microphone permission, MIC OFF/LISTENING, stop-on-lock/background, Urdu/Hindi/English recognition, TTS, notification access grant/revoke, and app-launch/settings workflows. CI build success does not replace device testing.
-- Verify the latest Phase 09 Android build and fix any compiler/test failures before proceeding.
-- Verify the latest backend CI for Phase 10 and fix any remaining failures. Real inference remains blocked until an OIDC verifier and production provider credentials/endpoint are configured.
-- After platform foundations, implement the independent AIVO Video Studio phases 49–52; media SDK/provider availability and licensing must be verified before claiming editing/export features.
-- Preserve all completed work and keep phase statuses evidence-based; do not mark blocked or unverified features complete.
+- Verify the latest Android API 30 emulator run after correcting its missing system-image package; confirm that connected instrumentation tests actually execute rather than only compiling.
+- Verify Phase 27 shared Kotlin contract tests in the Android build, then implement user-selected Android SAF import and encrypted document metadata storage.
+- Refresh and verify the Phase 25 source ZIP/checksum artifact after the delivery guide update.
+- Continue Phase 28 only after Phase 27 code and tests have a clear verified checkpoint.
+- Complete real-device acceptance for microphone, TTS, notifications, reminders, location, Health Connect, SAF, and backup; CI alone is not device acceptance.
+- Production OIDC, Brave Search and AI provider credentials, Windows signing, store publishing, and live GitHub Pages owner settings remain external blockers.
 
 ## Android backend status client update — 2026-12-08
 
