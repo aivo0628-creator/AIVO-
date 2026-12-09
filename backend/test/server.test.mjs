@@ -42,6 +42,7 @@ test("status endpoint reports unconfigured capabilities honestly", async () => {
     const payload = await response.json();
     assert.equal(response.status, 200);
     assert.equal(payload.capabilities.assistantRuntime, "not_configured");
+    assert.equal(payload.capabilities.researchRuntime, "not_configured");
     assert.equal(payload.capabilities.authentication, "not_configured");
     assert.equal(payload.capabilities.microphone, "client_consent_required");
   });
