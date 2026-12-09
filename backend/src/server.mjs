@@ -17,19 +17,22 @@ const json = (response, statusCode, payload) => {
 
 export function createServer({
   serviceToken = process.env.AIVO_SERVICE_TOKEN,
-  webOrigins = process.env.AIVO_WEB_ORIGINS ?? ""
+  webOrigins = process.env.AIVO_WEB_ORIGINS ?? "",
+  assistantGateway = null
 } = {}) {
   const allowedOrigins = new Set(
     String(webOrigins).split(",").map((origin) => origin.trim()).filter(Boolean)
   );
 
-  return createHttpServer((request, response) => {
+  return createHttpServer(async (request, response) => {
     const origin = request.headers.origin;
+    const isAssistantRoute = request.url === "/api/v1/assistant";
     const isPublicApiRoute = request.url === "/health"
       || request.url === "/api/health"
       || request.url === "/api/v1/status";
+    const isCorsRoute = isPublicApiRoute || isAssistantRoute;
 
-    if (request.method !== "OPTIONS" && origin && allowedOrigins.has(origin) && isPublicApiRoute) {
+    if (request.method !== "OPTIONS" && origin && allowedOrigins.has(origin) && isCorsRoute) {
       response.setHeader("access-control-allow-origin", origin);
       response.setHeader("vary", "Origin");
     }
@@ -38,21 +41,55 @@ export function createServer({
       const requestedMethod = request.headers["access-control-request-method"];
       const requestedHeaders = String(request.headers["access-control-request-headers"] ?? "")
         .split(",").map((header) => header.trim().toLowerCase()).filter(Boolean);
-      const headersAllowed = requestedHeaders.every((header) => header === "accept");
+      const allowedHeaders = isAssistantRoute
+        ? new Set(["accept", "content-type", "authorization"])
+        : new Set(["accept"]);
+      const headersAllowed = requestedHeaders.every((header) => allowedHeaders.has(header));
+      const expectedMethod = isAssistantRoute ? "POST" : "GET";
 
-      if (!origin || !allowedOrigins.has(origin) || !isPublicApiRoute
-        || requestedMethod !== "GET" || !headersAllowed) {
+      if (!origin || !allowedOrigins.has(origin) || !isCorsRoute
+        || requestedMethod !== expectedMethod || !headersAllowed) {
         return json(response, 403, { error: "cors_preflight_not_allowed" });
       }
       response.writeHead(204, {
         "access-control-allow-origin": origin,
-        "access-control-allow-methods": "GET, OPTIONS",
-        "access-control-allow-headers": "Accept",
+        "access-control-allow-methods": isAssistantRoute ? "POST, OPTIONS" : "GET, OPTIONS",
+        "access-control-allow-headers": isAssistantRoute ? "Accept, Content-Type, Authorization" : "Accept",
         "access-control-max-age": "600",
         "vary": "Origin",
         "cache-control": "no-store"
       });
       return response.end();
+    }
+
+    if (isAssistantRoute) {
+      if (request.method !== "POST") {
+        response.setHeader("allow", "POST, OPTIONS");
+        return json(response, 405, { error: "method_not_allowed" });
+      }
+      if (!assistantGateway || typeof assistantGateway.complete !== "function") {
+        return json(response, 503, { error: "assistant_runtime_not_configured" });
+      }
+      if (request.headers["content-type"]?.split(";")[0]?.trim().toLowerCase() !== "application/json") {
+        return json(response, 415, { error: "content_type_must_be_application_json" });
+      }
+      let body;
+      try {
+        body = await readJsonBody(request, 16 * 1024);
+      } catch (error) {
+        return json(response, error.code === "body_too_large" ? 413 : 400, {
+          error: error.code === "body_too_large" ? "request_body_too_large" : "invalid_json"
+        });
+      }
+      try {
+        const result = await assistantGateway.complete({
+          authorization: request.headers.authorization,
+          body
+        });
+        return json(response, result.status, result.body);
+      } catch {
+        return json(response, 502, { error: "assistant_gateway_unavailable" });
+      }
     }
 
     if (request.method !== "GET") {
@@ -97,6 +134,22 @@ export function createServer({
 
     return json(response, 404, { error: "not_found" });
   });
+}
+
+
+async function readJsonBody(request, maxBytes) {
+  const chunks = [];
+  let total = 0;
+  for await (const chunk of request) {
+    total += chunk.length;
+    if (total > maxBytes) {
+      const error = new Error("Request body is too large.");
+      error.code = "body_too_large";
+      throw error;
+    }
+    chunks.push(chunk);
+  }
+  return JSON.parse(Buffer.concat(chunks).toString("utf8"));
 }
 
 const isDirectExecution = process.argv[1]
