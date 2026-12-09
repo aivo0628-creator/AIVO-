@@ -16,4 +16,4 @@
 - Expand the delivery guide with platform-specific installation screenshots and Windows signed-installer steps after those releases exist.
 - Keep architecture, feature, permissions, build, and known-limitations documentation synchronized with each subsequent phase.
 
-**Status: PARTIALLY COMPLETED.** Full tracked-repository ZIP generation, checksum, manifest, build guide, and CI artifact workflow are committed. First package artifact verification and permanent owner retention remain.
+**Status: PARTIALLY COMPLETED.** Full tracked-repository ZIP generation, checksum, manifest, build guide, and CI artifact workflow are committed. Latest source package passed ZIP validation and checksum generation; permanent owner retention remains.
