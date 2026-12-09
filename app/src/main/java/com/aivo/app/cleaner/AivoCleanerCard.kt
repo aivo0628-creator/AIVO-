@@ -63,11 +63,16 @@ fun AivoCleanerCard() {
             try {
                 val flags = android.content.Intent.FLAG_GRANT_READ_URI_PERMISSION or
                     android.content.Intent.FLAG_GRANT_WRITE_URI_PERMISSION
-                context.contentResolver.takePersistableUriPermission(uri, flags)
+                try {
+                    context.contentResolver.takePersistableUriPermission(uri, flags)
+                    status = "Folder selected with read/write access. Deletion still requires a separate confirmation."
+                } catch (_: SecurityException) {
+                    context.contentResolver.takePersistableUriPermission(uri, android.content.Intent.FLAG_GRANT_READ_URI_PERMISSION)
+                    status = "Folder selected read-only. Analysis is available; deletion depends on provider write access."
+                }
                 treeUri = uri
                 result = null
                 selectedUris = emptySet()
-                status = "Folder selected. Tap Analyze selected folder to inspect it."
             } catch (_: Exception) {
                 status = "Folder access could not be retained. Select the folder again."
             }
