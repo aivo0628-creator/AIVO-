@@ -11,6 +11,8 @@
 - The cross-platform sync policy rejects wrong account/device scope, expired events, unsupported versions, and replay/out-of-order sequence numbers.
 - The AI gateway requires an injected authentication verifier and keeps provider credentials server-side; production identity/provider configuration is still absent.
 
+**CI evidence:** Android debug build, JVM tests, and APK artifact generation passed in GitHub Actions run `48240126467`; artifact `aivo-android-debug` ID `16253812374` (12,349,801 bytes). Emulator/device biometric instrumentation was skipped.
+
 ## Remaining work
 
 - Run Android biometric/PIN and audit-log tests on supported physical devices; verify app lock across process death, task switching, screen lock, and credential revocation.
