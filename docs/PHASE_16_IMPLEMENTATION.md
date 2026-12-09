@@ -8,6 +8,8 @@
 - Added sync cursor, acknowledgement, and replay-protection storage interfaces for platform-specific implementations.
 - Added shared JVM tests for scope mismatches, replay, expiry, protocol version, and payload lifetime.
 
+**CI evidence:** Android debug build and shared JVM tests passed in GitHub Actions run `48239191122`; emulator/device instrumentation was skipped.
+
 ## Remaining work
 
 - Implement authenticated TLS transport between Android and Windows, including actual pairing and device identity verification.
