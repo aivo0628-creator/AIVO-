@@ -39,6 +39,7 @@ fun AivoHealthConnectCard() {
     val scope = rememberCoroutineScope()
     val stepsPermission = remember { HealthPermission.getReadPermission(StepsRecord::class) }
     var stepsToday by remember { mutableStateOf<Long?>(null) }
+    var stepsPermissionGranted by remember { mutableStateOf(false) }
     var loading by remember { mutableStateOf(false) }
     var status by remember { mutableStateOf("Health data is disconnected. AIVO requests read-only steps access only after you tap Connect.") }
 
@@ -53,6 +54,7 @@ fun AivoHealthConnectCard() {
                 val client = withContext(Dispatchers.IO) { HealthConnectClient.getOrCreate(context) }
                 val granted = withContext(Dispatchers.IO) { client.permissionController.getGrantedPermissions() }
                 if (stepsPermission !in granted) {
+                    stepsPermissionGranted = false
                     status = "Steps permission is not granted. Tap Connect to choose access."
                     return@launch
                 }
@@ -70,6 +72,7 @@ fun AivoHealthConnectCard() {
                 stepsToday = result[StepsRecord.COUNT_TOTAL] ?: 0L
                 status = "Read from Health Connect on this device. AIVO does not save or upload these health records."
             } catch (_: SecurityException) {
+                stepsPermissionGranted = false
                 status = "Health Connect permission is missing or was revoked. Reconnect to grant read-only access."
             } catch (_: Exception) {
                 status = "Health Connect data is unavailable right now. Try again later."
@@ -79,10 +82,23 @@ fun AivoHealthConnectCard() {
         }
     }
 
+    androidx.compose.runtime.LaunchedEffect(context, availability) {
+        if (availability == HealthConnectClient.SDK_AVAILABLE) {
+            try {
+                val client = withContext(Dispatchers.IO) { HealthConnectClient.getOrCreate(context) }
+                val granted = withContext(Dispatchers.IO) { client.permissionController.getGrantedPermissions() }
+                stepsPermissionGranted = stepsPermission in granted
+            } catch (_: Exception) {
+                stepsPermissionGranted = false
+            }
+        }
+    }
+
     val permissionLauncher = rememberLauncherForActivityResult(
         PermissionController.createRequestPermissionResultContract()
     ) { granted ->
-        if (stepsPermission in granted) readTodaySteps()
+        stepsPermissionGranted = stepsPermission in granted
+        if (stepsPermissionGranted) readTodaySteps()
         else status = "Steps access was not granted. No health data was read."
     }
 
@@ -97,16 +113,8 @@ fun AivoHealthConnectCard() {
                     Button(
                         enabled = !loading,
                         onClick = {
-                            scope.launch {
-                                try {
-                                    val client = withContext(Dispatchers.IO) { HealthConnectClient.getOrCreate(context) }
-                                    val granted = withContext(Dispatchers.IO) { client.permissionController.getGrantedPermissions() }
-                                    if (stepsPermission in granted) readTodaySteps()
-                                    else permissionLauncher.launch(setOf(stepsPermission))
-                                } catch (_: Exception) {
-                                    status = "Could not connect to Health Connect on this device."
-                                }
-                            }
+                            if (stepsPermissionGranted) readTodaySteps()
+                            else permissionLauncher.launch(setOf(stepsPermission))
                         }
                     ) { Text(if (loading) "Loading…" else "Connect / refresh steps") }
                     OutlinedButton(onClick = {
