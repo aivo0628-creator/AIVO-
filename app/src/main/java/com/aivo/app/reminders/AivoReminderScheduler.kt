@@ -28,8 +28,7 @@ object AivoReminderScheduler {
         val intent = Intent(context, AivoReminderReceiver::class.java)
             .setAction(ACTION_FIRE)
             .putExtra(EXTRA_REMINDER_ID, reminderId)
-        val flags = PendingIntent.FLAG_UPDATE_CURRENT or
-            if (Build.VERSION.SDK_INT >= 23) PendingIntent.FLAG_IMMUTABLE else 0
+        val flags = PendingIntent.FLAG_UPDATE_CURRENT or PendingIntent.FLAG_IMMUTABLE
         return PendingIntent.getBroadcast(context, reminderId.hashCode(), intent, flags)
     }
 
