@@ -11,6 +11,8 @@
 - Device-specific app lock, PC pairing, chat history, video projects/media, health data, account tokens, and audit log are deliberately excluded and left unchanged.
 - Added JVM tests for AES-GCM round-trip, wrong passphrase, ciphertext tampering, invalid headers, and backup schema validation.
 
+**CI evidence:** Android debug build and JVM tests passed in GitHub Actions run `48240486125`; artifact `aivo-android-debug` ID `16252504790` (12,377,373 bytes). Emulator/device SAF export/restore tests were skipped.
+
 ## Remaining work
 
 - Run Android CI and test backup export/import using SAF on real devices, including wrong passphrase, corrupt file, low storage, and interrupted writes.
