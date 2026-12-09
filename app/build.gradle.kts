@@ -13,7 +13,7 @@ val escapedAivoApiBaseUrl = aivoApiBaseUrl
 
 android {
     namespace = "com.aivo.app"
-    compileSdk = 35
+    compileSdk = 36
 
     defaultConfig {
         applicationId = "com.aivo.app"
