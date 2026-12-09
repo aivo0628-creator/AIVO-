@@ -1,15 +1,7 @@
 package com.aivo.app.reminders
 
-import android.Manifest
-import android.app.BroadcastReceiver
-import android.app.Notification
-import android.app.NotificationChannel
-import android.app.NotificationManager
 import android.content.Context
 import android.content.Intent
-import android.content.pm.PackageManager
-import android.os.Build
-import androidx.core.content.ContextCompat
 
 class AivoReminderReceiver : android.content.BroadcastReceiver() {
     override fun onReceive(context: Context, intent: Intent?) {
@@ -49,21 +41,15 @@ class AivoReminderReceiver : android.content.BroadcastReceiver() {
 
     private fun showNotification(context: Context, reminder: AivoReminder) {
         val manager = context.getSystemService(Context.NOTIFICATION_SERVICE) as NotificationManager
-        if (Build.VERSION.SDK_INT >= 26) {
-            manager.createNotificationChannel(
-                NotificationChannel(CHANNEL_ID, "AIVO reminders", NotificationManager.IMPORTANCE_DEFAULT)
-            )
-        }
-        if (Build.VERSION.SDK_INT >= 33 &&
-            ContextCompat.checkSelfPermission(context, Manifest.permission.POST_NOTIFICATIONS) != PackageManager.PERMISSION_GRANTED
+        val manager = context.getSystemService(Context.NOTIFICATION_SERVICE) as android.app.NotificationManager
+        manager.createNotificationChannel(
+            android.app.NotificationChannel(CHANNEL_ID, "AIVO reminders", android.app.NotificationManager.IMPORTANCE_DEFAULT)
+        )
+        if (android.os.Build.VERSION.SDK_INT >= 33 &&
+            context.checkSelfPermission(android.Manifest.permission.POST_NOTIFICATIONS) != android.content.pm.PackageManager.PERMISSION_GRANTED
         ) return
-
-        val notification = if (Build.VERSION.SDK_INT >= 26) {
-            Notification.Builder(context, CHANNEL_ID)
-        } else {
-            @Suppress("DEPRECATION")
-            Notification.Builder(context)
-        }.setSmallIcon(com.aivo.app.R.mipmap.ic_launcher)
+        val notification = android.app.Notification.Builder(context, CHANNEL_ID)
+            .setSmallIcon(com.aivo.app.R.mipmap.ic_launcher)
             .setContentTitle("AIVO reminder")
             .setContentText(reminder.title)
             .setAutoCancel(true)
