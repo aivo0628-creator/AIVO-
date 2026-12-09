@@ -30,7 +30,13 @@ permissions:
 jobs:
   android-debug:
     runs-on: ubuntu-22.04
-    timeout-minutes: 45
+    timeout-minutes: 60
+    env:
+      AIVO_RELEASE_KEYSTORE_BASE64: ${{ secrets.AIVO_RELEASE_KEYSTORE_BASE64 }}
+      AIVO_RELEASE_STORE_PASSWORD: ${{ secrets.AIVO_RELEASE_STORE_PASSWORD }}
+      AIVO_RELEASE_KEY_ALIAS: ${{ secrets.AIVO_RELEASE_KEY_ALIAS }}
+      AIVO_RELEASE_KEY_PASSWORD: ${{ secrets.AIVO_RELEASE_KEY_PASSWORD }}
+      AIVO_RELEASE_SIGNING_CONFIGURED: ${{ secrets.AIVO_RELEASE_KEYSTORE_BASE64 != '' && secrets.AIVO_RELEASE_STORE_PASSWORD != '' && secrets.AIVO_RELEASE_KEY_ALIAS != '' && secrets.AIVO_RELEASE_KEY_PASSWORD != '' }}
     steps:
       - uses: actions/checkout@v4
       - uses: actions/setup-java@v4
@@ -51,13 +57,24 @@ jobs:
         run: |
           keytool -exportcert -rfc -alias aivo-test -keystore "$RUNNER_TEMP/aivo-test.p12" -storepass aivo-test-only -file "$RUNNER_TEMP/aivo-test.cer"
           keytool -importcert -noprompt -alias aivo-test -file "$RUNNER_TEMP/aivo-test.cer" -storetype PKCS12 -keystore "$RUNNER_TEMP/aivo-test-trust.p12" -storepass aivo-test-only
-      - name: Validate Gradle wrapper, run JVM unit tests, and assemble Android debug APK
+      - name: Prepare optional Android release signing keystore
+        if: env.AIVO_RELEASE_SIGNING_CONFIGURED == 'true'
+        env:
+          AIVO_RELEASE_KEYSTORE_BASE64: ${{ secrets.AIVO_RELEASE_KEYSTORE_BASE64 }}
+        run: |
+          printf '%s' "$AIVO_RELEASE_KEYSTORE_BASE64" | base64 --decode > "$RUNNER_TEMP/aivo-release.jks"
+          chmod 600 "$RUNNER_TEMP/aivo-release.jks"
+      - name: Validate Gradle wrapper, run JVM tests, and assemble debug and release APK/AAB
         env:
           AIVO_TEST_KEYSTORE_PATH: ${{ runner.temp }}/aivo-test.p12
           AIVO_TEST_KEYSTORE_PASSWORD: aivo-test-only
           AIVO_TEST_TRUSTSTORE_PATH: ${{ runner.temp }}/aivo-test-trust.p12
           AIVO_TEST_TRUSTSTORE_PASSWORD: aivo-test-only
-        run: ./gradlew --no-daemon test :app:assembleDebug :app:compileDebugAndroidTestKotlin
+          AIVO_KEYSTORE_PATH: ${{ runner.temp }}/aivo-release.jks
+          STORE_PASSWORD: ${{ secrets.AIVO_RELEASE_STORE_PASSWORD }}
+          KEY_ALIAS: ${{ secrets.AIVO_RELEASE_KEY_ALIAS }}
+          KEY_PASSWORD: ${{ secrets.AIVO_RELEASE_KEY_PASSWORD }}
+        run: ./gradlew --no-daemon test :app:assembleDebug :app:assembleRelease :app:bundleRelease :app:compileDebugAndroidTestKotlin
       - name: Run Android instrumentation tests on API 35 emulator
         uses: reactivecircus/android-emulator-runner@v2
         env:
@@ -69,9 +86,29 @@ jobs:
           disable-animations: true
           emulator-options: -no-window -gpu swiftshader_indirect -no-snapshot -noaudio -no-boot-anim
           script: ./gradlew --no-daemon connectedDebugAndroidTest
+      - name: Verify signed Android release artifacts
+        if: env.AIVO_RELEASE_SIGNING_CONFIGURED == 'true'
+        run: |
+          "$ANDROID_HOME/build-tools/36.0.0/apksigner" verify --verbose app/build/outputs/apk/release/*.apk
+          jarsigner -verify -verbose -certs app/build/outputs/bundle/release/*.aab
+      - name: Report unsigned release artifacts when signing is not configured
+        if: env.AIVO_RELEASE_SIGNING_CONFIGURED != 'true'
+        run: echo "Release APK/AAB were built unsigned. Configure AIVO_RELEASE_KEYSTORE_BASE64, AIVO_RELEASE_STORE_PASSWORD, AIVO_RELEASE_KEY_ALIAS, and AIVO_RELEASE_KEY_PASSWORD to sign them."
       - name: Upload debug APK
         uses: actions/upload-artifact@v4
         with:
           name: aivo-android-debug
           path: app/build/outputs/apk/debug/*.apk
+          if-no-files-found: error
+      - name: Upload release APK
+        uses: actions/upload-artifact@v4
+        with:
+          name: aivo-android-release-apk
+          path: app/build/outputs/apk/release/*.apk
+          if-no-files-found: error
+      - name: Upload release AAB
+        uses: actions/upload-artifact@v4
+        with:
+          name: aivo-android-release-aab
+          path: app/build/outputs/bundle/release/*.aab
           if-no-files-found: error
