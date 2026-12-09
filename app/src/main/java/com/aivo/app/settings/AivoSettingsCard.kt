@@ -18,7 +18,9 @@ fun AivoSettingsCard(
     reminderNotificationsEnabled: Boolean,
     messagingNotificationsEnabled: Boolean,
     lockScreenUpdatesEnabled: Boolean,
-    onSettingChanged: (String, Boolean) -> Unit
+    appLockEnabled: Boolean,
+    onSettingChanged: (String, Boolean) -> Unit,
+    onAppLockChanged: (Boolean) -> Unit
 ) {
     Card(modifier = Modifier.fillMaxWidth()) {
         Column(modifier = Modifier.fillMaxWidth().padding(16.dp), verticalArrangement = Arrangement.spacedBy(10.dp)) {
@@ -31,6 +33,9 @@ fun AivoSettingsCard(
             }
             SettingToggle("Lock-screen task status", "Allow the user-started AIVO foreground status notification.", lockScreenUpdatesEnabled) {
                 onSettingChanged(AivoSettingsPreferences.LOCK_SCREEN_UPDATES, it)
+            }
+            SettingToggle("Biometric / device PIN app lock", "Lock AIVO when it leaves the foreground. Unlock with Android biometrics or your device PIN/password; AIVO never stores your PIN.", appLockEnabled) {
+                onAppLockChanged(it)
             }
             Text("Microphone: OFF by default. Only explicit on-demand voice controls are planned; background wake-word listening is not available.", style = MaterialTheme.typography.bodySmall)
             Text("Accounts: Google, Apple, Email, GitHub, and Microsoft sign-in are unavailable until real identity providers are configured.", style = MaterialTheme.typography.bodySmall)
