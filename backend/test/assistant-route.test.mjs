@@ -76,5 +76,15 @@ test("assistant route enforces JSON content type, body size, and CORS allowlist"
     });
     assert.equal(allowed.status, 204);
     assert.equal(allowed.headers.get("access-control-allow-methods"), "POST, OPTIONS");
-  }, { webOrigins: "https://app.aivo.example" });
+
+    const oversized = await fetch(`${baseUrl}/api/v1/assistant`, {
+      method: "POST",
+      headers: { "content-type": "application/json" },
+      body: JSON.stringify({ messages: [{ role: "user", content: "x".repeat(17_000) }] })
+    });
+    assert.equal(oversized.status, 413);
+  }, {
+    webOrigins: "https://app.aivo.example",
+    assistantGateway: { complete: async () => ({ status: 200, body: {} }) }
+  });
 });
