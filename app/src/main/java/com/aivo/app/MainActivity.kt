@@ -1,7 +1,7 @@
 package com.aivo.app
 
 import android.os.Bundle
-import androidx.activity.ComponentActivity
+import androidx.fragment.app.FragmentActivity
 import androidx.activity.compose.setContent
 import androidx.compose.foundation.horizontalScroll
 import androidx.compose.foundation.layout.Arrangement
@@ -44,6 +44,7 @@ import com.aivo.app.cleaner.AivoCleanerCard
 import com.aivo.app.developer.AivoBackgroundTaskStatusCard
 import com.aivo.app.settings.AivoSettingsCard
 import com.aivo.app.settings.AivoSettingsPreferences
+import com.aivo.app.security.AivoSecurityLockGate
 import com.aivo.app.notifications.AivoNotificationRepository
 import com.aivo.shared.security.MicrophoneConsent
 import com.aivo.shared.security.MicrophoneState
@@ -55,10 +56,15 @@ private const val PREF_LANGUAGE = "language"
 private const val PREF_PERSONA = "persona"
 private const val PREF_THEME = "theme"
 
-class MainActivity : ComponentActivity() {
+class MainActivity : FragmentActivity() {
+    private var appLockEnabled by mutableStateOf(false)
+    private var appUnlocked by mutableStateOf(false)
+
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
         val preferences = getSharedPreferences(PREFS_NAME, MODE_PRIVATE)
+        appLockEnabled = AivoSettingsPreferences.appLockEnabled(this)
+        appUnlocked = !appLockEnabled
         setContent {
             AivoApp(
                 initialLanguage = preferences.getString(PREF_LANGUAGE, "en") ?: "en",
@@ -67,10 +73,23 @@ class MainActivity : ComponentActivity() {
                 initialReminderNotificationsEnabled = preferences.getBoolean(AivoSettingsPreferences.REMINDER_NOTIFICATIONS, true),
                 initialMessagingNotificationsEnabled = preferences.getBoolean(AivoSettingsPreferences.MESSAGING_NOTIFICATIONS, true),
                 initialLockScreenUpdatesEnabled = preferences.getBoolean(AivoSettingsPreferences.LOCK_SCREEN_UPDATES, false),
+                appLockEnabled = appLockEnabled,
+                appUnlocked = appUnlocked,
+                onAppLockChanged = { enabled ->
+                    appLockEnabled = enabled
+                    appUnlocked = !enabled
+                    AivoSettingsPreferences.writeBoolean(this, AivoSettingsPreferences.APP_LOCK_ENABLED, enabled)
+                },
+                onAppUnlocked = { appUnlocked = true },
                 savePreference = { key, value -> preferences.edit().putString(key, value).apply() },
                 saveBooleanPreference = { key, value -> AivoSettingsPreferences.writeBoolean(this, key, value) }
             )
         }
+    }
+
+    override fun onStop() {
+        if (appLockEnabled) appUnlocked = false
+        super.onStop()
     }
 }
 
@@ -82,6 +101,10 @@ private fun AivoApp(
     initialReminderNotificationsEnabled: Boolean,
     initialMessagingNotificationsEnabled: Boolean,
     initialLockScreenUpdatesEnabled: Boolean,
+    appLockEnabled: Boolean,
+    appUnlocked: Boolean,
+    onAppLockChanged: (Boolean) -> Unit,
+    onAppUnlocked: () -> Unit,
     savePreference: (String, String) -> Unit,
     saveBooleanPreference: (String, Boolean) -> Unit
 ) {
@@ -198,6 +221,8 @@ private fun AivoApp(
                         reminderNotificationsEnabled = reminderNotificationsEnabled,
                         messagingNotificationsEnabled = messagingNotificationsEnabled,
                         lockScreenUpdatesEnabled = lockScreenUpdatesEnabled,
+                        appLockEnabled = appLockEnabled,
+                        onAppLockChanged = onAppLockChanged,
                         onSettingChanged = { key, value ->
                             when (key) {
                                 AivoSettingsPreferences.REMINDER_NOTIFICATIONS -> reminderNotificationsEnabled = value
