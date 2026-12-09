@@ -41,7 +41,7 @@ internal object AivoStorageAnalyzer {
         }
 
         var hashedBytes = 0L
-        var hashingLimited = false
+        var hashingLimited = files.size >= MAX_SCANNED_FILES || files.any { it.length() > MAX_SINGLE_HASH_BYTES }
         val duplicateGroups = files
             .filter { it.length() > 0L && it.length() <= MAX_SINGLE_HASH_BYTES }
             .groupBy { it.length() }
@@ -50,12 +50,12 @@ internal object AivoStorageAnalyzer {
 
         duplicateGroups.forEach { sameSizeFiles ->
             val hashes = mutableMapOf<String, MutableList<DocumentFile>>()
-            sameSizeFiles.forEach { file ->
+            sameSizeFiles.forEach fileLoop@ { file ->
                 if (hashedBytes + file.length() > MAX_TOTAL_HASH_BYTES) {
                     hashingLimited = true
-                    return@forEach
+                    return@fileLoop
                 }
-                val digest = sha256(context, file.uri) ?: return@forEach
+                val digest = sha256(context, file.uri) ?: return@fileLoop
                 hashedBytes += file.length()
                 hashes.getOrPut(digest) { mutableListOf() }.add(file)
             }
