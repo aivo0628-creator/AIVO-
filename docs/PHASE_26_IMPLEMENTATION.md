@@ -8,7 +8,7 @@
 - Normalizes source results to unique HTTPS URLs only; HTTP, credential-bearing URLs, duplicates, malformed entries, and empty snippets are rejected.
 - Requires every returned summary citation to match an identifier from the retrieved source set. Empty search results return an explicit no-source message instead of fabricated research.
 - Added the protected POST /api/v1/research route with JSON content-type/body limits, allowlisted CORS preflight, and an honest 503 when no runtime is injected.
-- Added unit and route tests for authentication, source filtering, citation integrity, query/response limits, rate limiting, provider errors/timeouts, CORS, and composed runtime behavior.\n- Backend tests and syntax checks passed in GitHub Actions platform run 48314204336 (backend-and-web job); Windows desktop job was still running at the time of this record.
+- Added unit and route tests for authentication, source filtering, citation integrity, query/response limits, rate limiting, provider errors/timeouts, CORS, and composed runtime behavior.\n- Backend tests and syntax checks passed in GitHub Actions platform run 48314204336 (backend-and-web job); full Platform Foundation workflow passed (backend tests/syntax, Web tests/build, Windows WPF Release build and DPAPI tests).
 
 ## Remaining work
 
