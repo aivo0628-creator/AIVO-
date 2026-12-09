@@ -62,7 +62,7 @@ internal object AivoWeatherClient {
         val highs = daily.getAsJsonArray("temperature_2m_max") ?: error("Weather forecast highs are missing.")
         val lows = daily.getAsJsonArray("temperature_2m_min") ?: error("Weather forecast lows are missing.")
         require(dates.size() == highs.size() && dates.size() == lows.size()) { "Weather forecast data is incomplete." }
-        val days = dates.indices.map { index ->
+        val days = (0 until dates.size()).map { index ->
             AivoWeatherDay(dates[index].asString, lows[index].asDouble, highs[index].asDouble)
         }
         return AivoWeatherSnapshot(
