@@ -10,6 +10,8 @@
 - Added a Node-based local link/content validator and a GitHub Pages workflow that validates and deploys the `website/` directory separately.
 - Website CI validates all five pages and uploads a `aivo-official-website` artifact. Live deployment is gated on the owner enabling Settings → Pages → GitHub Actions and setting repository variable `AIVO_PAGES_ENABLED=true`; the current GitHub token cannot create or change repository Pages settings.
 
+**CI evidence:** Website validation passed in workflow run `48242581725`; artifact `aivo-official-website` ID `16254189900` (10,382 bytes). Deployment was intentionally skipped because repository Pages enablement has not been authorized.
+
 ## Remaining work
 
 - Verify the website validator and first GitHub Pages deployment workflow; record the live URL only after GitHub reports a successful deployment.
