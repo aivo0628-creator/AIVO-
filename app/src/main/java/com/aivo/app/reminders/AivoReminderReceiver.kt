@@ -1,5 +1,7 @@
 package com.aivo.app.reminders
 
+import com.aivo.app.settings.AivoSettingsPreferences
+
 import android.content.Context
 import android.content.Intent
 
@@ -18,7 +20,7 @@ class AivoReminderReceiver : android.content.BroadcastReceiver() {
                     AivoReminderScheduler.ACTION_FIRE -> {
                         val id = intent.getStringExtra(AivoReminderScheduler.EXTRA_REMINDER_ID) ?: return@Thread
                         val reminder = reminders.firstOrNull { it.id == id && !it.isCompleted } ?: return@Thread
-                        showNotification(context, reminder)
+                        if (AivoSettingsPreferences.reminderNotificationsEnabled(context)) showNotification(context, reminder)
                         val interval = when (reminder.recurrence) {
                             "daily" -> DAY_MILLIS
                             "weekly" -> 7 * DAY_MILLIS
