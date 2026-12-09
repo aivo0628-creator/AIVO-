@@ -8,6 +8,8 @@
 - The service is non-exported and uses a dataSync foreground-service type; start is initiated only from the visible app after notification permission is available.
 - The service does not request or use microphone access, does not silently monitor the device, and reports that no remote PC task is running until pairing exists.
 
+**CI evidence:** Android debug build, JVM tests, and APK artifact generation passed in GitHub Actions run `48238884900`; emulator/device instrumentation was skipped.
+
 ## Remaining work / policy gate
 
 - Connect the service to authenticated phone-to-PC pairing and real task-progress events from Phase 11; current progress intents are app-internal only.
