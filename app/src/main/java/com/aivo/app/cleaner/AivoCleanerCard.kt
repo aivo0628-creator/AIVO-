@@ -1,6 +1,5 @@
 package com.aivo.app.cleaner
 
-import android.content.Context
 import android.net.Uri
 import android.text.format.Formatter
 import androidx.activity.compose.rememberLauncherForActivityResult
@@ -10,6 +9,7 @@ import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.layout.weight
 import androidx.compose.material3.AlertDialog
 import androidx.compose.material3.Button
 import androidx.compose.material3.Card
@@ -89,9 +89,14 @@ fun AivoCleanerCard() {
             }
             selectedUris = emptySet()
             confirmDelete = false
-            analyzeFolder(selectedTree)
-            status = "$deleted of ${targets.size} selected files deleted. Original files not selected remain untouched."
-            loading = false
+            try {
+                result = withContext(Dispatchers.IO) { AivoStorageAnalyzer.analyze(context, selectedTree) }
+                status = "$deleted of ${targets.size} selected files deleted. Original files not selected remain untouched."
+            } catch (_: Exception) {
+                status = "$deleted of ${targets.size} selected files deleted, but the folder could not be rescanned."
+            } finally {
+                loading = false
+            }
         }
     }
 
