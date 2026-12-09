@@ -124,8 +124,10 @@ fun AivoPhotoIntakeCard(language: String) {
                 if (result != null) {
                     clearCapture(captureFile)
                     captureFile = null
-                    selectedUri?.let { old ->
-                        runCatching { context.contentResolver.releasePersistableUriPermission(old, Intent.FLAG_GRANT_READ_URI_PERMISSION) }
+                    if (selectedUri != uri) {
+                        selectedUri?.let { old ->
+                            runCatching { context.contentResolver.releasePersistableUriPermission(old, Intent.FLAG_GRANT_READ_URI_PERMISSION) }
+                        }
                     }
                     selectedUri = uri
                     previewBitmap = result
