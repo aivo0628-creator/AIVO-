@@ -19,6 +19,7 @@ export function createServer({
   serviceToken = process.env.AIVO_SERVICE_TOKEN,
   webOrigins = process.env.AIVO_WEB_ORIGINS ?? "",
   assistantGateway = null,
+  imageGateway = null,
   researchGateway = null
 } = {}) {
   const allowedOrigins = new Set(
@@ -29,10 +30,11 @@ export function createServer({
     const origin = request.headers.origin;
     const isAssistantRoute = request.url === "/api/v1/assistant";
     const isResearchRoute = request.url === "/api/v1/research";
+    const isImageRoute = request.url === "/api/v1/images/analyze";
     const isPublicApiRoute = request.url === "/health"
       || request.url === "/api/health"
       || request.url === "/api/v1/status";
-    const isCorsRoute = isPublicApiRoute || isAssistantRoute || isResearchRoute;
+    const isCorsRoute = isPublicApiRoute || isAssistantRoute || isResearchRoute || isImageRoute;
 
     if (request.method !== "OPTIONS" && origin && allowedOrigins.has(origin) && isCorsRoute) {
       response.setHeader("access-control-allow-origin", origin);
@@ -43,7 +45,7 @@ export function createServer({
       const requestedMethod = request.headers["access-control-request-method"];
       const requestedHeaders = String(request.headers["access-control-request-headers"] ?? "")
         .split(",").map((header) => header.trim().toLowerCase()).filter(Boolean);
-      const isProtectedPost = isAssistantRoute || isResearchRoute;
+      const isProtectedPost = isAssistantRoute || isResearchRoute || isImageRoute;
       const allowedHeaders = isProtectedPost
         ? new Set(["accept", "content-type", "authorization"])
         : new Set(["accept"]);
@@ -95,7 +97,7 @@ export function createServer({
       }
     }
 
-    if (isResearchRoute) {
+    if (isImageRoute) {\n      if (request.method !== "POST") {\n        response.setHeader("allow", "POST, OPTIONS");\n        return json(response, 405, { error: "method_not_allowed" });\n      }\n      if (!imageGateway || typeof imageGateway.analyze !== "function") {\n        return json(response, 503, { error: "image_analysis_runtime_not_configured" });\n      }\n      if (request.headers["content-type"]?.split(";")[0]?.trim().toLowerCase() !== "application/json") {\n        return json(response, 415, { error: "content_type_must_be_application_json" });\n      }\n      let body;\n      try {\n        body = await readJsonBody(request, 7 * 1024 * 1024);\n      } catch (error) {\n        return json(response, error.code === "body_too_large" ? 413 : 400, {\n          error: error.code === "body_too_large" ? "request_body_too_large" : "invalid_json"\n        });\n      }\n      try {\n        const result = await imageGateway.analyze({\n          authorization: request.headers.authorization,\n          body\n        });\n        return json(response, result.status, result.body);\n      } catch {\n        return json(response, 502, { error: "image_analysis_gateway_unavailable" });\n      }\n    }\n\n    if (isResearchRoute) {
       if (request.method !== "POST") {
         response.setHeader("allow", "POST, OPTIONS");
         return json(response, 405, { error: "method_not_allowed" });
@@ -145,7 +147,7 @@ export function createServer({
         apiVersion: "v1",
         capabilities: {
           assistantRuntime: "not_configured",
-          researchRuntime: "not_configured",
+          researchRuntime: "not_configured",\n          imageAnalysisRuntime: "not_configured",
           authentication: "not_configured",
           microphone: "client_consent_required"
         }
