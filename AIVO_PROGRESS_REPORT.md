@@ -17,6 +17,22 @@
 - The Phase 04–62 source archive was integrity-checked and extracted into 118 original README/config files covering 59 phases. The SHA-256 manifest is committed at `specifications/phases/PHASES_04_TO_62_SOURCE_MANIFEST.md`; the extracted ZIP has SHA-256 `7b3303f3e9fed46e2a1e198043e0395ca942e1f934df95a03523b7685e350f55` and is prepared as an artifact, not committed as a GitHub binary. Original source README/config folders for Phases 01–62 are present under `specifications/phases/Phase_XX/`; normalized working copies for Phases 01–09 are also present.
 - No OAuth login, production AI service, remote backup, code signing, MSIX/store release, or real-device instrumentation pass is claimed.
 
+## Evening execution checkpoint — 2026-12-09
+
+- Active target remains `aivo0628-creator/AIVO-`, branch `main`; latest app source commit for this checkpoint: `583cc41296f6c714e612c02c7231db3338c420d7`.
+- Phase 28 Android Photo Studio intake now includes CameraX preview/capture after an explicit permission tap, local image selection, downsampled preview, 20 MiB client-side size bound, private-cache capture cleanup, URI permission release, camera unbinding on background, and permission re-check on resume. Unit tests cover image MIME/size policy and preview downsampling.
+- Phase 28 backend now has protected `POST /api/v1/images/analyze`: injected authentication, explicit per-request consent, JPEG/PNG/WebP allowlist and binary-signature checks, canonical base64 validation, 5 MiB decoded-image cap, prompt/rate/timeout/response bounds, no provider-detail leakage, and `stored:false`. The route honestly returns 503 until a real multimodal provider is configured. Android does not yet upload images or display AI analysis.
+- Platform CI run `48319903177` passed: 57/57 backend tests, Web tests/build, Windows WPF Release build, and Windows DPAPI runtime tests. Repository validation passed at `458993d880b76e35970f7f337311a67becdc0224`; validation for the newest app commit is running separately.
+- Android build/release CI run `48320260910` is pending for the latest CameraX lifecycle/permission changes. Earlier runs exposed a missing CameraX ListenableFuture compile dependency and intermittent SDK emulator-package download corruption; the dependency was added and the emulator setup was adjusted. Do not claim Android CI or emulator instrumentation passed until the current run completes.
+- Phase 28 remains PARTIALLY COMPLETED: no production multimodal provider/OIDC credentials, native photo-editing operations, Web/Windows image workflow, or physical-device camera acceptance is available/verified.
+- Morning and evening AIVO work/report automations are active in Asia/Karachi and have been updated to inspect the live repository, implement the next incomplete phase with tests, and send only concise Urdu updates. These are separate scheduled work sessions, not a claim of uninterrupted background execution between runs.
+
+## Next verified task
+
+- Complete the current Android build and API 30 emulator instrumentation run; fix any CameraX compile/runtime failures before moving on.
+- Then inspect the authoritative Phase 29 source README/config and continue with its real acceptance criteria, preserving all verified work.
+- Production identity/multimodal provider credentials, release-signing material, and physical-device checks remain external blockers.
+
 ## Verified source archive
 - Expected original bundle: `AIVO_Phases_1_to_62_All_Zips.zip`.
 - Expected outer SHA-256: `a0146abc24d95a1c17fe52196ba20974ae8d9b8f99fdbd421922c12013009316`.
