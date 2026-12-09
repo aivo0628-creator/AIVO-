@@ -13,25 +13,32 @@ import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
+import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.unit.dp
 import java.text.DateFormat
 import java.util.Date
+import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.launch
+import kotlinx.coroutines.withContext
 
 @Composable
 fun AivoSecurityAuditCard() {
     val context = LocalContext.current
+    val scope = rememberCoroutineScope()
     var events by remember { mutableStateOf<List<AivoSecurityAuditEvent>>(emptyList()) }
     var status by remember { mutableStateOf("Security events are stored encrypted on this device.") }
 
     fun refresh() {
-        try {
-            events = AivoSecurityAuditLog.load(context).takeLast(20).reversed()
-            status = "Showing the latest local security events. No event content is uploaded."
-        } catch (_: Exception) {
-            status = "The encrypted security audit log could not be read."
+        scope.launch {
+            try {
+                events = withContext(Dispatchers.IO) { AivoSecurityAuditLog.load(context).takeLast(20).reversed() }
+                status = "Showing the latest local security events. No event content is uploaded."
+            } catch (_: Exception) {
+                status = "The encrypted security audit log could not be read."
+            }
         }
     }
 
