@@ -177,7 +177,8 @@ export function createServer({
         apiVersion: "v1",
         capabilities: {
           assistantRuntime: "not_configured",
-          researchRuntime: "not_configured",\n          imageAnalysisRuntime: "not_configured",
+          researchRuntime: "not_configured",
+          imageAnalysisRuntime: "not_configured",
           authentication: "not_configured",
           microphone: "client_consent_required"
         }
