@@ -40,7 +40,6 @@ class AivoReminderReceiver : android.content.BroadcastReceiver() {
     }
 
     private fun showNotification(context: Context, reminder: AivoReminder) {
-        val manager = context.getSystemService(Context.NOTIFICATION_SERVICE) as NotificationManager
         val manager = context.getSystemService(Context.NOTIFICATION_SERVICE) as android.app.NotificationManager
         manager.createNotificationChannel(
             android.app.NotificationChannel(CHANNEL_ID, "AIVO reminders", android.app.NotificationManager.IMPORTANCE_DEFAULT)
