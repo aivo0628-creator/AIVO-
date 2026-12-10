@@ -1,4 +1,6 @@
 using AIVO.Desktop.Chat;
+using AIVO.Desktop.Workspace;
+using Microsoft.Win32;
 
 namespace AIVO.Desktop;
 
@@ -119,6 +121,41 @@ public partial class MainWindow : System.Windows.Window
         {
             StatusText.Text = "Could not delete encrypted history: " + error.Message;
         }
+    }
+
+    private void SystemInfo_Click(object sender, System.Windows.RoutedEventArgs e)
+    {
+        var info = WindowsDesktopCapabilities.ReadSystemSnapshot();
+        SystemInfoText.Text = $"{info.MachineName} • {info.OperatingSystem} • OS {info.OperatingSystemArchitecture} • Process {info.ProcessArchitecture} • {info.Framework}";
+        StatusText.Text = "System information displayed locally.";
+    }
+
+    private void LaunchNotepad_Click(object sender, System.Windows.RoutedEventArgs e) =>
+        LaunchApproved("notepad");
+
+    private void LaunchCalculator_Click(object sender, System.Windows.RoutedEventArgs e) =>
+        LaunchApproved("calculator");
+
+    private void LaunchApproved(string applicationId)
+    {
+        StatusText.Text = WindowsDesktopCapabilities.TryLaunchApprovedApplication(applicationId)
+            ? $"Launched approved application: {applicationId}."
+            : $"Could not launch approved application: {applicationId}.";
+    }
+
+    private void SelectFile_Click(object sender, System.Windows.RoutedEventArgs e)
+    {
+        var picker = new OpenFileDialog
+        {
+            CheckFileExists = true,
+            Multiselect = false,
+            Title = "Select a file for local metadata review"
+        };
+        if (picker.ShowDialog(this) != true) return;
+
+        var file = new FileInfo(picker.FileName);
+        SystemInfoText.Text = $"Selected locally: {file.Name} • {file.Length:N0} bytes • Modified {file.LastWriteTime}";
+        StatusText.Text = "File metadata displayed only. Contents were not read or changed.";
     }
 
     private void RenderMessages()
