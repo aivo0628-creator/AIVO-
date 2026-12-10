@@ -64,11 +64,19 @@ test("onboarding preferences reject unknown values and recover from corrupt stor
   const storage = { getItem: key => values.get(key) ?? null, setItem: (key, value) => values.set(key, value) };
   assert.deepEqual(readAivoPreferences(storage), { persona: "male", theme: "dark", textScale: 100 });
   writeAivoPreferences({ persona: "admin", theme: "system", textScale: 999 }, storage);
-  assert.deepEqual(readAivoPreferences(storage), { persona: "male", theme: "dark" });
+  assert.deepEqual(readAivoPreferences(storage), { persona: "male", theme: "dark", textScale: 100 });
+});
+
+test("text scale accepts only supported values", () => {
+  const values = new Map([[AIVO_PREFERENCES_KEY, JSON.stringify({ persona: "male", theme: "dark", textScale: 999 })]]);
+  const storage = { getItem: key => values.get(key) ?? null, setItem: (key, value) => values.set(key, value) };
+  assert.equal(readAivoPreferences(storage).textScale, 100);
+  writeAivoPreferences({ textScale: 130 }, storage);
+  assert.equal(readAivoPreferences(storage).textScale, 130);
 });
 
 test("onboarding preferences fail closed when storage is unavailable", () => {
-  assert.deepEqual(readAivoPreferences(null), { persona: "male", theme: "dark" });
+  assert.deepEqual(readAivoPreferences(null), { persona: "male", theme: "dark", textScale: 100 });
   assert.equal(writeAivoPreferences({ persona: "female", theme: "light", textScale: 115 }, null), false);
 });
 
