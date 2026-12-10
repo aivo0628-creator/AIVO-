@@ -1,3 +1,4 @@
+using Xunit;
 using AIVO.Desktop.Workspace;
 
 namespace AIVO.Desktop.Tests;
