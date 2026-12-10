@@ -7,6 +7,7 @@ on:
       - "backend/**"
       - "web/**"
       - "desktop/**"
+      - "desktop.Tests/**"
       - ".github/workflows/platform-foundation.yml"
   pull_request:
     paths:
