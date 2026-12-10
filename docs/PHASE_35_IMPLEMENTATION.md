@@ -9,10 +9,11 @@
 - Added an explicit approval policy for steps marked as requiring approval.
 - Added a repository port for account-scoped task state and paged event history.
 - Added five JVM tests for progress derivation, completion verification, approval gating, event path/sequence validation, and duplicate-step rejection.
+- Added Android AES-GCM encrypted local task/event storage with account isolation, bounded records, monotonic event sequence checks, replay rejection, and cursor-based event reads.
+- Added Android instrumentation tests for encrypted task/event storage, account isolation, duplicate event rejection, and sequence bounds.
 
 ## Remaining acceptance work
 
-- Implement durable encrypted task/event repositories on Android and Windows and authenticated synchronization with a paired PC.
 - Add mobile and Windows task-workspace interfaces and real-time event streaming.
-- Connect a Windows agent dispatcher and lock-screen notification updates.
-- Add end-to-end pairing, reconnect/replay, approval, and device acceptance tests. No PC dispatch or real-time cross-device stream is claimed by these shared contracts alone.
+- Connect authenticated synchronization with a paired PC, a Windows agent dispatcher, and lock-screen notification updates.
+- Add end-to-end pairing, reconnect/replay, approval, and device acceptance tests. No PC dispatch or real-time cross-device stream is claimed by the local encrypted repository alone.
