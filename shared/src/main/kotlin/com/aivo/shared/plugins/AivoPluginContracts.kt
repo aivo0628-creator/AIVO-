@@ -100,7 +100,7 @@ data class AivoPluginAction(
             "Plugin action path must be a safe relative path."
         }
         require(requiredScopes.size <= AivoPluginDescriptor.MAX_SCOPES &&
-            requiredScopes.all { it.matches(Regex("^[a-z][a-z0-9:_-]{0,63}$")) }) {
+            requiredScopes.all { it.matches(Regex("^[a-z][a-z0-9:._-]{0,63}$")) }) {
             "Plugin action scopes are invalid."
         }
     }
