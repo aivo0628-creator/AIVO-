@@ -54,22 +54,22 @@ test("onboarding preferences persist and restore persona and theme", () => {
     getItem: key => values.get(key) ?? null,
     setItem: (key, value) => values.set(key, value)
   };
-  assert.equal(writeAivoPreferences({ persona: "female", theme: "light" }, storage), true);
+  assert.equal(writeAivoPreferences({ persona: "female", theme: "light", textScale: 115 }, storage), true);
   assert.equal(values.has(AIVO_PREFERENCES_KEY), true);
-  assert.deepEqual(readAivoPreferences(storage), { persona: "female", theme: "light" });
+  assert.deepEqual(readAivoPreferences(storage), { persona: "female", theme: "light", textScale: 115 });
 });
 
 test("onboarding preferences reject unknown values and recover from corrupt storage", () => {
   const values = new Map([[AIVO_PREFERENCES_KEY, "{invalid"]]);
   const storage = { getItem: key => values.get(key) ?? null, setItem: (key, value) => values.set(key, value) };
-  assert.deepEqual(readAivoPreferences(storage), { persona: "male", theme: "dark" });
-  writeAivoPreferences({ persona: "admin", theme: "system" }, storage);
+  assert.deepEqual(readAivoPreferences(storage), { persona: "male", theme: "dark", textScale: 100 });
+  writeAivoPreferences({ persona: "admin", theme: "system", textScale: 999 }, storage);
   assert.deepEqual(readAivoPreferences(storage), { persona: "male", theme: "dark" });
 });
 
 test("onboarding preferences fail closed when storage is unavailable", () => {
   assert.deepEqual(readAivoPreferences(null), { persona: "male", theme: "dark" });
-  assert.equal(writeAivoPreferences({ persona: "female", theme: "light" }, null), false);
+  assert.equal(writeAivoPreferences({ persona: "female", theme: "light", textScale: 115 }, null), false);
 });
 
 
@@ -82,4 +82,19 @@ test("web shell exposes a truthful encrypted local chat without fake AI replies"
   assert.match(script, /WebEncryptedConversationHistoryStore/);
   assert.match(script, /No AI response service is connected/);
   assert.match(script, /localChatProfileIsPersistent/);
+});
+
+
+test("web accessibility provides a keyboard skip link and scalable text control", async () => {
+  const html = await readFile(new URL("../index.html", import.meta.url), "utf8");
+  const script = await readFile(new URL("../src/app.js", import.meta.url), "utf8");
+  const css = await readFile(new URL("../styles.css", import.meta.url), "utf8");
+  assert.match(html, /class="skip-link" href="#main-content"/);
+  assert.match(html, /id="main-content"[^>]*tabindex="-1"/);
+  assert.match(html, /id="text-size"/);
+  for (const scale of ["100", "115", "130"]) assert.match(html, new RegExp('value="' + scale + '"'));
+  assert.match(script, /document.documentElement.style.fontSize/);
+  assert.match(script, /textScale/);
+  assert.match(css, /:focus-visible/);
+  assert.match(css, /prefers-reduced-motion/);
 });

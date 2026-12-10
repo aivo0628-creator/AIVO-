@@ -11,7 +11,8 @@
   <script type="module" src="/src/app.js"></script>
 </head>
 <body>
-  <main class="shell">
+  <a class="skip-link" href="#main-content">Skip to main content</a>
+  <main id="main-content" class="shell" tabindex="-1">
     <header class="topbar">
       <a class="brand" href="/" aria-label="AIVO home"><span class="core" aria-hidden="true"></span><span>AIVO</span></a>
       <div class="header-actions">
@@ -21,6 +22,13 @@
           <button type="button" data-language="hi" aria-pressed="false">हिन्दी</button>
         </nav>
         <button type="button" id="theme-toggle" aria-pressed="false">Light theme</button>
+        <label class="text-size-control" for="text-size"><span id="text-size-label">Text size</span>
+          <select id="text-size" aria-label="Text size">
+            <option value="100">Standard</option>
+            <option value="115">Large</option>
+            <option value="130">Largest</option>
+          </select>
+        </label>
       </div>
     </header>
     <section class="hero" aria-labelledby="title">
