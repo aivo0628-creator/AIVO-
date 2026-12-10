@@ -53,8 +53,10 @@ import java.io.File
 internal object AivoImageIntakePolicy {
     const val MAX_IMAGE_BYTES = 20L * 1024L * 1024L
 
+    private val allowedMimeTypes = setOf("image/jpeg", "image/png", "image/webp")
+
     fun isAllowed(mimeType: String?, sizeBytes: Long?): Boolean =
-        mimeType?.startsWith("image/") == true &&
+        mimeType?.trim()?.lowercase() in allowedMimeTypes &&
             sizeBytes != null &&
             sizeBytes in 1L..MAX_IMAGE_BYTES
 }
