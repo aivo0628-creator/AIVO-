@@ -159,7 +159,13 @@ fun AivoPhotoIntakeCard(language: String) {
     }
 
     LaunchedEffect(cameraActive, lifecycleOwner) {
-        if (cameraActive && cameraGranted) {
+        if (!cameraActive || !cameraGranted) {
+            // Stop the camera as soon as the user disables it or the app leaves the foreground.
+            // Lifecycle binding alone is not sufficient for the explicit in-app OFF control.
+            cameraProviderFuture.addListener({
+                runCatching { cameraProviderFuture.get().unbindAll() }
+            }, ContextCompat.getMainExecutor(context))
+        } else {
             cameraProviderFuture.addListener({
                 if (!cameraActive || !lifecycleOwner.lifecycle.currentState.isAtLeast(Lifecycle.State.STARTED)) {
                     return@addListener
