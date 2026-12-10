@@ -33,8 +33,10 @@ import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.platform.LocalLayoutDirection
 import androidx.compose.ui.platform.LocalContext
+import androidx.compose.ui.unit.Density
 import androidx.compose.ui.unit.LayoutDirection
 import androidx.compose.ui.unit.dp
 import com.aivo.app.chat.EncryptedLocalChatCard
@@ -68,6 +70,7 @@ private const val PREFS_NAME = "aivo_preferences"
 private const val PREF_LANGUAGE = "language"
 private const val PREF_PERSONA = "persona"
 private const val PREF_THEME = "theme"
+private const val PREF_TEXT_SCALE = "text_scale_percent"
 
 class MainActivity : FragmentActivity() {
     private var appLockEnabled by mutableStateOf(false)
@@ -83,6 +86,7 @@ class MainActivity : FragmentActivity() {
                 initialLanguage = preferences.getString(PREF_LANGUAGE, "en") ?: "en",
                 initialPersona = preferences.getString(PREF_PERSONA, "male") ?: "male",
                 initialTheme = preferences.getString(PREF_THEME, "dark") ?: "dark",
+                initialTextScale = preferences.getString(PREF_TEXT_SCALE, "100") ?: "100",
                 initialReminderNotificationsEnabled = preferences.getBoolean(AivoSettingsPreferences.REMINDER_NOTIFICATIONS, true),
                 initialMessagingNotificationsEnabled = preferences.getBoolean(AivoSettingsPreferences.MESSAGING_NOTIFICATIONS, true),
                 initialLockScreenUpdatesEnabled = preferences.getBoolean(AivoSettingsPreferences.LOCK_SCREEN_UPDATES, false),
@@ -126,6 +130,7 @@ private fun AivoApp(
     initialLanguage: String,
     initialPersona: String,
     initialTheme: String,
+    initialTextScale: String,
     initialReminderNotificationsEnabled: Boolean,
     initialMessagingNotificationsEnabled: Boolean,
     initialLockScreenUpdatesEnabled: Boolean,
@@ -141,6 +146,7 @@ private fun AivoApp(
     var language by remember { mutableStateOf(initialLanguage.takeIf { it in listOf("en", "ur", "hi") } ?: "en") }
     var persona by remember { mutableStateOf(initialPersona.takeIf { it in listOf("male", "female") } ?: "male") }
     var theme by remember { mutableStateOf(initialTheme.takeIf { it in listOf("dark", "light") } ?: "dark") }
+    var textScale by remember { mutableStateOf(AivoTextScale.normalize(initialTextScale.toIntOrNull() ?: 100)) }
     var reminderNotificationsEnabled by remember { mutableStateOf(initialReminderNotificationsEnabled) }
     var messagingNotificationsEnabled by remember { mutableStateOf(initialMessagingNotificationsEnabled) }
     var lockScreenUpdatesEnabled by remember { mutableStateOf(initialLockScreenUpdatesEnabled) }
@@ -175,6 +181,12 @@ private fun AivoApp(
     val languageLabel = when (language) { "ur" -> "زبان"; "hi" -> "भाषा"; else -> "Language" }
     val personaLabel = when (language) { "ur" -> "AI کردار"; "hi" -> "AI व्यक्तित्व"; else -> "AI persona" }
     val themeLabel = when (language) { "ur" -> "تھیم"; "hi" -> "थीम"; else -> "Theme" }
+    val textSizeLabel = when (language) { "ur" -> "متن کا سائز"; "hi" -> "टेक्स्ट का आकार"; else -> "Text size" }
+    val textSizeOptions = when (language) {
+        "ur" -> listOf("معیاری" to "100", "بڑا" to "115", "سب سے بڑا" to "130")
+        "hi" -> listOf("सामान्य" to "100", "बड़ा" to "115", "सबसे बड़ा" to "130")
+        else -> listOf("Standard" to "100", "Large" to "115", "Largest" to "130")
+    }
     val privacyLabel = when (language) {
         "ur" -> "رازداری اور اجازتیں"
         "hi" -> "गोपनीयता और अनुमतियाँ"
@@ -205,7 +217,7 @@ private fun AivoApp(
         background = Color(0xFFF3F8FC),
         surface = Color.White
     )) {
-        CompositionLocalProviderLayout(isUrdu = isUrdu) {
+        CompositionLocalProviderLayout(isUrdu = isUrdu, textScalePercent = textScale) {
             Surface(modifier = Modifier.fillMaxSize(), color = MaterialTheme.colorScheme.background) {
                 Column(
                     modifier = Modifier.fillMaxSize().verticalScroll(rememberScrollState()).padding(24.dp),
@@ -233,6 +245,12 @@ private fun AivoApp(
                         ChoiceRow(listOf("Dark" to "dark", "Light" to "light"), theme) {
                             theme = it
                             savePreference(PREF_THEME, it)
+                        }
+                    }
+                    PreferenceCard(textSizeLabel) {
+                        ChoiceRow(textSizeOptions, textScale.toString()) {
+                            textScale = AivoTextScale.normalize(it.toIntOrNull() ?: 100)
+                            savePreference(PREF_TEXT_SCALE, textScale.toString())
                         }
                     }
                     PreferenceCard(privacyLabel) {
@@ -286,9 +304,18 @@ private fun AivoApp(
 }
 
 @Composable
-private fun CompositionLocalProviderLayout(isUrdu: Boolean, content: @Composable () -> Unit) {
+private fun CompositionLocalProviderLayout(
+    isUrdu: Boolean,
+    textScalePercent: Int,
+    content: @Composable () -> Unit
+) {
+    val systemDensity = LocalDensity.current
     androidx.compose.runtime.CompositionLocalProvider(
         LocalLayoutDirection provides if (isUrdu) LayoutDirection.Rtl else LayoutDirection.Ltr,
+        LocalDensity provides Density(
+            density = systemDensity.density,
+            fontScale = systemDensity.fontScale * AivoTextScale.factor(textScalePercent)
+        ),
         content = content
     )
 }
