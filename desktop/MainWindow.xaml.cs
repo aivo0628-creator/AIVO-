@@ -1,3 +1,4 @@
+using System.IO;
 using AIVO.Desktop.Chat;
 using AIVO.Desktop.Workspace;
 using Microsoft.Win32;
