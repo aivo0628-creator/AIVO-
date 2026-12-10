@@ -36,7 +36,7 @@
 | 32 | PARTIALLY COMPLETED | Added shared bounded calendar event/reminder contracts, account-scoped email drafts with recipient/content validation, revision-bound expiring approval policy for external sends, provider-neutral calendar/email gateway interfaces, and thirteen JVM tests. Provider credentials/adapters, platform UI, real reminder scheduling, approval UX, and sandbox/device verification remain; see docs/PHASE_32_IMPLEMENTATION.md. |
 | 33 | PARTIALLY COMPLETED | Added shared coordinate validation, explicit foreground/manual location access policy and route request contracts with JVM tests; Android navigation card now supports session-only manual coordinates, user-tapped foreground last-known location, disabling/clearing coordinates, and opening directions in an installed map app. No coordinate persistence/upload or background tracking. Android build/JVM tests and device/map-provider acceptance remain; turn-by-turn routing SDK/backend and cross-platform UI remain; see docs/PHASE_33_IMPLEMENTATION.md. |
 | 34 | PARTIALLY COMPLETED | Added provider-neutral knowledge contracts and bounded approved-only retrieval context builder with five JVM tests. Android now has AES-256-GCM encrypted account-scoped notes, create/edit/category/tag/search/approve/approved-only JSON export/confirmed delete UI integrated into the home screen, and instrumentation tests for ciphertext, isolation, approval and bounds. Windows/Web stores and UI plus authenticated AI conversation retrieval remain; see docs/PHASE_34_IMPLEMENTATION.md. |
-| 35 | NOT STARTED | Authoritative Phase 35 README/config imported from the verified source ZIP; implementation and verification pending. |
+| 35 | PARTIALLY COMPLETED | Added shared task-workspace snapshots, bounded steps, derived progress, approval-gated execution, verification evidence for completion, safe ordered execution events, account-scoped repository port, and five JVM tests. Encrypted durable stores, mobile/Windows UI, paired-PC dispatch, live streaming, and lock-screen updates remain; see docs/PHASE_35_IMPLEMENTATION.md. |
 | 36 | NOT STARTED | Authoritative Phase 36 README/config imported from the verified source ZIP; implementation and verification pending. |
 | 37 | NOT STARTED | Authoritative Phase 37 README/config imported from the verified source ZIP; implementation and verification pending. |
 | 38 | NOT STARTED | Authoritative Phase 38 README/config imported from the verified source ZIP; implementation and verification pending. |
@@ -66,5 +66,6 @@
 | 62 | NOT STARTED | Authoritative source README/config is not yet present in this repository; implementation and verification pending. |
 
 A phase is not complete until its authoritative requirements have been implemented, tested, and supported by committed evidence. Archive intake or documentation alone never changes a phase to COMPLETED.
+
 
 
