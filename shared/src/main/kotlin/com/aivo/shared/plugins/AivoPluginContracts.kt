@@ -43,7 +43,7 @@ data class AivoPluginDescriptor(
 
     companion object {
         private val PLUGIN_ID = Regex("^[a-z][a-z0-9]*(\\.[a-z][a-z0-9-]*){1,4}$")
-        private val SCOPE = Regex("^[a-z][a-z0-9:_-]{0,63}$")
+        private val SCOPE = Regex("^[a-z][a-z0-9:._-]{0,63}$")
         const val MAX_SCOPES = 20
     }
 }

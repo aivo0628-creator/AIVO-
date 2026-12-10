@@ -40,6 +40,13 @@ class AivoPluginContractsTest {
     }
 
     @Test
+    fun standardDottedOAuthScopesAreAcceptedButMalformedScopesAreRejected() {
+        assertTrue(runCatching { descriptor(scopes = setOf("profile.read", "calendar.events:write")) }.isSuccess)
+        assertFalse(runCatching { descriptor(scopes = setOf("Profile.Read")) }.isSuccess)
+        assertFalse(runCatching { descriptor(scopes = setOf("scope with spaces")) }.isSuccess)
+    }
+
+    @Test
     fun installationIsDisabledByDefaultAndCredentialsAreReferencesOnly() {
         val value = installation()
         assertFalse(value.enabled)
@@ -88,6 +95,16 @@ class AivoPluginContractsTest {
         assertFalse(AivoPluginPolicy.canExecute(enabled, write, false))
         assertTrue(AivoPluginPolicy.canExecute(enabled, write, true))
         assertFalse(AivoPluginPolicy.canExecute(enabled.copy(enabled = false), read, true))
+    }
+
+    @Test
+    fun actionAcceptsDottedScopesAndRejectsMalformedScopeNames() {
+        assertTrue(runCatching {
+            AivoPluginAction("read-events", "events/list", setOf("calendar.events:read"), AivoPluginActionRisk.READ_ONLY)
+        }.isSuccess)
+        assertFalse(runCatching {
+            AivoPluginAction("read-events", "events/list", setOf("Calendar.Read"), AivoPluginActionRisk.READ_ONLY)
+        }.isSuccess)
     }
 
     @Test
