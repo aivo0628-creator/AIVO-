@@ -115,5 +115,5 @@ jobs:
           arch: x86_64
           emulator-boot-timeout: 900
           disable-animations: false
-          emulator-options: -no-window -gpu swiftshader_indirect -no-snapshot -noaudio -no-boot-anim -accel off
+          emulator-options: -no-window -gpu swiftshader_indirect -no-snapshot -noaudio -no-boot-anim -accel on
           script: ./gradlew --no-daemon connectedDebugAndroidTest
