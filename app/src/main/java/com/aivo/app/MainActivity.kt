@@ -43,6 +43,7 @@ import com.aivo.app.documents.AivoDocumentLibraryCard
 import com.aivo.app.notifications.NotificationAccessCard
 import com.aivo.app.reminders.AivoRemindersCard
 import com.aivo.app.weather.AivoWeatherCard
+import com.aivo.app.navigation.AivoNavigationCard
 import com.aivo.app.video.AivoVideoStudioCard
 import com.aivo.app.photo.AivoPhotoIntakeCard
 import com.aivo.app.health.AivoHealthConnectCard
@@ -264,6 +265,7 @@ private fun AivoApp(
                     )
                     AivoRemindersCard()
                     AivoWeatherCard()
+                    AivoNavigationCard()
                     AivoVideoStudioCard()
                     AivoPhotoIntakeCard(language = language)
                     AivoDocumentLibraryCard(language = language)

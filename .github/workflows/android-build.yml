@@ -49,7 +49,7 @@ jobs:
           java-version: "17"
       - uses: android-actions/setup-android@v3
         with:
-          packages: 'platforms;android-36 build-tools;36.0.0 system-images;android-30;google_apis;x86_64'
+          packages: 'platforms;android-36 build-tools;36.0.0 system-images;android-35;google_apis;x86_64'
       - uses: gradle/actions/setup-gradle@v4
       - name: Generate ephemeral localhost TLS test certificate
         run: >-
@@ -105,12 +105,12 @@ jobs:
           name: aivo-android-release-aab
           path: app/build/outputs/bundle/release/*.aab
           if-no-files-found: error
-      - name: Run Android instrumentation tests on API 30 emulator
+      - name: Run Android instrumentation tests on API 35 emulator
         uses: reactivecircus/android-emulator-runner@v2
         env:
           ANDROID_I_WANT_MY_TCG: "yes"
         with:
-          api-level: 30
+          api-level: 35
           target: google_apis
           arch: x86_64
           emulator-boot-timeout: 900
