@@ -1,17 +1,17 @@
 # Phase 34 — Knowledge Base and Personal AI Library
 
-## Implemented in this commit
+## Implemented
 
-- Added account-scoped knowledge note contracts with bounded title/content/category/tag fields and timestamps.
-- Notes default to PENDING; approval is explicit and represented by a timestamp consistent with the note revision.
-- Added bounded search and retrieval request contracts.
-- Added deterministic context assembly that includes only approved notes from the requested account, ranks notes by query-term matches, and enforces note-count and total-context character limits.
-- Added a provider-neutral account-scoped library interface for list, find, search, upsert, approve, delete, and approved-note export.
-- Added five JVM tests covering validation, approval timestamp rules, account isolation, pending-note exclusion, relevance ordering, and retrieval bounds.
+- Added bounded account-scoped knowledge-note contracts for title, content, category, tags, timestamps, and explicit approval.
+- Added deterministic bounded retrieval-context assembly that ranks relevant notes and excludes pending notes and notes belonging to other accounts.
+- Added five JVM tests for validation, approval, account isolation, relevance, and retrieval limits.
+- Added Android AES-256-GCM encrypted note storage backed by Android Keystore. Note indexes are account-isolated and bounded; note text is not stored in plaintext.
+- Added Android home-screen knowledge library UI for create/edit, categories/tags, search, explicit approval, approved-only JSON export, and confirmed deletion.
+- Editing an approved note automatically returns it to PENDING so modified content is not silently reused in future AI context.
+- Added Android instrumentation tests for ciphertext-at-rest, account isolation, approval-only export, edit-revokes-approval, deletion, and bounds.
 
 ## Remaining acceptance work
 
-- Implement encrypted durable knowledge-note stores for Android, Windows, and Web.
-- Add user-facing note creation, editing, category/tag organization, explicit approval, search, export, and deletion flows.
-- Connect approved-note retrieval to authenticated AI conversations with citations and user controls.
+- Implement equivalent encrypted stores and user-facing library workflows for Windows and Web.
+- Connect approved-note retrieval to authenticated AI conversations with citations and user controls. The production AI provider is not configured, so no live AI retrieval is claimed.
 - Verify cross-platform persistence, export, deletion, and account isolation in CI and on supported devices.
