@@ -7,6 +7,7 @@
     <Grid.RowDefinitions>
       <RowDefinition Height="Auto" />
       <RowDefinition Height="Auto" />
+      <RowDefinition Height="Auto" />
       <RowDefinition Height="*" />
       <RowDefinition Height="Auto" />
       <RowDefinition Height="Auto" />
@@ -20,7 +21,20 @@
       <TextBlock Text="Local encrypted conversation journal" Foreground="#A9C7DF" Margin="0,4,0,0" />
       <TextBlock Text="Messages are protected with Windows DPAPI. AI replies are not connected in this build." Foreground="#A9C7DF" Margin="0,6,0,0" TextWrapping="Wrap" />
     </StackPanel>
-    <Border Grid.Row="2" BorderBrush="#285273" BorderThickness="1" CornerRadius="14" Background="#0B2037" Padding="14">
+    <Border Grid.Row="2" BorderBrush="#285273" BorderThickness="1" CornerRadius="12" Background="#0B2037" Padding="12" Margin="0,0,0,12">
+      <StackPanel>
+        <TextBlock Text="WINDOWS WORKSPACE" FontWeight="Bold" Foreground="#52D8FF" />
+        <TextBlock x:Name="SystemInfoText" Text="System information is available on demand." Foreground="#A9C7DF" TextWrapping="Wrap" Margin="0,5,0,8" />
+        <WrapPanel>
+          <Button Content="System info" Click="SystemInfo_Click" Margin="0,0,8,0" Padding="12,7" />
+          <Button Content="Notepad" Click="LaunchNotepad_Click" Margin="0,0,8,0" Padding="12,7" />
+          <Button Content="Calculator" Click="LaunchCalculator_Click" Margin="0,0,8,0" Padding="12,7" />
+          <Button Content="Select file" Click="SelectFile_Click" Padding="12,7" />
+        </WrapPanel>
+        <TextBlock Text="Voice: OFF — on-demand voice is not connected." Foreground="#76E6A9" Margin="0,8,0,0" />
+      </StackPanel>
+    </Border>
+    <Border Grid.Row="3" BorderBrush="#285273" BorderThickness="1" CornerRadius="14" Background="#0B2037" Padding="14">
       <ScrollViewer VerticalScrollBarVisibility="Auto">
         <ItemsControl x:Name="MessagesList">
           <ItemsControl.ItemTemplate>
@@ -31,7 +45,7 @@
         </ItemsControl>
       </ScrollViewer>
     </Border>
-    <StackPanel Grid.Row="3" Margin="0,14,0,0">
+    <StackPanel Grid.Row="4" Margin="0,14,0,0">
       <TextBox x:Name="MessageInput" MinHeight="76" AcceptsReturn="True" TextWrapping="Wrap"
                VerticalScrollBarVisibility="Auto" Background="#0B2037" Foreground="#E8F4FF"
                BorderBrush="#285273" Padding="12" FontSize="14" />
@@ -43,7 +57,7 @@
         <Button Content="Delete saved" Click="DeleteConversation_Click" Padding="14,8" />
       </WrapPanel>
     </StackPanel>
-    <TextBlock x:Name="StatusText" Grid.Row="4" Text="Local history is ready. No audio is being captured."
+    <TextBlock x:Name="StatusText" Grid.Row="5" Text="Local history is ready. No audio is being captured."
                Foreground="#52D8FF" Margin="0,12,0,0" TextWrapping="Wrap" />
   </Grid>
 </Window>
