@@ -53,6 +53,7 @@ import com.aivo.app.health.AivoHealthConnectCard
 import com.aivo.app.cleaner.AivoCleanerCard
 import com.aivo.app.developer.AivoBackgroundTaskStatusCard
 import com.aivo.app.settings.AivoSettingsCard
+import com.aivo.app.settings.AivoTextScale
 import com.aivo.app.settings.AivoSettingsPreferences
 import com.aivo.app.security.AivoSecurityLockGate
 import com.aivo.app.security.AivoSecurityAuditCard
