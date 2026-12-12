@@ -6,55 +6,88 @@
       "id": "modular-architecture",
       "criterion": "Establish a modular, maintainable architecture.",
       "status": "partial",
-      "evidence": ["docs/ARCHITECTURE.md"]
+      "evidence": [
+        "docs/ARCHITECTURE.md"
+      ]
     },
     {
       "id": "android-kotlin-compose",
       "criterion": "Configure Android with Kotlin and Jetpack Compose.",
       "status": "verified",
-      "evidence": ["app/build.gradle.kts", "app/src/main/java/com/aivo/app/MainActivity.kt"]
+      "evidence": [
+        "app/build.gradle.kts",
+        "app/src/main/java/com/aivo/app/MainActivity.kt"
+      ]
     },
     {
       "id": "gradle-sdk-java",
       "criterion": "Configure Gradle, SDK versions, dependencies, and Java 17 compatibility.",
       "status": "verified",
-      "evidence": ["gradle/wrapper/gradle-wrapper.properties", "app/build.gradle.kts", ".github/workflows/android-build.yml"]
+      "evidence": [
+        "gradle/wrapper/gradle-wrapper.properties",
+        "app/build.gradle.kts",
+        ".github/workflows/android-build.yml"
+      ]
     },
     {
       "id": "platform-boundaries",
       "criterion": "Organize Android, desktop, web, backend, and shared components.",
       "status": "verified",
-      "evidence": ["app", "desktop", "web", "backend", "shared"]
+      "evidence": [
+        "app",
+        "desktop",
+        "web",
+        "backend",
+        "shared"
+      ]
     },
     {
       "id": "layer-separation",
       "criterion": "Separate application logic, platform integrations, storage, and AI services.",
       "status": "partial",
-      "evidence": ["docs/ARCHITECTURE.md", "shared/src/main/kotlin"]
+      "evidence": [
+        "docs/ARCHITECTURE.md",
+        "shared/src/main/kotlin"
+      ]
     },
     {
       "id": "secure-module-communication",
       "criterion": "Establish secure communication between modules.",
       "status": "partial",
-      "evidence": ["shared/src/main/kotlin/com/aivo/shared/security", "backend"]
+      "evidence": [
+        "shared/src/main/kotlin/com/aivo/shared/security",
+        "backend"
+      ]
     },
     {
       "id": "version-control-documentation",
       "criterion": "Configure version control and project documentation.",
       "status": "verified",
-      "evidence": ["README.md", "docs/ARCHITECTURE.md", ".github/workflows"]
+      "evidence": [
+        "README.md",
+        "docs/ARCHITECTURE.md",
+        ".github/workflows"
+      ]
     },
     {
       "id": "supported-builds",
       "criterion": "Ensure supported builds can run in Android Studio and the selected CI environment.",
       "status": "partial",
-      "evidence": [".github/workflows/android-build.yml", ".github/workflows/aivo-platform.yml"]
+      "evidence": [
+        ".github/workflows/android-build.yml",
+        ".github/workflows/platform-foundation.yml"
+      ]
     },
     {
       "id": "gradle-wrapper-repair",
       "criterion": "Detect missing Gradle wrapper files or build configuration and repair them.",
       "status": "verified",
-      "evidence": ["gradlew", "gradlew.bat", "gradle/wrapper/gradle-wrapper.jar", "gradle/wrapper/gradle-wrapper.properties"]
+      "evidence": [
+        "gradlew",
+        "gradlew.bat",
+        "gradle/wrapper/gradle-wrapper.jar",
+        "gradle/wrapper/gradle-wrapper.properties"
+      ]
     }
   ]
 }
