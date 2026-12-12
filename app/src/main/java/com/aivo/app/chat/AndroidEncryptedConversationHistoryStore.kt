@@ -71,6 +71,9 @@ class AndroidEncryptedConversationHistoryStore(
         require(messages.size <= MAX_MESSAGES_PER_CONVERSATION) {
             "Conversation exceeds the local history message limit."
         }
+        require(conversation.messageCount == messages.size) {
+            "Conversation message count must match the supplied message list."
+        }
         require(messages.map { it.id }.distinct().size == messages.size) {
             "Message IDs must be unique within a conversation."
         }
