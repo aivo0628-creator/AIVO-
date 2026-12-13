@@ -116,4 +116,7 @@ jobs:
           emulator-boot-timeout: 900
           disable-animations: false
           emulator-options: -no-window -gpu swiftshader_indirect -no-snapshot -noaudio -no-boot-anim -accel off
-          script: ./gradlew --no-daemon connectedDebugAndroidTest
+          script: |
+            adb shell settings put global package_verifier_enable 0
+            adb shell settings put global verifier_verify_adb_installs 0
+            ./gradlew --no-daemon connectedDebugAndroidTest
