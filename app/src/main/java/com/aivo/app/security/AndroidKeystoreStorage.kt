@@ -32,7 +32,9 @@ class AndroidKeystoreStorage(context: Context) : SecureStorage {
         } catch (error: IllegalArgumentException) {
             throw IllegalStateException("Stored secret payload is invalid.", error)
         }
-        require(payload.size > GCM_IV_LENGTH_BYTES) { "Stored secret payload is truncated." }
+        if (payload.size < GCM_IV_LENGTH_BYTES + GCM_TAG_LENGTH_BYTES) {
+            throw IllegalStateException("Stored secret payload is truncated.")
+        }
 
         val iv = payload.copyOfRange(0, GCM_IV_LENGTH_BYTES)
         val ciphertext = payload.copyOfRange(GCM_IV_LENGTH_BYTES, payload.size)
@@ -92,5 +94,6 @@ class AndroidKeystoreStorage(context: Context) : SecureStorage {
         const val TRANSFORMATION = "AES/GCM/NoPadding"
         const val GCM_IV_LENGTH_BYTES = 12
         const val GCM_TAG_LENGTH_BITS = 128
+        const val GCM_TAG_LENGTH_BYTES = GCM_TAG_LENGTH_BITS / 8
     }
 }
