@@ -35,6 +35,7 @@ import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.rememberCoroutineScope
+import androidx.compose.runtime.rememberUpdatedState
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.asImageBitmap
@@ -141,6 +142,8 @@ fun AivoPhotoIntakeCard(language: String) {
         }
     }
 
+    val latestCameraActive by rememberUpdatedState(cameraActive)
+
     DisposableEffect(lifecycleOwner, cameraActive) {
         val observer = LifecycleEventObserver { _, event ->
             if (event == Lifecycle.Event.ON_STOP) {
@@ -154,9 +157,9 @@ fun AivoPhotoIntakeCard(language: String) {
         lifecycleOwner.lifecycle.addObserver(observer)
         onDispose {
             lifecycleOwner.lifecycle.removeObserver(observer)
-            if (cameraProviderFuture.isDone) {
+            cameraProviderFuture.addListener({
                 runCatching { cameraProviderFuture.get().unbindAll() }
-            }
+            }, ContextCompat.getMainExecutor(context))
         }
     }
 
@@ -169,7 +172,7 @@ fun AivoPhotoIntakeCard(language: String) {
             }, ContextCompat.getMainExecutor(context))
         } else {
             cameraProviderFuture.addListener({
-                if (!cameraActive || !lifecycleOwner.lifecycle.currentState.isAtLeast(Lifecycle.State.STARTED)) {
+                if (!shouldBindCamera(latestCameraActive, lifecycleOwner.lifecycle.currentState.isAtLeast(Lifecycle.State.STARTED))) {
                     return@addListener
                 }
                 runCatching {
@@ -284,6 +287,9 @@ fun AivoPhotoIntakeCard(language: String) {
         }
     }
 }
+
+internal fun shouldBindCamera(cameraActive: Boolean, lifecycleStarted: Boolean): Boolean =
+    cameraActive && lifecycleStarted
 
 private fun clearCapture(file: File?) {
     if (file != null && file.exists()) runCatching { file.delete() }

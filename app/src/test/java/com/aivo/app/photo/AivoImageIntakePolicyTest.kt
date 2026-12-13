@@ -2,6 +2,7 @@ package com.aivo.app.photo
 
 import org.junit.Assert.assertFalse
 import org.junit.Assert.assertTrue
+import org.junit.Assert.assertTrue
 import org.junit.Test
 
 class AivoImageIntakePolicyTest {
@@ -18,6 +19,14 @@ class AivoImageIntakePolicyTest {
         assertTrue(calculateSampleSize(4000, 3000) == 4)
         assertTrue(4000 / calculateSampleSize(4000, 3000) <= 1280)
         assertTrue(3000 / calculateSampleSize(4000, 3000) <= 1280)
+    }
+
+    @Test
+    fun cameraBindingRequiresCurrentUserEnabledStateAndForegroundLifecycle() {
+        assertTrue(shouldBindCamera(cameraActive = true, lifecycleStarted = true))
+        assertFalse(shouldBindCamera(cameraActive = false, lifecycleStarted = true))
+        assertFalse(shouldBindCamera(cameraActive = true, lifecycleStarted = false))
+        assertFalse(shouldBindCamera(cameraActive = false, lifecycleStarted = false))
     }
 
     @Test
