@@ -21,3 +21,29 @@ jobs:
         run: python scripts/validate_phase_manifest.py
       - name: Validate architecture and privacy boundaries
         run: python scripts/validate_architecture.py
+
+  resolved-dependency-audit:
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: "17"
+      - uses: gradle/actions/setup-gradle@v4
+        with:
+          gradle-version: "8.11.1"
+      - name: Generate resolved Android and shared dependency report
+        run: |
+          ./gradlew --no-daemon :app:dependencies :shared:dependencies --console=plain > resolved-dependencies.txt
+          test -s resolved-dependencies.txt
+          grep -q "com.android.tools.build:gradle" resolved-dependencies.txt
+          grep -q "org.jetbrains.kotlin" resolved-dependencies.txt
+      - name: Upload resolved dependency inventory
+        uses: actions/upload-artifact@v4
+        with:
+          name: aivo-resolved-dependencies
+          path: resolved-dependencies.txt
+          if-no-files-found: error
+          retention-days: 30
