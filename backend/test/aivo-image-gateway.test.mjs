@@ -104,3 +104,20 @@ test("image gateway enforces per-user limits and maps timeout/provider failures 
   assert.equal(failure.status, 502);
   assert.equal(JSON.stringify(failure.body).includes("private provider"), false);
 });
+
+
+test("image gateway bounds tracked principals and recovers expired rate-limit entries", async () => {
+  let now = 2_000_000;
+  const gateway = createAivoImageGateway({
+    authenticate: async (authorization) => ({ userId: authorization }),
+    provider: { analyzeImage: async () => ({ description: "ok" }) },
+    maxTrackedUsers: 1,
+    clock: () => now
+  });
+  assert.equal((await gateway.analyze(request())).status, 200);
+  const secondUser = await gateway.analyze({ ...request(), authorization: "second-user" });
+  assert.equal(secondUser.status, 503);
+  assert.equal(secondUser.body.error, "rate_limit_capacity_exceeded");
+  now += 60_001;
+  assert.equal((await gateway.analyze({ ...request(), authorization: "second-user" })).status, 200);
+});
