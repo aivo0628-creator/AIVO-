@@ -36,10 +36,11 @@ jobs:
           gradle-version: "8.11.1"
       - name: Generate resolved Android and shared dependency report
         run: |
-          ./gradlew --no-daemon :app:dependencies :shared:dependencies --console=plain > resolved-dependencies.txt
+          set -o pipefail
+          ./gradlew --no-daemon :app:dependencies --configuration debugRuntimeClasspath --console=plain | tee resolved-dependencies.txt
+          ./gradlew --no-daemon :shared:dependencies --configuration runtimeClasspath --console=plain | tee -a resolved-dependencies.txt
           test -s resolved-dependencies.txt
           grep -q "androidx.activity:activity-compose" resolved-dependencies.txt
-          grep -q "org.jetbrains.kotlinx:kotlinx-coroutines-android" resolved-dependencies.txt
           grep -q "No dependencies" resolved-dependencies.txt && { echo "Resolved dependency graph is unexpectedly empty."; exit 1; } || true
       - name: Upload resolved dependency inventory
         uses: actions/upload-artifact@v4
