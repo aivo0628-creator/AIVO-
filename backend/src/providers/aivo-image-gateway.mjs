@@ -6,6 +6,7 @@ export function createAivoImageGateway({
   provider,
   timeoutMs = 20_000,
   maxRequestsPerMinute = 10,
+  maxTrackedUsers = 10_000,
   clock = Date.now
 }) {
   if (typeof authenticate !== "function") throw new TypeError("An authentication verifier is required.");
@@ -13,6 +14,9 @@ export function createAivoImageGateway({
   if (!Number.isInteger(timeoutMs) || timeoutMs < 100 || timeoutMs > 120_000) throw new TypeError("timeoutMs is outside the supported range.");
   if (!Number.isInteger(maxRequestsPerMinute) || maxRequestsPerMinute < 1 || maxRequestsPerMinute > 120) {
     throw new TypeError("maxRequestsPerMinute is outside the supported range.");
+  }
+  if (!Number.isInteger(maxTrackedUsers) || maxTrackedUsers < 1 || maxTrackedUsers > 100_000) {
+    throw new TypeError("maxTrackedUsers is outside the supported range.");
   }
 
   const requestTimes = new Map();
@@ -44,13 +48,18 @@ export function createAivoImageGateway({
         requestTimes.set(principal.userId, recent);
         return { status: 429, body: { error: "rate_limit_exceeded", retryAfterSeconds: 60 } };
       }
-      recent.push(now);
-      requestTimes.set(principal.userId, recent);
-      if (requestTimes.size > 10_000) {
-        for (const [userId, times] of requestTimes) {
-          if (times.every((timestamp) => now - timestamp >= 60_000)) requestTimes.delete(userId);
+      if (!requestTimes.has(principal.userId) && requestTimes.size >= maxTrackedUsers) {
+        for (const [userId, timestamps] of requestTimes) {
+          const active = timestamps.filter((timestamp) => now - timestamp < 60_000);
+          if (active.length === 0) requestTimes.delete(userId);
+          else requestTimes.set(userId, active);
+        }
+        if (requestTimes.size >= maxTrackedUsers) {
+          return { status: 503, body: { error: "rate_limit_capacity_exceeded" } };
         }
       }
+      recent.push(now);
+      requestTimes.set(principal.userId, recent);
 
       const controller = new AbortController();
       let timeout;
