@@ -160,6 +160,41 @@ for source in shared_root.rglob("*.kt") if shared_root.exists() else []:
     if re.search(r"^import\s+(android\.|androidx\.|java\.awt\.|javax\.swing\.)", source_text, re.MULTILINE):
         ERRORS.append(f"Platform-specific import leaked into shared contracts: {source.relative_to(ROOT)}")
 
+# Shared contracts must remain platform- and transport-neutral. Network/server
+# adapters belong in their owning platform or backend module, never in shared.
+shared_forbidden_import = re.compile(
+    r"^import\\s+(?:android\\.|androidx\\.|java\\.awt\\.|javax\\.swing\\.|"
+    r"okhttp3\\.|retrofit2\\.|io\\.ktor\\.client\\.|org\\.springframework\\.)",
+    re.MULTILINE,
+)
+for source in shared_root.rglob("*.kt") if shared_root.exists() else []:
+    source_text = source.read_text(encoding="utf-8")
+    if shared_forbidden_import.search(source_text):
+        ERRORS.append(f"Platform/network framework dependency leaked into shared contracts: {source.relative_to(ROOT)}")
+
+# Provider credentials are server-side only. Detect accidental configuration
+# references in shipped clients before they can become bundled secrets.
+client_roots = [ROOT / "app", ROOT / "web", ROOT / "desktop", ROOT / "shared"]
+provider_secret_names = re.compile(
+    r"\\b(?:OPENAI_API_KEY|ANTHROPIC_API_KEY|GOOGLE_API_KEY|GEMINI_API_KEY)\\b"
+)
+for client_root in client_roots:
+    if not client_root.exists():
+        continue
+    for source in client_root.rglob("*"):
+        if not source.is_file() or source.suffix.lower() not in {
+            ".kt", ".kts", ".java", ".js", ".mjs", ".json", ".cs", ".xaml", ".xml"
+        }:
+            continue
+        try:
+            content = source.read_text(encoding="utf-8")
+        except UnicodeDecodeError:
+            continue
+        if provider_secret_names.search(content):
+            ERRORS.append(
+                f"Server-side provider credential reference leaked into client/shared module: {source.relative_to(ROOT)}"
+            )
+
 source_roots = [ROOT / "app", ROOT / "shared", ROOT / "backend", ROOT / "web", ROOT / "desktop"]
 secret_patterns = [
     re.compile(r"-----BEGIN (?:RSA |EC |OPENSSH )?PRIVATE KEY-----"),
