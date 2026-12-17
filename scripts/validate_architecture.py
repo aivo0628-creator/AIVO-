@@ -163,8 +163,8 @@ for source in shared_root.rglob("*.kt") if shared_root.exists() else []:
 # Shared contracts must remain platform- and transport-neutral. Network/server
 # adapters belong in their owning platform or backend module, never in shared.
 shared_forbidden_import = re.compile(
-    r"^import\\s+(?:android\\.|androidx\\.|java\\.awt\\.|javax\\.swing\\.|"
-    r"okhttp3\\.|retrofit2\\.|io\\.ktor\\.client\\.|org\\.springframework\\.)",
+    r"^import\s+(?:android\.|androidx\.|java\.awt\.|javax\.swing\.|"
+    r"okhttp3\.|retrofit2\.|io\.ktor\.client\.|org\.springframework\.)",
     re.MULTILINE,
 )
 for source in shared_root.rglob("*.kt") if shared_root.exists() else []:
@@ -176,7 +176,7 @@ for source in shared_root.rglob("*.kt") if shared_root.exists() else []:
 # references in shipped clients before they can become bundled secrets.
 client_roots = [ROOT / "app", ROOT / "web", ROOT / "desktop", ROOT / "shared"]
 provider_secret_names = re.compile(
-    r"\\b(?:OPENAI_API_KEY|ANTHROPIC_API_KEY|GOOGLE_API_KEY|GEMINI_API_KEY)\\b"
+    r"\b(?:OPENAI_API_KEY|ANTHROPIC_API_KEY|GOOGLE_API_KEY|GEMINI_API_KEY)\b"
 )
 for client_root in client_roots:
     if not client_root.exists():
