@@ -26,6 +26,9 @@ object ApiEndpointPolicy {
             "API base URL must use HTTPS."
         }
         require(uri.host != null) { "API base URL must include a valid host." }
+        require(uri.port == -1 || uri.port in 1..65535) {
+            "API base URL port must be between 1 and 65535."
+        }
         require(uri.userInfo == null) { "API base URL must not contain embedded credentials." }
         require(uri.query == null && uri.fragment == null) {
             "API base URL must not contain a query or fragment."
