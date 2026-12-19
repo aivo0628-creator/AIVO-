@@ -29,6 +29,9 @@ object ApiEndpointPolicy {
         require(uri.port == -1 || uri.port in 1..65535) {
             "API base URL port must be between 1 and 65535."
         }
+        require(uri.rawAuthority?.endsWith(":") != true) {
+            "API base URL must not contain an empty port."
+        }
         require(uri.userInfo == null) { "API base URL must not contain embedded credentials." }
         require(uri.query == null && uri.fragment == null) {
             "API base URL must not contain a query or fragment."
