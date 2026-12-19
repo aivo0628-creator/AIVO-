@@ -51,6 +51,16 @@ class ApiEndpointPolicyTest {
     }
 
     @Test(expected = IllegalArgumentException::class)
+    fun rejectsEmptyPortDelimiter() {
+        ApiEndpointPolicy.validateBaseUrl("https://api.example.com:")
+    }
+
+    @Test
+    fun acceptsMaximumTcpPort() {
+        assertEquals(65535, ApiEndpointPolicy.validateBaseUrl("https://api.example.com:65535").port)
+    }
+
+    @Test(expected = IllegalArgumentException::class)
     fun rejectsQueryAndFragmentInBaseUrl() {
         ApiEndpointPolicy.validateBaseUrl("https://api.example.com/v1?token=secret")
     }
