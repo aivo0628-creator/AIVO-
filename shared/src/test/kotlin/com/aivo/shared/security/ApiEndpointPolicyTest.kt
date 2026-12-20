@@ -64,4 +64,14 @@ class ApiEndpointPolicyTest {
     fun rejectsQueryAndFragmentInBaseUrl() {
         ApiEndpointPolicy.validateBaseUrl("https://api.example.com/v1?token=secret")
     }
+
+    @Test(expected = IllegalArgumentException::class)
+    fun rejectsPercentEncodedDotDotPathSegments() {
+        ApiEndpointPolicy.validateBaseUrl("https://api.example.com/v1/%2e%2e/admin")
+    }
+
+    @Test(expected = IllegalArgumentException::class)
+    fun rejectsEncodedPathSeparators() {
+        ApiEndpointPolicy.validateBaseUrl("https://api.example.com/v1%2f..%2fadmin")
+    }
 }
