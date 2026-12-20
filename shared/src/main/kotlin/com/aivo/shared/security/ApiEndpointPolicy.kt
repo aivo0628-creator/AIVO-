@@ -36,6 +36,9 @@ object ApiEndpointPolicy {
         require(uri.query == null && uri.fragment == null) {
             "API base URL must not contain a query or fragment."
         }
+        require(hasUnambiguousPath(uri.rawPath.orEmpty())) {
+            "API base URL path must not contain encoded separators or dot segments."
+        }
 
         if (scheme == "http") {
             val host = uri.host.lowercase().removePrefix("[").removeSuffix("]")
@@ -47,4 +50,13 @@ object ApiEndpointPolicy {
 
         return uri
     }
+
+    private fun hasUnambiguousPath(rawPath: String): Boolean {
+        if (rawPath.contains('\\') || ENCODED_SEPARATOR.containsMatchIn(rawPath)) return false
+        val decodedDots = ENCODED_DOT.replace(rawPath) { "." }
+        return decodedDots.split('/').none { it == "." || it == ".." }
+    }
+
+    private val ENCODED_DOT = Regex("%2e", RegexOption.IGNORE_CASE)
+    private val ENCODED_SEPARATOR = Regex("%(?:2f|5c)", RegexOption.IGNORE_CASE)
 }
