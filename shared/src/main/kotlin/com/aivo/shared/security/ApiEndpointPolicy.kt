@@ -16,7 +16,7 @@ object ApiEndpointPolicy {
         require(value.isNotBlank()) { "API base URL must not be blank." }
 
         val uri = try {
-            URI(value.trim()).normalize()
+            URI(value.trim())
         } catch (error: URISyntaxException) {
             throw IllegalArgumentException("API base URL is not a valid URI.", error)
         }
