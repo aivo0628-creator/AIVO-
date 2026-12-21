@@ -66,6 +66,16 @@ class ApiEndpointPolicyTest {
     }
 
     @Test(expected = IllegalArgumentException::class)
+    fun rejectsLiteralDotDotPathSegments() {
+        ApiEndpointPolicy.validateBaseUrl("https://api.example.com/v1/../admin")
+    }
+
+    @Test(expected = IllegalArgumentException::class)
+    fun rejectsLiteralDotPathSegments() {
+        ApiEndpointPolicy.validateBaseUrl("https://api.example.com/v1/./admin")
+    }
+
+    @Test(expected = IllegalArgumentException::class)
     fun rejectsPercentEncodedDotDotPathSegments() {
         ApiEndpointPolicy.validateBaseUrl("https://api.example.com/v1/%2e%2e/admin")
     }
