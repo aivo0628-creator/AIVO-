@@ -84,4 +84,9 @@ class ApiEndpointPolicyTest {
     fun rejectsEncodedPathSeparators() {
         ApiEndpointPolicy.validateBaseUrl("https://api.example.com/v1%2f..%2fadmin")
     }
+
+    @Test(expected = IllegalArgumentException::class)
+    fun rejectsDoubleEncodedPathTraversal() {
+        ApiEndpointPolicy.validateBaseUrl("https://api.example.com/v1/%252e%252e/admin")
+    }
 }
