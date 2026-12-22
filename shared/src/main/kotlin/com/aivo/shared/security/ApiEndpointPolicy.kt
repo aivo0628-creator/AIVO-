@@ -52,11 +52,13 @@ object ApiEndpointPolicy {
     }
 
     private fun hasUnambiguousPath(rawPath: String): Boolean {
-        if (rawPath.contains('\\') || ENCODED_SEPARATOR.containsMatchIn(rawPath)) return false
+        if (rawPath.contains('\\') || ENCODED_SEPARATOR.containsMatchIn(rawPath) || ENCODED_PERCENT.containsMatchIn(rawPath)) return false
         val decodedDots = ENCODED_DOT.replace(rawPath) { "." }
         return decodedDots.split('/').none { it == "." || it == ".." }
     }
 
     private val ENCODED_DOT = Regex("%2e", RegexOption.IGNORE_CASE)
     private val ENCODED_SEPARATOR = Regex("%(?:2f|5c)", RegexOption.IGNORE_CASE)
+    // Reject double-encoding so downstream components cannot reveal traversal after another decode.
+    private val ENCODED_PERCENT = Regex("%25", RegexOption.IGNORE_CASE)
 }
