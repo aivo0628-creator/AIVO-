@@ -89,4 +89,18 @@ class ApiEndpointPolicyTest {
     fun rejectsDoubleEncodedPathTraversal() {
         ApiEndpointPolicy.validateBaseUrl("https://api.example.com/v1/%252e%252e/admin")
     }
+
+    @Test
+    fun acceptsEndpointAtMaximumLength() {
+        val prefix = "https://api.example.com/"
+        val endpoint = prefix + "a".repeat(2048 - prefix.length)
+        assertEquals(2048, ApiEndpointPolicy.validateBaseUrl(endpoint).toString().length)
+    }
+
+    @Test(expected = IllegalArgumentException::class)
+    fun rejectsEndpointLongerThanMaximumLength() {
+        val prefix = "https://api.example.com/"
+        val endpoint = prefix + "a".repeat(2049 - prefix.length)
+        ApiEndpointPolicy.validateBaseUrl(endpoint)
+    }
 }
