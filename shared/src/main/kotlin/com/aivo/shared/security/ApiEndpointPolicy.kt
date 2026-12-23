@@ -9,11 +9,16 @@ import java.net.URISyntaxException
  * local development against loopback addresses.
  */
 object ApiEndpointPolicy {
+    private const val MAX_BASE_URL_LENGTH = 2048
+
     fun validateBaseUrl(
         value: String,
         allowLoopbackHttpForDevelopment: Boolean = false
     ): URI {
         require(value.isNotBlank()) { "API base URL must not be blank." }
+        require(value.length <= MAX_BASE_URL_LENGTH) {
+            "API base URL must not exceed $MAX_BASE_URL_LENGTH characters."
+        }
 
         val uri = try {
             URI(value.trim())
