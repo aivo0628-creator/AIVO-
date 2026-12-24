@@ -25,6 +25,23 @@ class ApiEndpointPolicyTest {
         assertEquals("127.0.0.1", endpoint.host)
     }
 
+    @Test
+    fun allowsIpv6LoopbackHttpOnlyWhenDevelopmentFlagIsExplicit() {
+        val endpoint = ApiEndpointPolicy.validateBaseUrl(
+            "http://[::1]:8787",
+            allowLoopbackHttpForDevelopment = true
+        )
+        assertEquals(8787, endpoint.port)
+    }
+
+    @Test(expected = IllegalArgumentException::class)
+    fun rejectsLocalhostLookalikeForDevelopmentHttp() {
+        ApiEndpointPolicy.validateBaseUrl(
+            "http://localhost.example.com:8787",
+            allowLoopbackHttpForDevelopment = true
+        )
+    }
+
     @Test(expected = IllegalArgumentException::class)
     fun rejectsLoopbackHttpByDefault() {
         ApiEndpointPolicy.validateBaseUrl("http://localhost:8787")
