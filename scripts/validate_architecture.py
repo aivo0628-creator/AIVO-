@@ -172,6 +172,35 @@ for source in shared_root.rglob("*.kt") if shared_root.exists() else []:
     if shared_forbidden_import.search(source_text):
         ERRORS.append(f"Platform/network framework dependency leaked into shared contracts: {source.relative_to(ROOT)}")
 
+# The shared module must be a plain Kotlin/JVM contract module. Keep Android,
+# desktop UI, and transport implementations in their owning platform modules.
+shared_build = ROOT / "shared/build.gradle.kts"
+if not shared_build.is_file():
+    ERRORS.append("Shared module Gradle configuration is missing.")
+else:
+    shared_build_text = shared_build.read_text(encoding="utf-8")
+    if 'id("org.jetbrains.kotlin.jvm")' not in shared_build_text:
+        ERRORS.append("Shared module must use the Kotlin/JVM plugin.")
+    if re.search(r'id\\(["\\']com\\.android\\.library["\\']\\)', shared_build_text):
+        ERRORS.append("Shared contracts must not apply the Android library plugin.")
+    if re.search(
+        r'(?:implementation|api|compileOnly)\\s*\\(\\s*["\\'](?:androidx\\.|com\\.android\\.|'
+        r'okhttp3\\.|retrofit2\\.|io\\.ktor\\.|org\\.springframework\\.)',
+        shared_build_text,
+    ):
+        ERRORS.append("Shared contracts must not declare platform or network-framework dependencies.")
+
+# Catch fully-qualified references as well as imports; an import-only scan can
+# miss platform coupling written directly in a type or call expression.
+shared_fqcn_forbidden = re.compile(
+    r'(?<![A-Za-z0-9_])(?:android\\.(?:content|app|os|view)|androidx\\.|'
+    r'java\\.awt\\.|javax\\.swing\\.|okhttp3\\.|retrofit2\\.|io\\.ktor\\.)'
+)
+for source in shared_root.rglob("*.kt") if shared_root.exists() else []:
+    source_text = source.read_text(encoding="utf-8")
+    if shared_fqcn_forbidden.search(source_text):
+        ERRORS.append(f"Fully-qualified platform/transport type leaked into shared contracts: {source.relative_to(ROOT)}")
+
 # Provider credentials are server-side only. Detect accidental configuration
 # references in shipped clients before they can become bundled secrets.
 client_roots = [ROOT / "app", ROOT / "web", ROOT / "desktop", ROOT / "shared"]
