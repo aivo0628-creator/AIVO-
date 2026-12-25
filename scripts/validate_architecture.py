@@ -226,6 +226,10 @@ source_roots = [ROOT / "app", ROOT / "shared", ROOT / "backend", ROOT / "web", R
 secret_patterns = [
     re.compile(r"-----BEGIN (?:RSA |EC |OPENSSH )?PRIVATE KEY-----"),
     re.compile(r"AKIA[0-9A-Z]{16}"),
+    re.compile(r"gh[pousr]_[A-Za-z0-9]{20,}"),
+    re.compile(r"xox[baprs]-[A-Za-z0-9-]{10,}"),
+    re.compile(r"AIza[0-9A-Za-z_-]{35}"),
+    re.compile(r"sk_live_[0-9A-Za-z]{16,}"),
 ]
 for source_root in source_roots:
     if not source_root.exists():
