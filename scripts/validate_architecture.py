@@ -181,11 +181,10 @@ else:
     shared_build_text = shared_build.read_text(encoding="utf-8")
     if 'id("org.jetbrains.kotlin.jvm")' not in shared_build_text:
         ERRORS.append("Shared module must use the Kotlin/JVM plugin.")
-    if re.search(r'id\\(["\\']com\\.android\\.library["\\']\\)', shared_build_text):
+    if re.search(r"""id\(["']com\.android\.library["']\)""", shared_build_text):
         ERRORS.append("Shared contracts must not apply the Android library plugin.")
     if re.search(
-        r'(?:implementation|api|compileOnly)\\s*\\(\\s*["\\'](?:androidx\\.|com\\.android\\.|'
-        r'okhttp3\\.|retrofit2\\.|io\\.ktor\\.|org\\.springframework\\.)',
+        r"""(?:implementation|api|compileOnly)\s*\(\s*["'](?:androidx\.|com\.android\.|okhttp3\.|retrofit2\.|io\.ktor\.|org\.springframework\.)""",
         shared_build_text,
     ):
         ERRORS.append("Shared contracts must not declare platform or network-framework dependencies.")
@@ -193,8 +192,7 @@ else:
 # Catch fully-qualified references as well as imports; an import-only scan can
 # miss platform coupling written directly in a type or call expression.
 shared_fqcn_forbidden = re.compile(
-    r'(?<![A-Za-z0-9_])(?:android\\.(?:content|app|os|view)|androidx\\.|'
-    r'java\\.awt\\.|javax\\.swing\\.|okhttp3\\.|retrofit2\\.|io\\.ktor\\.)'
+    r'''(?<![A-Za-z0-9_])(?:android\.(?:content|app|os|view)|androidx\.|java\.awt\.|javax\.swing\.|okhttp3\.|retrofit2\.|io\.ktor\.)'''
 )
 for source in shared_root.rglob("*.kt") if shared_root.exists() else []:
     source_text = source.read_text(encoding="utf-8")
