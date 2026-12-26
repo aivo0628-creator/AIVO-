@@ -17,6 +17,8 @@ jobs:
       - uses: actions/setup-python@v5
         with:
           python-version: "3.12"
+      - name: Test Phase 01 traceability validator
+        run: python -m unittest discover -s scripts/tests -p 'test_*.py' -v
       - name: Validate 62-phase traceability metadata
         run: python scripts/validate_phase_manifest.py
       - name: Validate architecture and privacy boundaries
