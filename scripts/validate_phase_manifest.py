@@ -21,6 +21,22 @@ matrix_path = root / "docs/PHASE_01_TRACEABILITY.json"
 matrix = json.loads(matrix_path.read_text(encoding="utf-8"))
 if matrix.get("phase") != 1 or matrix.get("source") != "specifications/phases/Phase_01/README.md":
     raise SystemExit("Phase 01 traceability matrix has an invalid source reference.")
+phase_config_path = root / "specifications/phases/Phase_01/phase_config.json"
+if not phase_config_path.is_file():
+    raise SystemExit("Missing authoritative Phase 01 phase_config.json.")
+try:
+    phase_config = json.loads(phase_config_path.read_text(encoding="utf-8"))
+except (OSError, json.JSONDecodeError) as error:
+    raise SystemExit(f"Invalid Phase 01 phase_config.json: {error}")
+if phase_config.get("phase") != 1 or not isinstance(phase_config.get("title"), str) or not phase_config["title"].strip():
+    raise SystemExit("Phase 01 config must contain phase=1 and a non-empty title.")
+if phase_config.get("project") != "AIVO":
+    raise SystemExit("Phase 01 config project must be AIVO.")
+source_text = (root / "specifications/phases/Phase_01/README.md").read_text(encoding="utf-8")
+heading = next((line.lstrip("# ").strip() for line in source_text.splitlines() if line.strip()), "")
+normalized_heading = re.sub(r"^PHASE\\s+0?1\\s*[-—:]+\\s*", "", heading, flags=re.IGNORECASE)
+if phase_config["title"].strip().casefold() != normalized_heading.casefold():
+    raise SystemExit("Phase 01 config title does not match the authoritative README heading.")
 items = matrix.get("acceptance")
 required_ids = {
     "modular-architecture", "android-kotlin-compose", "gradle-sdk-java",
