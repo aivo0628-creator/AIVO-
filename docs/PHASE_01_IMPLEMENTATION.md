@@ -2,6 +2,7 @@
 
 ## Authoritative acceptance criteria
 
+- Inspect and consolidate the uploaded AIVO project.
 - Modular, maintainable AIVO architecture.
 - Android Kotlin and Jetpack Compose setup.
 - Gradle, SDK, dependencies, and Java 17 compatibility.
