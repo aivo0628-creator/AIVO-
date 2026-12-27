@@ -34,7 +34,7 @@ if phase_config.get("project") != "AIVO":
     raise SystemExit("Phase 01 config project must be AIVO.")
 source_text = (root / "specifications/phases/Phase_01/README.md").read_text(encoding="utf-8")
 heading = next((line.lstrip("# ").strip() for line in source_text.splitlines() if line.strip()), "")
-normalized_heading = re.sub(r"^PHASE\\s+0?1\\s*[-—:]+\\s*", "", heading, flags=re.IGNORECASE)
+normalized_heading = re.sub(r"^PHASE\s+0?1\s*[-—:]+\s*", "", heading, flags=re.IGNORECASE)
 if phase_config["title"].strip().casefold() != normalized_heading.casefold():
     raise SystemExit("Phase 01 config title does not match the authoritative README heading.")
 items = matrix.get("acceptance")
