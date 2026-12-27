@@ -3,6 +3,15 @@
   "source": "specifications/phases/Phase_01/README.md",
   "acceptance": [
     {
+      "id": "source-intake-inspection",
+      "criterion": "Inspect and consolidate the uploaded AIVO project.",
+      "status": "partial",
+      "evidence": [
+        "specifications/phases/Phase_01/README.md",
+        "specifications/phases/PHASES_04_TO_62_SOURCE_MANIFEST.md"
+      ]
+    },
+    {
       "id": "modular-architecture",
       "criterion": "Establish a modular, maintainable architecture.",
       "status": "partial",
