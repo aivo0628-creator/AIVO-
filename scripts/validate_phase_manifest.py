@@ -39,7 +39,7 @@ if phase_config["title"].strip().casefold() != normalized_heading.casefold():
     raise SystemExit("Phase 01 config title does not match the authoritative README heading.")
 items = matrix.get("acceptance")
 required_ids = {
-    "modular-architecture", "android-kotlin-compose", "gradle-sdk-java",
+    "source-intake-inspection", "modular-architecture", "android-kotlin-compose", "gradle-sdk-java",
     "platform-boundaries", "layer-separation", "secure-module-communication",
     "version-control-documentation", "supported-builds", "gradle-wrapper-repair",
 }
