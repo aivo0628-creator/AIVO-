@@ -22,7 +22,11 @@ class TraceabilityValidatorTests(unittest.TestCase):
         rows = "".join(f"| {n:02d} | placeholder |\n" for n in range(1, 63))
         (self.root / "docs/PHASE_ARCHIVE_MANIFEST.md").write_text(rows)
         (self.root / "docs/PHASE_STATUS.md").write_text(rows)
-        (self.root / "specifications/phases/Phase_01/README.md").write_text("Phase 1")
+        (self.root / "specifications/phases/Phase_01/README.md").write_text("PHASE 1 --- PROJECT FOUNDATION AND ARCHITECTURE")
+        (self.root / "specifications/phases/Phase_01/phase_config.json").write_text(json.dumps({
+            "phase": 1, "title": "PROJECT FOUNDATION AND ARCHITECTURE",
+            "project": "AIVO", "status": "Partially Completed"
+        }))
         for name in IDS:
             (self.root / name).mkdir()
         self.matrix = {"phase": 1, "source": "specifications/phases/Phase_01/README.md",
@@ -70,6 +74,30 @@ class TraceabilityValidatorTests(unittest.TestCase):
             self.assertIn("escapes repository", result.stderr)
         finally:
             outside.rmdir()
+
+    def test_missing_phase_config_is_rejected(self):
+        (self.root / "specifications/phases/Phase_01/phase_config.json").unlink()
+        result = self.run_validator()
+        self.assertNotEqual(result.returncode, 0)
+        self.assertIn("Missing authoritative Phase 01 phase_config.json", result.stderr)
+
+    def test_phase_config_identity_mismatch_is_rejected(self):
+        config_path = self.root / "specifications/phases/Phase_01/phase_config.json"
+        config = json.loads(config_path.read_text())
+        config["phase"] = 2
+        config_path.write_text(json.dumps(config))
+        result = self.run_validator()
+        self.assertNotEqual(result.returncode, 0)
+        self.assertIn("phase=1", result.stderr)
+
+    def test_phase_config_title_must_match_authoritative_readme(self):
+        config_path = self.root / "specifications/phases/Phase_01/phase_config.json"
+        config = json.loads(config_path.read_text())
+        config["title"] = "UNRELATED TITLE"
+        config_path.write_text(json.dumps(config))
+        result = self.run_validator()
+        self.assertNotEqual(result.returncode, 0)
+        self.assertIn("does not match the authoritative README heading", result.stderr)
 
     def test_duplicate_acceptance_id_is_rejected(self):
         self.matrix["acceptance"][-1]["id"] = IDS[0]
