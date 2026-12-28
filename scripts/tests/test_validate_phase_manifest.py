@@ -9,7 +9,7 @@ import tempfile
 import unittest
 
 SCRIPT = Path(__file__).resolve().parents[1] / "validate_phase_manifest.py"
-IDS = ["modular-architecture", "android-kotlin-compose", "gradle-sdk-java",
+IDS = ["source-intake-inspection", "modular-architecture", "android-kotlin-compose", "gradle-sdk-java",
        "platform-boundaries", "layer-separation", "secure-module-communication",
        "version-control-documentation", "supported-builds", "gradle-wrapper-repair"]
 
@@ -46,7 +46,7 @@ class TraceabilityValidatorTests(unittest.TestCase):
     def test_valid_traceability_passes(self):
         result = self.run_validator()
         self.assertEqual(result.returncode, 0, result.stderr)
-        self.assertIn("9 criteria", result.stdout)
+        self.assertIn("10 criteria", result.stdout)
 
     def test_parent_traversal_is_rejected(self):
         self.matrix["acceptance"][0]["evidence"] = ["../outside"]
