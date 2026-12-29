@@ -2,10 +2,11 @@
 """Validate AIVO's initial platform boundaries and privacy defaults."""
 
 from pathlib import Path
+import os
 import re
 import sys
 
-ROOT = Path(__file__).resolve().parents[1]
+ROOT = Path(os.environ.get("AIVO_REPO_ROOT", Path(__file__).resolve().parents[1])).resolve()
 ERRORS: list[str] = []
 
 REQUIRED = [
