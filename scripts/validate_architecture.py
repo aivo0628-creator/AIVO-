@@ -258,7 +258,7 @@ if app_gradle:
         ERRORS.append("Android Kotlin bytecode target must be Java 17.")
 
 if shared_build.is_file():
-    if not re.search(r"jvmToolchain\\s*\\(\\s*17\\s*\\)", shared_build_text):
+    if not re.search(r"jvmToolchain\s*\(\s*17\s*\)", shared_build_text):
         ERRORS.append("Shared Kotlin/JVM toolchain must target Java 17.")
 
 if ERRORS:
