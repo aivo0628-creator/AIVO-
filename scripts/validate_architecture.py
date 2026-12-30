@@ -246,6 +246,21 @@ for source_root in source_roots:
             if pattern.search(content):
                 ERRORS.append(f"Possible private credential material found in source file: {source.relative_to(ROOT)}")
 
+
+# Android and shared Kotlin bytecode must target the same supported Java 17
+# baseline. Checking both Gradle files catches drift before a CI build.
+if app_gradle:
+    if "sourceCompatibility = JavaVersion.VERSION_17" not in app_gradle:
+        ERRORS.append("Android Java source compatibility must target Java 17.")
+    if "targetCompatibility = JavaVersion.VERSION_17" not in app_gradle:
+        ERRORS.append("Android Java target compatibility must target Java 17.")
+    if 'jvmTarget = "17"' not in app_gradle:
+        ERRORS.append("Android Kotlin bytecode target must be Java 17.")
+
+if shared_build.is_file():
+    if not re.search(r"jvmToolchain\\s*\\(\\s*17\\s*\\)", shared_build_text):
+        ERRORS.append("Shared Kotlin/JVM toolchain must target Java 17.")
+
 if ERRORS:
     print("AIVO architecture validation FAILED:")
     for error in ERRORS:
