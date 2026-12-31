@@ -22,7 +22,10 @@ class TraceabilityValidatorTests(unittest.TestCase):
         rows = "".join(f"| {n:02d} | placeholder |\n" for n in range(1, 63))
         (self.root / "docs/PHASE_ARCHIVE_MANIFEST.md").write_text(rows)
         (self.root / "docs/PHASE_STATUS.md").write_text(rows)
-        (self.root / "specifications/phases/Phase_01/README.md").write_text("PHASE 1 --- PROJECT FOUNDATION AND ARCHITECTURE")
+        (self.root / "specifications/phases/Phase_01/README.md").write_text(
+            "PHASE 1 --- PROJECT FOUNDATION AND ARCHITECTURE\\n\\n" +
+            "\\n".join("- " + item for item in ["Inspect and consolidate the uploaded AIVO project.","Establish a modular, maintainable architecture.","Configure Android with Kotlin and Jetpack Compose.","Configure Gradle, SDK versions, dependencies, and Java 17 compatibility.","Organize Android (app/), Windows/Desktop (desktop/), Web (web/ or the selected web application structure), Backend (backend/), and shared components.","Separate application logic, platform integrations, storage, and AI services.","Establish secure communication between modules.","Configure version control and project documentation.","Ensure supported builds can run in Android Studio and the selected CI environment.","Detect missing Gradle wrapper files or build configuration and repair them."]),
+            encoding="utf-8")
         (self.root / "specifications/phases/Phase_01/phase_config.json").write_text(json.dumps({
             "phase": 1, "title": "PROJECT FOUNDATION AND ARCHITECTURE",
             "project": "AIVO", "status": "Partially Completed"
@@ -30,7 +33,10 @@ class TraceabilityValidatorTests(unittest.TestCase):
         for name in IDS:
             (self.root / name).mkdir()
         self.matrix = {"phase": 1, "source": "specifications/phases/Phase_01/README.md",
-                       "acceptance": [{"id": name, "status": "partial", "evidence": [name]} for name in IDS]}
+                       "acceptance": [
+                           {"id": name, "source_requirement": requirement, "status": "partial", "evidence": [name]}
+                           for name, requirement in zip(IDS, ["Inspect and consolidate the uploaded AIVO project.","Establish a modular, maintainable architecture.","Configure Android with Kotlin and Jetpack Compose.","Configure Gradle, SDK versions, dependencies, and Java 17 compatibility.","Organize Android (app/), Windows/Desktop (desktop/), Web (web/ or the selected web application structure), Backend (backend/), and shared components.","Separate application logic, platform integrations, storage, and AI services.","Establish secure communication between modules.","Configure version control and project documentation.","Ensure supported builds can run in Android Studio and the selected CI environment.","Detect missing Gradle wrapper files or build configuration and repair them."])
+                       ]}
         self.write_matrix()
 
     def tearDown(self):
@@ -98,6 +104,20 @@ class TraceabilityValidatorTests(unittest.TestCase):
         result = self.run_validator()
         self.assertNotEqual(result.returncode, 0)
         self.assertIn("does not match the authoritative README heading", result.stderr)
+
+    def test_missing_source_requirement_mapping_is_rejected(self):
+        self.matrix["acceptance"][3]["source_requirement"] = "unrelated requirement"
+        self.write_matrix()
+        result = self.run_validator()
+        self.assertNotEqual(result.returncode, 0)
+        self.assertIn("map every authoritative README requirement", result.stderr)
+
+    def test_new_authoritative_requirement_cannot_be_left_unmapped(self):
+        source = self.root / "specifications/phases/Phase_01/README.md"
+        source.write_text(source.read_text(encoding="utf-8") + "\\n- Add another foundation requirement.\\n", encoding="utf-8")
+        result = self.run_validator()
+        self.assertNotEqual(result.returncode, 0)
+        self.assertIn("map every authoritative README requirement", result.stderr)
 
     def test_duplicate_acceptance_id_is_rejected(self):
         self.matrix["acceptance"][-1]["id"] = IDS[0]

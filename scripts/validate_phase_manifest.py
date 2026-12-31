@@ -45,6 +45,16 @@ required_ids = {
 }
 if not isinstance(items, list) or any(not isinstance(item, dict) for item in items):
     raise SystemExit("Phase 01 acceptance criteria must be a list of objects.")
+source_requirements = [
+    line.strip()[2:].strip()
+    for line in source_text.splitlines()
+    if re.match(r"^\\s*-\\s+\\S", line)
+]
+mapped_requirements = [item.get("source_requirement") for item in items]
+if len(source_requirements) != len(items) or mapped_requirements != source_requirements:
+    raise SystemExit(
+        "Phase 01 traceability must map every authoritative README requirement exactly once and in source order."
+    )
 ids = [item.get("id") for item in items]
 if len(ids) != len(set(ids)) or set(ids) != required_ids:
     raise SystemExit("Phase 01 acceptance criteria are missing, duplicated, or unexpected.")

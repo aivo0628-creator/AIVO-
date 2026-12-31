@@ -9,7 +9,8 @@
       "evidence": [
         "specifications/phases/Phase_01/README.md",
         "specifications/phases/PHASES_04_TO_62_SOURCE_MANIFEST.md"
-      ]
+      ],
+      "source_requirement": "Inspect and consolidate the uploaded AIVO project."
     },
     {
       "id": "modular-architecture",
@@ -17,7 +18,8 @@
       "status": "partial",
       "evidence": [
         "docs/ARCHITECTURE.md"
-      ]
+      ],
+      "source_requirement": "Establish a modular, maintainable architecture."
     },
     {
       "id": "android-kotlin-compose",
@@ -26,7 +28,8 @@
       "evidence": [
         "app/build.gradle.kts",
         "app/src/main/java/com/aivo/app/MainActivity.kt"
-      ]
+      ],
+      "source_requirement": "Configure Android with Kotlin and Jetpack Compose."
     },
     {
       "id": "gradle-sdk-java",
@@ -36,7 +39,8 @@
         "gradle/wrapper/gradle-wrapper.properties",
         "app/build.gradle.kts",
         ".github/workflows/android-build.yml"
-      ]
+      ],
+      "source_requirement": "Configure Gradle, SDK versions, dependencies, and Java 17 compatibility."
     },
     {
       "id": "platform-boundaries",
@@ -48,7 +52,8 @@
         "web",
         "backend",
         "shared"
-      ]
+      ],
+      "source_requirement": "Organize Android (app/), Windows/Desktop (desktop/), Web (web/ or the selected web application structure), Backend (backend/), and shared components."
     },
     {
       "id": "layer-separation",
@@ -57,7 +62,8 @@
       "evidence": [
         "docs/ARCHITECTURE.md",
         "shared/src/main/kotlin"
-      ]
+      ],
+      "source_requirement": "Separate application logic, platform integrations, storage, and AI services."
     },
     {
       "id": "secure-module-communication",
@@ -66,7 +72,8 @@
       "evidence": [
         "shared/src/main/kotlin/com/aivo/shared/security",
         "backend"
-      ]
+      ],
+      "source_requirement": "Establish secure communication between modules."
     },
     {
       "id": "version-control-documentation",
@@ -76,7 +83,8 @@
         "README.md",
         "docs/ARCHITECTURE.md",
         ".github/workflows"
-      ]
+      ],
+      "source_requirement": "Configure version control and project documentation."
     },
     {
       "id": "supported-builds",
@@ -85,7 +93,8 @@
       "evidence": [
         ".github/workflows/android-build.yml",
         ".github/workflows/platform-foundation.yml"
-      ]
+      ],
+      "source_requirement": "Ensure supported builds can run in Android Studio and the selected CI environment."
     },
     {
       "id": "gradle-wrapper-repair",
@@ -96,7 +105,8 @@
         "gradlew.bat",
         "gradle/wrapper/gradle-wrapper.jar",
         "gradle/wrapper/gradle-wrapper.properties"
-      ]
+      ],
+      "source_requirement": "Detect missing Gradle wrapper files or build configuration and repair them."
     }
   ]
 }
