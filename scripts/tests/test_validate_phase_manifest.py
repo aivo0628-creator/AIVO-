@@ -23,7 +23,7 @@ class TraceabilityValidatorTests(unittest.TestCase):
         (self.root / "docs/PHASE_ARCHIVE_MANIFEST.md").write_text(rows)
         (self.root / "docs/PHASE_STATUS.md").write_text(rows)
         readme_lines = ["PHASE 1 --- PROJECT FOUNDATION AND ARCHITECTURE", "", *[f"- {item}" for item in ["Inspect and consolidate the uploaded AIVO project.","Establish a modular, maintainable architecture.","Configure Android with Kotlin and Jetpack Compose.","Configure Gradle, SDK versions, dependencies, and Java 17 compatibility.","Organize Android (app/), Windows/Desktop (desktop/), Web (web/ or the selected web application structure), Backend (backend/), and shared components.","Separate application logic, platform integrations, storage, and AI services.","Establish secure communication between modules.","Configure version control and project documentation.","Ensure supported builds can run in Android Studio and the selected CI environment.","Detect missing Gradle wrapper files or build configuration and repair them."]]]
-        (self.root / "specifications/phases/Phase_01/README.md").write_text("\\n".join(readme_lines), encoding="utf-8")
+        (self.root / "specifications/phases/Phase_01/README.md").write_text("\n".join(readme_lines), encoding="utf-8")
         (self.root / "specifications/phases/Phase_01/phase_config.json").write_text(json.dumps({
             "phase": 1, "title": "PROJECT FOUNDATION AND ARCHITECTURE",
             "project": "AIVO", "status": "Partially Completed"
