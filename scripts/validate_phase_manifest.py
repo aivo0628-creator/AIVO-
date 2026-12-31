@@ -48,7 +48,7 @@ if not isinstance(items, list) or any(not isinstance(item, dict) for item in ite
 source_requirements = [
     line.strip()[2:].strip()
     for line in source_text.splitlines()
-    if re.match(r"^\\s*-\\s+\\S", line)
+    if re.match(r"^\s*-\s+\S", line)
 ]
 mapped_requirements = [item.get("source_requirement") for item in items]
 if len(source_requirements) != len(items) or mapped_requirements != source_requirements:

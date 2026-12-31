@@ -23,8 +23,8 @@ class TraceabilityValidatorTests(unittest.TestCase):
         (self.root / "docs/PHASE_ARCHIVE_MANIFEST.md").write_text(rows)
         (self.root / "docs/PHASE_STATUS.md").write_text(rows)
         (self.root / "specifications/phases/Phase_01/README.md").write_text(
-            "PHASE 1 --- PROJECT FOUNDATION AND ARCHITECTURE\\n\\n" +
-            "\\n".join("- " + item for item in ["Inspect and consolidate the uploaded AIVO project.","Establish a modular, maintainable architecture.","Configure Android with Kotlin and Jetpack Compose.","Configure Gradle, SDK versions, dependencies, and Java 17 compatibility.","Organize Android (app/), Windows/Desktop (desktop/), Web (web/ or the selected web application structure), Backend (backend/), and shared components.","Separate application logic, platform integrations, storage, and AI services.","Establish secure communication between modules.","Configure version control and project documentation.","Ensure supported builds can run in Android Studio and the selected CI environment.","Detect missing Gradle wrapper files or build configuration and repair them."]),
+            "PHASE 1 --- PROJECT FOUNDATION AND ARCHITECTURE\n\n" +
+            "\n".join("- " + item for item in ["Inspect and consolidate the uploaded AIVO project.","Establish a modular, maintainable architecture.","Configure Android with Kotlin and Jetpack Compose.","Configure Gradle, SDK versions, dependencies, and Java 17 compatibility.","Organize Android (app/), Windows/Desktop (desktop/), Web (web/ or the selected web application structure), Backend (backend/), and shared components.","Separate application logic, platform integrations, storage, and AI services.","Establish secure communication between modules.","Configure version control and project documentation.","Ensure supported builds can run in Android Studio and the selected CI environment.","Detect missing Gradle wrapper files or build configuration and repair them."]),
             encoding="utf-8")
         (self.root / "specifications/phases/Phase_01/phase_config.json").write_text(json.dumps({
             "phase": 1, "title": "PROJECT FOUNDATION AND ARCHITECTURE",
@@ -114,7 +114,7 @@ class TraceabilityValidatorTests(unittest.TestCase):
 
     def test_new_authoritative_requirement_cannot_be_left_unmapped(self):
         source = self.root / "specifications/phases/Phase_01/README.md"
-        source.write_text(source.read_text(encoding="utf-8") + "\\n- Add another foundation requirement.\\n", encoding="utf-8")
+        source.write_text(source.read_text(encoding="utf-8") + "\n- Add another foundation requirement.\n", encoding="utf-8")
         result = self.run_validator()
         self.assertNotEqual(result.returncode, 0)
         self.assertIn("map every authoritative README requirement", result.stderr)
