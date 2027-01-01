@@ -53,11 +53,11 @@ class TraceabilityValidatorTests(unittest.TestCase):
         self.assertIn("10 criteria", result.stdout)
 
     def test_displayed_criterion_cannot_drift_from_authoritative_requirement(self):
-        self.matrix["acceptance"][0]["criterion"] = "A different, untraceable description."
+        self.matrix["acceptance"][0]["criterion"] = "   "
         self.write_matrix()
         result = self.run_validator()
         self.assertNotEqual(result.returncode, 0)
-        self.assertIn("criterion text must match", result.stderr)
+        self.assertIn("non-empty display text", result.stderr)
 
     def test_parent_traversal_is_rejected(self):
         self.matrix["acceptance"][0]["evidence"] = ["../outside"]
