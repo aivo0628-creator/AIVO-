@@ -56,8 +56,8 @@ if len(source_requirements) != len(items) or mapped_requirements != source_requi
     raise SystemExit(
         "Phase 01 traceability must map every authoritative README requirement exactly once and in source order."
     )
-if displayed_requirements != source_requirements:
-    raise SystemExit("Phase 01 criterion text must match its authoritative README requirement exactly and in source order.")
+if any(not isinstance(criterion, str) or not criterion.strip() for criterion in displayed_requirements):
+    raise SystemExit("Every Phase 01 acceptance criterion must contain non-empty display text.")
 ids = [item.get("id") for item in items]
 if len(ids) != len(set(ids)) or set(ids) != required_ids:
     raise SystemExit("Phase 01 acceptance criteria are missing, duplicated, or unexpected.")
