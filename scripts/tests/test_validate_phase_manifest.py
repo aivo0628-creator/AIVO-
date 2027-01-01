@@ -32,7 +32,7 @@ class TraceabilityValidatorTests(unittest.TestCase):
             (self.root / name).mkdir()
         self.matrix = {"phase": 1, "source": "specifications/phases/Phase_01/README.md",
                        "acceptance": [
-                           {"id": name, "source_requirement": requirement, "status": "partial", "evidence": [name]}
+                           {"id": name, "criterion": requirement, "source_requirement": requirement, "status": "partial", "evidence": [name]}
                            for name, requirement in zip(IDS, ["Inspect and consolidate the uploaded AIVO project.","Establish a modular, maintainable architecture.","Configure Android with Kotlin and Jetpack Compose.","Configure Gradle, SDK versions, dependencies, and Java 17 compatibility.","Organize Android (app/), Windows/Desktop (desktop/), Web (web/ or the selected web application structure), Backend (backend/), and shared components.","Separate application logic, platform integrations, storage, and AI services.","Establish secure communication between modules.","Configure version control and project documentation.","Ensure supported builds can run in Android Studio and the selected CI environment.","Detect missing Gradle wrapper files or build configuration and repair them."])
                        ]}
         self.write_matrix()
@@ -51,6 +51,13 @@ class TraceabilityValidatorTests(unittest.TestCase):
         result = self.run_validator()
         self.assertEqual(result.returncode, 0, result.stderr)
         self.assertIn("10 criteria", result.stdout)
+
+    def test_displayed_criterion_cannot_drift_from_authoritative_requirement(self):
+        self.matrix["acceptance"][0]["criterion"] = "A different, untraceable description."
+        self.write_matrix()
+        result = self.run_validator()
+        self.assertNotEqual(result.returncode, 0)
+        self.assertIn("criterion text must match", result.stderr)
 
     def test_parent_traversal_is_rejected(self):
         self.matrix["acceptance"][0]["evidence"] = ["../outside"]
