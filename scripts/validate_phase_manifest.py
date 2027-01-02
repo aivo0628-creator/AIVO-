@@ -58,6 +58,8 @@ if len(source_requirements) != len(items) or mapped_requirements != source_requi
     )
 if any(not isinstance(criterion, str) or not criterion.strip() for criterion in displayed_requirements):
     raise SystemExit("Every Phase 01 acceptance criterion must contain non-empty display text.")
+if displayed_requirements != source_requirements:
+    raise SystemExit("Every Phase 01 display criterion must exactly match its authoritative README requirement.")
 ids = [item.get("id") for item in items]
 if len(ids) != len(set(ids)) or set(ids) != required_ids:
     raise SystemExit("Phase 01 acceptance criteria are missing, duplicated, or unexpected.")
