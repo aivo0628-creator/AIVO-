@@ -59,6 +59,13 @@ class TraceabilityValidatorTests(unittest.TestCase):
         self.assertNotEqual(result.returncode, 0)
         self.assertIn("non-empty display text", result.stderr)
 
+    def test_nonempty_display_criterion_cannot_drift_from_authoritative_requirement(self):
+        self.matrix["acceptance"][0]["criterion"] = "A different but non-empty criterion."
+        self.write_matrix()
+        result = self.run_validator()
+        self.assertNotEqual(result.returncode, 0)
+        self.assertIn("exactly match its authoritative README requirement", result.stderr)
+
     def test_parent_traversal_is_rejected(self):
         self.matrix["acceptance"][0]["evidence"] = ["../outside"]
         self.write_matrix()
